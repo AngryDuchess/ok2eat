@@ -1,0 +1,210 @@
+key,aliases,en,kind,allergens,animal,pork,alcohol,vegetarian,vegan,halal,confidence,note
+정제수,물|먹는물|정제수(물),water,ingredient,,no,no,no,yes,yes,none_known,high,
+설탕,백설탕|갈색설탕|흑설탕|기타설탕|황설탕|정백당|원당,sugar,ingredient,,no,no,no,yes,likely,none_known,high,some cane sugar is refined with bone char; strict vegans may object
+정제소금,태움용융소금|기타소금|정제염|천일염|가공소금|재제소금|재제조소금|식염|소금|구운소금|죽염|볶은소금,salt,ingredient,,no,no,no,yes,yes,none_known,high,
+물엿,쌀조청|조청|옥수수물엿|쌀물엿,glucose syrup,ingredient,,no,no,no,yes,yes,none_known,high,
+기타과당,액상과당|과당|고과당옥수수시럽,fructose syrup,ingredient,,no,no,no,yes,yes,none_known,high,
+포도당,분말결정포도당|결정포도당|무수결정포도당,glucose,ingredient,,no,no,no,yes,yes,none_known,high,
+올리고당,프락토올리고당|이소말토올리고당|갈락토올리고당,oligosaccharide,ingredient,,no,no,no,yes,yes,none_known,medium,galacto-oligosaccharide is usually made from milk lactose
+덱스트린,말토덱스트린|난소화성말토덱스트린,dextrin,ingredient,,no,no,no,yes,yes,none_known,high,
+변성전분,가공전분|아세틸아디프산이전분|히드록시프로필전분|옥수수전분변성,modified starch,additive,,no,no,no,yes,yes,none_known,medium,source may be wheat; not declared here
+전분,옥수수전분|감자전분|타피오카전분|고구마전분|녹말,starch,ingredient,,no,no,no,yes,yes,none_known,medium,generic 전분 source not stated
+밀가루,통밀가루|소맥분|중력분|박력분|강력분|밀,wheat flour,ingredient,wheat,no,no,no,yes,yes,none_known,high,
+쌀,찹쌀분말|찹쌀풀|멥쌀|찹쌀|현미|쌀가루|백미|흑미,rice,ingredient,,no,no,no,yes,yes,none_known,high,
+마늘,간마늘|다진마늘|마늘가루|건마늘분말|마늘분말|깐마늘,garlic,ingredient,,no,no,no,yes,yes,none_known,high,
+양파,양파분말|건조양파,onion,ingredient,,no,no,no,yes,yes,none_known,high,
+생강,생강가루|생강분말|건생강분말,ginger,ingredient,,no,no,no,yes,yes,none_known,high,
+대파,파|쪽파|부추|실파,green onion,ingredient,,no,no,no,yes,yes,none_known,high,
+고추,청양고추|홍고추|건고추|풋고추,chili pepper,ingredient,,no,no,no,yes,yes,none_known,high,
+고춧가루,고추가루,chili powder,ingredient,,no,no,no,yes,yes,none_known,high,
+후추가루,흑후추가루|흑후추|백후추|후추|후춧가루,black pepper,ingredient,,no,no,no,yes,yes,none_known,high,
+계피가루,계피|시나몬,cinnamon,ingredient,,no,no,no,yes,yes,none_known,high,
+당근,,carrot,ingredient,,no,no,no,yes,yes,none_known,high,
+무,,radish,ingredient,,no,no,no,yes,yes,none_known,high,
+양배추,배추|적양배추,cabbage,ingredient,,no,no,no,yes,yes,none_known,high,
+감자,,potato,ingredient,,no,no,no,yes,yes,none_known,high,
+표고버섯,버섯|느타리버섯|새송이버섯,mushroom,ingredient,,no,no,no,yes,yes,none_known,high,
+사과,사과농축액|사과퓨레,apple,ingredient,,no,no,no,yes,yes,none_known,high,
+배,배농축액,pear,ingredient,,no,no,no,yes,yes,none_known,high,
+대추,,jujube,ingredient,,no,no,no,yes,yes,none_known,high,
+감초,,licorice root,ingredient,,no,no,no,yes,yes,none_known,high,
+다시마,미역,kelp,ingredient,,no,no,no,yes,yes,none_known,high,
+김,조미김,laver,ingredient,,no,no,no,yes,yes,none_known,high,
+토마토페이스트,토마토과육|토마토열매|토마토|토마토퓨레|토마토농축액,tomato paste,ingredient,tomato,no,no,no,yes,yes,none_known,high,
+토마토케첩,케첩,ketchup,compound,tomato,no,no,no,yes,yes,none_known,medium,
+복숭아,복숭아농축액,peach,ingredient,peach,no,no,no,yes,yes,none_known,high,
+땅콩,땅콩버터|땅콩분태,peanut,ingredient,peanut,no,no,no,yes,yes,none_known,high,
+호두,,walnut,ingredient,walnut,no,no,no,yes,yes,none_known,high,
+잣,,pine nut,ingredient,pine_nut,no,no,no,yes,yes,none_known,high,
+아몬드분말,아몬드|아몬드슬라이스,almond,ingredient,tree_nut,no,no,no,yes,yes,none_known,high,not on the Korean mandatory list; international tree-nut allergen
+메밀,메밀가루,buckwheat,ingredient,buckwheat,no,no,no,yes,yes,none_known,high,
+참깨,볶은참깨|검정깨|흑임자|깨|통깨,sesame,ingredient,sesame,no,no,no,yes,yes,none_known,high,not on the Korean mandatory list; international allergen
+참기름,,sesame oil,ingredient,sesame,no,no,no,yes,yes,none_known,high,
+들기름,,perilla oil,ingredient,,no,no,no,yes,yes,none_known,high,
+대두유,콩기름|대두기름,soybean oil,ingredient,soy,no,no,no,yes,yes,none_known,high,
+유채유,카놀라유|채종유,canola oil,ingredient,,no,no,no,yes,yes,none_known,high,
+옥수수기름,옥배유|옥수수유,corn oil,ingredient,,no,no,no,yes,yes,none_known,high,
+올리브유,엑스트라버진올리브유,olive oil,ingredient,,no,no,no,yes,yes,none_known,high,
+팜유,팜올레인유|정제팜유|팜스테아린유,palm oil,ingredient,,no,no,no,yes,yes,none_known,high,
+향미유,고추맛기름|고추기름|파기름|마늘기름,flavored oil,compound,,unknown,possible,no,uncertain,uncertain,doubtful,low,base oil plus unreported flavouring; some are made with meat fat
+쇼트닝,,shortening,ingredient,,source_dependent,possible,no,uncertain,uncertain,doubtful,medium,usually vegetable; animal-fat shortening exists
+가공유지,기타식용유지가공품|식용유지가공품|혼합식용유,processed fat,compound,,source_dependent,possible,no,uncertain,uncertain,doubtful,low,can contain animal fats or milk components
+마가린,가공마가린,margarine,compound,milk,source_dependent,no,no,uncertain,uncertain,none_known,low,often contains milk solids or whey; allergen not guaranteed
+대두,검정콩|서리태|콩|대두분말|탈지대두,soybean,ingredient,soy,no,no,no,yes,yes,none_known,high,
+분리대두단백,대두단백|농축대두단백|대두단백분말,soy protein isolate,ingredient,soy,no,no,no,yes,yes,none_known,high,
+두부,,tofu,ingredient,soy,no,no,no,yes,yes,none_known,high,
+된장,재래된장|개량된장,soybean paste,compound,soy|wheat,no,no,possible,yes,yes,doubtful,medium,wheat common but not universal; ethanol often added as preservative
+간장,진간장|국간장|조선간장,soy sauce,compound,soy|wheat,no,no,possible,yes,yes,doubtful,medium,brewed soy sauce contains fermentation alcohol and often added 주정
+양조간장,,brewed soy sauce,compound,soy|wheat,no,no,possible,yes,yes,doubtful,medium,fermentation alcohol; often 주정 added
+혼합간장,산분해간장,blended soy sauce,compound,soy|wheat,no,no,possible,yes,yes,doubtful,medium,acid-hydrolysed plus brewed soy sauce
+고추장,찹쌀고추장|태양초고추장,gochujang,compound,wheat|soy,no,no,possible,yes,yes,doubtful,medium,ethanol often added; wheat common
+우유,원유|생우유,milk,ingredient,milk,dairy,no,no,yes,no,none_known,high,
+탈지분유,전지분유|분유|탈지분|우유분말,milk powder,ingredient,milk,dairy,no,no,yes,no,none_known,high,
+혼합분유,조제분유,blended milk powder,compound,milk,dairy,no,no,yes,no,none_known,medium,
+유청분말,유청|유청단백|유청단백분말|농축유청단백|분리유청단백|WPC,whey,ingredient,milk,dairy,no,no,uncertain,no,doubtful,medium,by-product of cheese making; rennet source (animal/microbial) usually unknown
+카제인나트륨,카제인|카제인칼슘|밀크카제인,caseinate,ingredient,milk,dairy,no,no,uncertain,no,none_known,medium,milk protein; present in many 'non-dairy' creamers
+버터,무염버터|가염버터|발효버터,butter,ingredient,milk,dairy,no,no,yes,no,none_known,high,
+가공버터,버터혼합물,butter blend,compound,milk,dairy,no,no,yes,no,none_known,medium,
+가공유크림,유크림|생크림|휘핑크림,cream,ingredient,milk,dairy,no,no,yes,no,none_known,high,
+연유,가당연유|가공연유,condensed milk,ingredient,milk,dairy,no,no,yes,no,none_known,high,
+치즈,자연치즈|체다치즈|모짜렐라치즈|크림치즈|파마산치즈,cheese,ingredient,milk,dairy,no,no,uncertain,no,doubtful,medium,animal rennet common and rarely declared
+가공치즈,치즈분말|슬라이스치즈,processed cheese,compound,milk,dairy,no,no,uncertain,no,doubtful,medium,rennet source unknown
+유함유가공품,,milk-containing processed product,compound,milk,dairy,possible,possible,uncertain,no,doubtful,low,category name; actual composition unreported
+식물성크림,커피크리머|식물성휘핑크림|논데어리크리머,vegetable creamer,compound,milk,source_dependent,no,no,uncertain,uncertain,none_known,low,frequently contains caseinate despite the name
+계란,알가열제품|알함유가공품|달걀|전란|전란액|전란분|난황|난황액|난황분|난백|난백액|난백분|계란흰자|계란노른자|구운계란,egg,ingredient,egg,egg,no,no,yes,no,none_known,high,vegetarian assumes lacto-ovo
+마요네즈,,mayonnaise,compound,egg|soy,egg,no,no,yes,no,none_known,medium,oil commonly soybean
+벌꿀,꿀|사양벌꿀|아카시아꿀|천연꿀,honey,ingredient,,bee,no,no,yes,no,none_known,high,
+돼지고기,돈육|돼지고기(국산)|돼지등심|돼지뒷다리살|돼지앞다리살|삼겹살|돈까스용돈육,pork,ingredient,pork,meat,yes,no,no,no,prohibited,high,
+돈지,라드|돼지기름|돈지방,lard,ingredient,pork,meat,yes,no,no,no,prohibited,high,
+햄,프레스햄|소시지|베이컨|프랑크소시지|비엔나소시지|슬라이스햄,ham / sausage,compound,pork,meat,possible,no,no,no,doubtful,low,usually pork in Korea but chicken/turkey versions exist
+돈골,돈골육수|돼지뼈|돈골농축액,pork bone,ingredient,pork,meat,yes,no,no,no,prohibited,high,
+소고기,쇠고기|우육|우지,beef,ingredient,beef,meat,no,no,no,no,doubtful,high,halal requires slaughter evidence that this data does not contain
+사골농축액,사골|사골육수|사골추출물|우골|소뼈추출물,beef bone stock,ingredient,beef,meat,no,no,no,no,doubtful,medium,
+닭고기,계육|닭가슴살|닭다리살|치킨,chicken,ingredient,chicken,meat,no,no,no,no,doubtful,high,halal requires slaughter evidence
+닭추출농축액,치킨스톡|닭육수|닭뼈추출물|치킨파우더,chicken extract,ingredient,chicken,meat,no,no,no,no,doubtful,medium,
+식육추출가공품,육수|육수농축액|고기육수,meat extract,compound,,meat,possible,no,no,no,doubtful,low,species not reported
+식육함유가공품,양념육|식육가공품,meat-containing product,compound,,meat,possible,possible,no,no,doubtful,low,category name; species not reported
+젤라틴,식용젤라틴|돈피젤라틴|우피젤라틴,gelatin,ingredient,,source_dependent,possible,no,no,no,doubtful,high,always animal-derived (pork/beef/fish) so never vegetarian; source rarely declared
+콜라겐,저분자콜라겐|콜라겐펩타이드|피쉬콜라겐|생선콜라겐|어류콜라겐,collagen,ingredient,,source_dependent,possible,no,no,no,doubtful,medium,fish-labelled collagen removes pork risk but alias merged for v1
+오징어,오징어채|건오징어,squid,ingredient,squid,shellfish,no,no,no,no,none_known,medium,some Hanafi scholars disallow non-fish seafood
+새우,새우젓|염장새우|건새우|새우분말|새우엑기스,shrimp,ingredient,shrimp,shellfish,no,no,no,no,none_known,medium,some Hanafi scholars disallow shrimp
+게,꽃게|게살|게엑기스,crab,ingredient,crab,shellfish,no,no,no,no,none_known,medium,some Hanafi scholars disallow crab
+조개,굴|전복|홍합|바지락|바지락추출물|조개추출물|굴소스,shellfish,ingredient,shellfish,shellfish,no,no,no,no,none_known,medium,굴소스 is a compound sauce but oyster dominates
+고등어,,mackerel,ingredient,mackerel,fish,no,no,no,no,none_known,high,
+멸치,건멸치|멸치분말|멸치추출물,anchovy,ingredient,,fish,no,no,no,no,none_known,high,
+액젓,멸치액젓|조미액젓|까나리액젓|피시소스,fish sauce,ingredient,,fish,no,no,no,no,none_known,medium,blends may include shrimp
+어묵,연육|냉동연육,fish cake,compound,wheat,fish,no,no,no,no,none_known,low,often contains wheat starch and other unreported ingredients
+기타수산물가공품,수산물가공품|어패류가공품,processed seafood,compound,,fish,no,no,no,no,none_known,low,species not reported
+김치,배추김치|깍두기,kimchi,compound,,fish,no,no,uncertain,uncertain,none_known,low,usually contains fish sauce or salted shrimp
+주정,발효주정|에탄올|알코올|Ethanol,ethanol,ingredient,,no,no,yes,yes,yes,doubtful,high,fermentation ethanol used as solvent or preservative; acceptability varies by authority
+소주,희석식소주,soju,ingredient,,no,no,yes,yes,yes,prohibited,high,alcoholic beverage as ingredient
+청주,정종|사케|맛술|미림|요리술,rice wine / mirin,ingredient,,no,no,yes,yes,yes,prohibited,high,
+와인,포도주|레드와인|화이트와인,wine,ingredient,,no,no,yes,uncertain,uncertain,prohibited,high,may be fined with animal products
+맥주,,beer,ingredient,wheat,no,no,yes,yes,yes,prohibited,medium,barley/wheat
+막걸리,탁주|생막걸리,makgeolli,ingredient,,no,no,yes,yes,yes,prohibited,high,
+럼,일반증류주|증류주|럼주|브랜디|리큐르|위스키|양주,spirits,ingredient,,no,no,yes,yes,yes,prohibited,high,
+발효식초,식초|양조식초|사과식초|현미식초|주정식초|빙초산,vinegar,ingredient,,no,no,no,yes,yes,none_known,medium,vinegar is generally accepted; trace alcohol
+효모,건조효모|제빵용효모|생이스트|이스트,yeast,ingredient,,no,no,no,yes,yes,none_known,high,
+효모추출물,효모엑기스|효모추출분말,yeast extract,ingredient,,no,no,no,yes,yes,none_known,high,
+L-글루탐산나트륨,L-글루타민산나트륨|MSG|글루탐산나트륨|L-글루탐산나트륨제제,monosodium glutamate,additive,,no,no,no,yes,yes,none_known,medium,produced by bacterial fermentation
+5'-리보뉴클레오티드이나트륨,5-리보뉴클레오티드이나트륨|5'-리보뉴클레오티드칼슘|5'-이노신산이나트륨|5'-구아닐산이나트륨,disodium ribonucleotides,additive,,source_dependent,no,no,uncertain,uncertain,none_known,low,usually yeast-derived; inosinate can be made from meat or fish
+호박산이나트륨,호박산,disodium succinate,additive,,no,no,no,yes,yes,none_known,high,
+글리신,,glycine,additive,,no,no,no,yes,yes,none_known,medium,
+구연산,구연산삼나트륨|무수구연산|구연산나트륨,citric acid,additive,,no,no,no,yes,yes,none_known,high,
+DL-사과산,사과산|L-사과산,malic acid,additive,,no,no,no,yes,yes,none_known,high,
+젖산,젖산칼슘|젖산나트륨,lactic acid,additive,,no,no,no,yes,yes,none_known,medium,despite the name not milk-derived
+잔탄검,잔탄,xanthan gum,additive,,no,no,no,yes,yes,none_known,high,
+구아검,구아검분해물,guar gum,additive,,no,no,no,yes,yes,none_known,high,
+카라기난,,carrageenan,additive,,no,no,no,yes,yes,none_known,high,
+펙틴,,pectin,additive,,no,no,no,yes,yes,none_known,high,
+한천,,agar,additive,,no,no,no,yes,yes,none_known,high,
+이산화규소,,silicon dioxide,additive,,no,no,no,yes,yes,none_known,high,
+탄산수소나트륨,중탄산나트륨|베이킹소다,sodium bicarbonate,additive,,no,no,no,yes,yes,none_known,high,
+베이킹파우더,팽창제제|합성팽창제,baking powder,additive,,no,no,no,yes,yes,none_known,medium,
+폴리인산나트륨,피로인산나트륨|제이인산나트륨|메타인산나트륨|인산,phosphates,additive,,no,no,no,yes,yes,none_known,high,
+소브산칼륨,소브산,potassium sorbate,additive,,no,no,no,yes,yes,none_known,high,
+파라옥시안식향산에틸,파라옥시안식향산메틸|안식향산나트륨|안식향산,parabens / benzoates,additive,,no,no,no,yes,yes,none_known,high,
+프로필렌글리콜,,propylene glycol,additive,,no,no,no,yes,yes,none_known,high,common flavour carrier
+글리세린,글리세롤|농글리세린,glycerin,additive,,source_dependent,possible,no,uncertain,uncertain,doubtful,medium,from plant or animal fat; source rarely declared
+글리세린지방산에스테르,모노글리세리드|디글리세리드,mono- and diglycerides,additive,,source_dependent,possible,no,uncertain,uncertain,doubtful,medium,fatty acids may be animal
+자당지방산에스테르,,sucrose esters,additive,,source_dependent,possible,no,uncertain,uncertain,doubtful,low,
+폴리소르베이트,폴리소르베이트80|폴리소르베이트60,polysorbate,additive,,source_dependent,possible,no,uncertain,uncertain,doubtful,low,
+스테아린산마그네슘,스테아린산칼슘|스테아린산,magnesium stearate,additive,,source_dependent,possible,no,uncertain,uncertain,doubtful,medium,stearic acid may be animal
+트리아세틴,,triacetin,additive,,source_dependent,possible,no,uncertain,uncertain,doubtful,low,glycerol source unknown
+레시틴,효소처리레시틴,lecithin,additive,soy,source_dependent,no,no,yes,uncertain,none_known,low,usually soy; egg lecithin exists
+대두레시틴,,soy lecithin,additive,soy,no,no,no,yes,yes,none_known,high,
+난황레시틴,,egg lecithin,additive,egg,egg,no,no,yes,no,none_known,high,
+수크랄로스,,sucralose,additive,,no,no,no,yes,yes,none_known,high,
+아스파탐,,aspartame,additive,,no,no,no,yes,yes,none_known,high,source of phenylalanine
+아세설팜칼륨,아세설팜K,acesulfame K,additive,,no,no,no,yes,yes,none_known,high,
+효소처리스테비아,스테비아|스테비올배당체|스테비아추출물,stevia,additive,,no,no,no,yes,yes,none_known,high,
+에리스리톨,,erythritol,additive,,no,no,no,yes,yes,none_known,high,
+자일리톨,,xylitol,additive,,no,no,no,yes,yes,none_known,high,
+D-소비톨액,D-소비톨|소르비톨|D-말티톨|말티톨|말티톨시럽,sugar alcohols,additive,,no,no,no,yes,yes,none_known,high,
+카라멜색소,카라멜색소III|카라멜색소I|카라멜색소IV|카라멜,caramel color,additive,,no,no,no,yes,yes,none_known,high,
+파프리카추출색소,올레오레진파프리카,paprika extract,additive,,no,no,no,yes,yes,none_known,high,
+치자황색소,치자청색소|치자적색소,gardenia color,additive,,no,no,no,yes,yes,none_known,high,
+코치닐추출색소,카민|코치닐|카르민산,carmine,additive,,insect,no,no,no,no,doubtful,high,made from cochineal insects
+셸락,쉘락,shellac,additive,,insect,no,no,no,no,doubtful,high,insect resin
+비타민C,L-아스코르빈산|아스코르빈산|L-아스코르빈산나트륨,vitamin C,additive,,no,no,no,yes,yes,none_known,high,
+비타민B2,리보플라빈,riboflavin,additive,,no,no,no,yes,yes,none_known,medium,
+비타민D3,콜레칼시페롤,vitamin D3,additive,,source_dependent,no,no,uncertain,uncertain,none_known,medium,commonly from lanolin (sheep wool)
+타우린,,taurine,additive,,no,no,no,yes,yes,none_known,medium,commercially synthetic
+자몽종자추출물,,grapefruit seed extract,additive,,no,no,no,yes,yes,none_known,high,
+올레오레진캡시컴,올레오레진캪시컴|캡사이신|캡시컴추출물,capsicum oleoresin,additive,,no,no,no,yes,yes,none_known,high,
+이산화탄소,탄산가스,carbon dioxide,additive,,no,no,no,yes,yes,none_known,high,
+아황산나트륨,메타중아황산칼륨|메타중아황산나트륨|무수아황산|차아황산나트륨|산성아황산나트륨,sulfites,additive,sulfite,no,no,no,yes,yes,none_known,high,
+L-시스테인,L-시스테인염산염,L-cysteine,additive,,source_dependent,possible,no,uncertain,uncertain,doubtful,medium,can be made from feathers or hair
+효소,효소제|프로테아제|아밀라아제|리파아제|펩신|레닛|렌넷,enzymes,additive,,source_dependent,possible,no,uncertain,uncertain,doubtful,low,porcine or microbial; rarely declared
+합성향료,합성착향료|향료제제,artificial flavor,flavor,,unknown,possible,possible,uncertain,uncertain,doubtful,low,composition and carrier unreported; carriers include ethanol and propylene glycol
+천연향료,천연착향료|향료|천연향|착향료,natural flavor,flavor,,unknown,possible,possible,uncertain,uncertain,doubtful,low,can be animal-derived (e.g. meat flavours); carrier often ethanol
+천연향신료,향신료|혼합향신료|오향분,spice blend,ingredient,,no,no,no,yes,yes,none_known,medium,
+향신료조제품,향신료가공품|조미향신료,spice preparation,compound,,unknown,possible,possible,uncertain,uncertain,doubtful,low,
+복합조미식품,조미료|복합조미료|시즈닝|조미분말|양념분말,compound seasoning,compound,,unknown,possible,possible,uncertain,uncertain,doubtful,low,often contains meat or seafood extracts; composition unreported
+소스,소스류|양념|양념소스|드레싱|바베큐소스|데리야끼소스,sauce,compound,,unknown,possible,possible,uncertain,uncertain,doubtful,low,composition unreported
+기타가공품,,other processed product,compound,,unknown,possible,possible,uncertain,uncertain,doubtful,low,legal catch-all category; composition unreported
+혼합제제,식품첨가물혼합제제|첨가물혼합제제,additive preparation,compound,,unknown,possible,possible,uncertain,uncertain,doubtful,low,mixture of additives; components unreported
+식품첨가물,,food additive (unspecified),compound,,unknown,possible,possible,uncertain,uncertain,doubtful,low,
+과채가공품,과.채가공품|과일가공품|채소가공품|기타농산가공품,fruit/vegetable product,compound,,unknown,no,possible,likely,likely,doubtful,low,plant category; minor ingredients unreported
+곡류가공품,,cereal product,compound,,unknown,no,possible,likely,likely,doubtful,low,plant category; may contain wheat
+두류가공품,,legume product,compound,soy,unknown,no,possible,likely,likely,doubtful,low,plant category; soy likely
+서류가공품,,tuber product,compound,,unknown,no,possible,likely,likely,doubtful,low,plant category
+당류가공품,,sugar product,compound,,unknown,no,possible,likely,likely,doubtful,low,
+전분가공품,,starch product,compound,,unknown,no,possible,likely,likely,doubtful,low,
+견과류가공품,땅콩또는견과류가공품|견과가공품,nut product,compound,peanut|tree_nut,unknown,no,possible,likely,likely,doubtful,low,
+코코아분말,코코아|코코아매스|카카오분말|코코아버터,cocoa,ingredient,,no,no,no,yes,yes,none_known,high,
+초콜릿,화이트초콜릿|기타코코아가공품|준초콜릿|밀크초콜릿|초콜릿가공품|초코칩,chocolate,compound,milk,dairy,no,no,yes,uncertain,none_known,low,milk solids common
+커피원두,커피|볶은커피원두|볶은커피|인스턴트커피|커피추출액,coffee,ingredient,,no,no,no,yes,yes,none_known,high,
+고형차,액상차|침출차|녹차|홍차|녹차추출물,tea,compound,,no,no,no,yes,yes,none_known,medium,
+과채주스,오렌지주스|사과주스|포도농축액|오렌지농축액,juice,ingredient,,no,no,no,yes,yes,none_known,medium,
+음료베이스,,beverage base,compound,,unknown,possible,possible,uncertain,uncertain,doubtful,low,
+당면,,glass noodles,ingredient,,no,no,no,yes,yes,none_known,high,sweet potato starch
+빵류,빵|빵가루|식빵,bread,compound,wheat,unknown,possible,possible,uncertain,uncertain,doubtful,low,
+과자,비스킷|크래커,biscuit,compound,wheat,unknown,possible,possible,uncertain,uncertain,doubtful,low,
+떡류,떡,rice cake,compound,,unknown,no,possible,likely,likely,doubtful,low,
+절임식품,절임류|단무지|장아찌|피클,pickles,compound,,unknown,no,possible,likely,likely,doubtful,low,
+조림류,,braised food,compound,,unknown,possible,possible,uncertain,uncertain,doubtful,low,
+반찬,,side dish,compound,,unknown,possible,possible,uncertain,uncertain,doubtful,low,
+효소식품,,enzyme food,compound,,unknown,no,possible,likely,likely,doubtful,low,
+효모식품,,yeast food,compound,,no,no,no,yes,yes,none_known,medium,
+젓갈,멸치젓|까나리젓|명란젓|오징어젓|창난젓|조개젓,salted seafood,ingredient,,fish,no,no,no,no,none_known,medium,species vary; shrimp/squid/shellfish versions carry those allergens
+분쇄가공육제품,양념육류|갈비살가공품|떡갈비|미트볼|함박스테이크,ground meat product,compound,,meat,possible,possible,no,no,doubtful,low,species not reported
+즉석조리식품,즉석섭취식품|즉석식품|간편조리세트|신선편의식품,ready meal,compound,,unknown,possible,possible,uncertain,uncertain,doubtful,low,legal category; composition unreported
+카레,카레분|카레가루|카레소스|카레루,curry,compound,wheat|milk,unknown,possible,possible,uncertain,uncertain,doubtful,low,roux often contains wheat and milk; some contain meat extract or lard
+탄산음료,,soft drink,compound,,no,no,possible,likely,likely,doubtful,low,flavourings unreported
+건면,생면|국수|라면사리|소면|중면,noodles,compound,wheat,no,no,no,likely,likely,none_known,low,wheat noodles assumed; egg noodles exist
+당절임,과일당절임|설탕절임|당절임과일,candied fruit,compound,,no,no,no,likely,likely,none_known,low,
+유화제,유화제제,emulsifier (unspecified),additive,,source_dependent,possible,no,uncertain,uncertain,doubtful,low,function name only; substance not declared
+식물성유지,식물성유지가공품|식물성경화유|야자경화유|경화유,vegetable fat,ingredient,,no,no,no,yes,yes,none_known,medium,
+채소,상추|양상추|브로콜리|청피망|홍피망|피망|파프리카|오이|애호박|호박|시금치|깻잎|콩나물|숙주|우엉|연근|도라지|고사리|청경채|셀러리|양송이버섯|팽이버섯|옥수수|완두콩|강낭콩|팥|녹두,vegetables (grouped),ingredient,,no,no,no,yes,yes,none_known,high,grouped row: plant produce with no dietary flags
+곡류,귀리|보리|맥아|엿기름|옥수수가루|수수|조|기장|퀴노아|오트밀,cereals (grouped),ingredient,,no,no,no,yes,yes,none_known,high,oats/barley contain gluten but are not Korean mandatory allergens
+씨앗,해바라기씨앗|해바라기씨|호박씨|아마씨|치아씨드|캐슈넛|피스타치오|마카다미아|헤이즐넛|피칸,seeds and nuts (grouped),ingredient,tree_nut,no,no,no,yes,yes,none_known,medium,seeds and tree nuts grouped; seeds alone are not tree nuts
+홍삼농축액,홍삼|홍삼분말|인삼|인삼추출물|수삼,ginseng,ingredient,,no,no,no,yes,yes,none_known,high,
+영양강화제,비타민B6염산염|비타민B1염산염|비타민B1라우릴황산염|니코틴산아미드|판토텐산칼슘|산화아연|탄산칼슘|제삼인산칼슘|제이인산칼슘|비타민E|dl-α-토코페롤|토코페롤|엽산|비오틴|황산제일철|구연산철|산화마그네슘|비타민A|비타민B12,vitamins and minerals (grouped),additive,,no,no,no,yes,yes,none_known,medium,grouped synthetic fortificants; B12 and D3 sources vary
+아미노산,L-아르지닌|L-라이신|L-류신|L-발린|L-이소류신|L-글루타민|L-알라닌|L-메티오닌,amino acids (grouped),additive,,no,no,no,yes,yes,none_known,medium,mostly fermentation-derived
+셀룰로스,히드록시프로필메틸셀룰로스|결정셀룰로스|미결정셀룰로스|카복시메틸셀룰로스나트륨|카르복시메틸셀룰로스나트륨|셀룰로스분말,cellulose derivatives,additive,,no,no,no,yes,yes,none_known,high,
+아라비아검,검아라빅|로커스트콩검|타라검|젤란검|알긴산나트륨|알긴산,plant gums,additive,,no,no,no,yes,yes,none_known,high,
+알룰로오스,알룰로스|D-자일로오스|자일로오스|트레할로스|이소말트|락티톨,rare sugars / polyols,additive,,no,no,no,yes,yes,none_known,medium,
+바닐린,에틸바닐린|바닐라향|Vanillin,vanillin,flavor,,no,no,possible,yes,yes,doubtful,medium,synthetic substance; often sold in an ethanol carrier
+글루코노-δ-락톤,글루코노델타락톤|GDL,glucono delta-lactone,additive,,no,no,no,yes,yes,none_known,high,
+유산균,유산균혼합분말|프로바이오틱스|비피더스균|락토바실러스,probiotics,ingredient,,no,no,no,yes,uncertain,none_known,medium,cultures may be grown on dairy media

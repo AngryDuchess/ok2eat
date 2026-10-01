@@ -1,0 +1,19 @@
+# secrets
+.env
+
+# python
+__pycache__/
+*.pyc
+
+# generated data (rebuild with phase0 scripts)
+phase0/data/*.db
+phase0/data/*.db-journal
+
+# downloaded source datasets
+전국통합식품영양성분정보_가공식품_표준데이터.json
+
+# corrupted git metadata backup - temporary
+.git_corrupt/
+
+# office lock files
+~$*
