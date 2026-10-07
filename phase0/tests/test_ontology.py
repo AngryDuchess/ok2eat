@@ -10,9 +10,14 @@ ONTO = Ontology()
 HEADER = "key,aliases,en,kind,allergens,animal,pork,alcohol,vegetarian,vegan,halal,confidence,note\n"
 
 
-def entry(raw):
+def resolution(raw):
     found = ONTO.resolve(parse(raw)[0])
     return found[0] if found else None
+
+
+def entry(raw):
+    r = resolution(raw)
+    return r.entry if r else None
 
 
 class CriticalMappings(unittest.TestCase):
@@ -30,7 +35,7 @@ class CriticalMappings(unittest.TestCase):
         self.assertEqual(entry("발효주정").alcohol, "yes")
 
     def test_ethanol_inside_a_note_is_found(self):
-        keys = [e.key for e in ONTO.resolve(parse("합성착향료(Ethanol)")[0])]
+        keys = [r.entry.key for r in ONTO.resolve(parse("합성착향료(Ethanol)")[0])]
         self.assertEqual(keys, ["합성향료", "주정"])
 
     def test_opaque_compounds_are_not_cleared(self):
@@ -53,6 +58,44 @@ class CriticalMappings(unittest.TestCase):
 
     def test_unknown_stays_unknown(self):
         self.assertIsNone(entry("존재하지않는원료"))
+
+
+class AffixStripping(unittest.TestCase):
+    def test_handoff_examples(self):
+        for raw, key in [("냉동다진마늘", "마늘"), ("청양고춧가루", "고춧가루"),
+                         ("살균전란액", "계란"), ("호두분태", "호두"),
+                         ("분리대두단백분말", "분리대두단백")]:
+            r = resolution(raw)
+            self.assertIsNotNone(r, raw)
+            self.assertEqual((r.entry.key, r.match_type), (key, "affix"), raw)
+
+    def test_affix_match_caps_confidence_at_medium(self):
+        r = resolution("냉동다진마늘")
+        self.assertEqual(r.entry.confidence, "high")
+        self.assertEqual(r.confidence, "medium")
+
+    def test_low_confidence_is_not_raised(self):
+        self.assertEqual(ONTO.lookup("천연향료").confidence, "low")
+        self.assertEqual(resolution("천연향료분말").confidence, "low")
+
+    def test_fewest_strips_wins(self):
+        self.assertEqual(resolution("생강분말").entry.key, "생강")
+
+    def test_exact_match_is_never_stripped(self):
+        r = resolution("생강")
+        self.assertEqual((r.entry.key, r.match_type, r.confidence), ("생강", "exact", "high"))
+
+    def test_pork_survives_stripping(self):
+        e = entry("냉동돈육")
+        self.assertEqual((e.pork, e.halal), ("yes", "prohibited"))
+
+    def test_bare_affix_stays_unknown(self):
+        for raw in ("분말", "냉동", "농축액"):
+            self.assertIsNone(entry(raw), raw)
+
+    def test_alternatives_are_stripped_too(self):
+        r = resolution("냉동마늘 또는 다진생강")
+        self.assertEqual((r.entry.key, r.match_type), ("마늘", "affix"))
 
 
 class Validation(unittest.TestCase):

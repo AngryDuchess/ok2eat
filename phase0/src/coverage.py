@@ -2,6 +2,7 @@
 
     python -m src.coverage            # all C002 rows and the consumer-index subset
     python -m src.coverage --top 50   # also list the 50 most frequent unresolved keys
+                                      # and the 50 most frequent affix matches
 
 Numbers describe data coverage only. The flag shares are attribute counts, not
 verdicts — the decision engine (Phase 2) is what turns them into 안전/주의/회피.
@@ -19,6 +20,7 @@ OPAQUE_KINDS = {"compound", "flavor"}
 def measure(rows, onto):
     s = Counter()
     unresolved = Counter()
+    affix = Counter()
     for (raw,) in rows:
         items = parse(raw)
         if not items:
@@ -37,8 +39,12 @@ def measure(rows, onto):
                         unresolved[it.key] += 1
                     continue
                 s["items_resolved"] += 1
-                for e in found:
-                    if e.kind in OPAQUE_KINDS and e.confidence == "low":
+                s["match_" + found[0].match_type] += 1
+                if found[0].match_type == "affix":
+                    affix[(it.key, found[0].matched_text)] += 1
+                for r in found:
+                    e = r.entry
+                    if e.kind in OPAQUE_KINDS and r.confidence == "low":
                         any_opaque = True
                     if e.pork == "yes": flags.add("pork_yes")
                     if e.pork == "possible": flags.add("pork_possible")
@@ -50,15 +56,17 @@ def measure(rows, onto):
         s["products_with_opaque_compound"] += any_opaque
         for f in flags:
             s["products_" + f] += 1
-    return s, unresolved
+    return s, unresolved, affix
 
 
-def report(title, s, unresolved, top):
+def report(title, s, unresolved, affix, top):
     p = s["products"] or 1
     print(f"\n{title}")
     print(f"   products parsed              : {s['products']:,} (empty: {s['empty']:,})")
     print(f"   items resolved               : {s['items_resolved']:,} / {s['items']:,}"
           f" ({100 * s['items_resolved'] / max(s['items'], 1):.1f}%)")
+    print("   resolved by                  : " + ", ".join(
+        f"{t} {s['match_' + t]:,}" for t in ("exact", "alternative", "affix", "note")))
     for k, label in [("products_fully_resolved", "every top-level item known"),
                      ("products_with_opaque_compound", "≥1 opaque compound/flavour"),
                      ("products_has_allergen", "≥1 mapped allergen"),
@@ -72,6 +80,9 @@ def report(title, s, unresolved, top):
         print(f"   top {top} unresolved keys:")
         for k, v in unresolved.most_common(top):
             print(f"      {v:>8,}  {k}")
+        print(f"   top {top} affix matches (raw key → matched key):")
+        for (k, m), v in affix.most_common(top):
+            print(f"      {v:>8,}  {k} → {m}")
 
 
 def main():

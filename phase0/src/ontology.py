@@ -6,6 +6,7 @@ deliberately not booleans: 'possible', 'uncertain', 'source_dependent' and
 risk — its best value is 'none_known', never 'halal'.
 """
 import csv
+from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -13,6 +14,17 @@ from typing import Dict, List, Optional
 from src.parser import Item, normalize_key
 
 CSV_PATH = Path(__file__).parent.parent / "ontology" / "ingredients_v1.csv"
+
+# Tier-1 affixes: processing/origin words around a known key (냉동다진마늘 → 마늘).
+# Stripping them changes form, not substance, so the root entry's attributes hold;
+# confidence is still capped because the match is inferred, not listed.
+PREFIXES = ("냉동", "냉장", "건조", "볶은", "다진", "깐", "생", "살균", "분리", "농축",
+            "유기농", "국산", "수입", "청양")
+SUFFIXES = ("분말", "가루", "농축액", "추출물", "추출액", "엑기스", "페이스트", "퓨레",
+            "분태", "즙", "액", "슬라이스")
+AFFIX_MAX_STRIPS = 4
+AFFIX_CONFIDENCE_CAP = "medium"
+_CONF_RANK = {"low": 0, "medium": 1, "high": 2}
 
 VOCAB = {
     "kind": {"ingredient", "additive", "compound", "flavor"},
@@ -51,6 +63,24 @@ class Entry:
     note: str
 
 
+@dataclass(frozen=True)
+class Resolution:
+    """How one item matched an entry, so every verdict stays traceable.
+
+    match_type: 'exact' (item key), 'alternative' ('A 또는 B'), 'note' (bracket
+    note), or 'affix' (key matched after stripping PREFIXES/SUFFIXES).
+    matched_text: the string that was actually found in the index.
+    """
+    entry: Entry
+    match_type: str
+    matched_text: str
+    confidence: str
+
+
+def _cap(confidence: str, cap: str) -> str:
+    return min(confidence, cap, key=_CONF_RANK.__getitem__)
+
+
 class Ontology:
     def __init__(self, path: Path = CSV_PATH):
         self.entries: List[Entry] = []
@@ -84,19 +114,56 @@ class Ontology:
     def lookup(self, key: str) -> Optional[Entry]:
         return self.index.get(normalize_key(key))
 
-    def resolve(self, item: Item) -> List[Entry]:
-        """Entries for one parsed item: its own key, else each 'A 또는 B' alternative.
+    def strip_affixes(self, key: str) -> Optional[tuple]:
+        """(entry, matched_text) for the fewest-strips affix match, else None.
+
+        Breadth-first, so 생강분말 → 생강 (one strip) wins over 생|강분말. The
+        unstripped key itself is not tried: callers do the exact lookup first.
+        """
+        key = normalize_key(key)
+        seen, queue = {key}, deque([(key, 0)])
+        while queue:
+            cur, depth = queue.popleft()
+            if depth == AFFIX_MAX_STRIPS:
+                continue
+            nxt = [cur[len(p):] for p in PREFIXES if cur.startswith(p)]
+            nxt += [cur[:-len(s)] for s in SUFFIXES if cur.endswith(s)]
+            for cand in nxt:
+                if not cand or cand in seen:
+                    continue
+                seen.add(cand)
+                e = self.index.get(cand)
+                if e:
+                    return e, cand
+                queue.append((cand, depth + 1))
+        return None
+
+    def resolve(self, item: Item) -> List[Resolution]:
+        """Matches for one parsed item: its own key, else each 'A 또는 B' alternative,
+        else the same with affixes stripped (confidence capped at medium).
 
         Notes are also checked (e.g. 합성착향료(Ethanol)) because they can name
         a substance that matters, such as ethanol as a flavour carrier.
         """
-        found = []
-        e = self.lookup(item.key)
-        if e:
-            found.append(e)
-        else:
-            found += [x for x in (self.lookup(a) for a in item.alternatives) if x]
-        found += [x for x in (self.lookup(n) for n in item.notes) if x and x not in found]
+        found: List[Resolution] = []
+
+        def add(e, match_type, text, cap=None):
+            if e and all(r.entry is not e for r in found):
+                conf = _cap(e.confidence, cap) if cap else e.confidence
+                found.append(Resolution(e, match_type, text, conf))
+
+        key = normalize_key(item.key)
+        add(self.index.get(key), "exact", key)
+        if not found:
+            for a in item.alternatives:
+                add(self.lookup(a), "alternative", normalize_key(a))
+        if not found:
+            for k in (item.key,) + tuple(item.alternatives):
+                hit = self.strip_affixes(k)
+                if hit:
+                    add(hit[0], "affix", hit[1], AFFIX_CONFIDENCE_CAP)
+        for n in item.notes:
+            add(self.lookup(n), "note", normalize_key(n))
         return found
 
 
