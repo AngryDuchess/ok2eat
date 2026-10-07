@@ -69,7 +69,14 @@ def main():
     onto = Ontology()
     for name, raw in samples:
         items = [it for top in parse(raw) for it in top.walk()]
-        unknown = [it.key for it in items if it.depth == 0 and not onto.resolve(it)]
+        unknown = []
+        for it in items:
+            if it.depth == 0:
+                found = onto.resolve(it)
+                if not found:
+                    unknown.append(it.key)
+                elif found[0].match_type == "root":   # risk flagged, still unknown
+                    unknown.append(f"{it.key}[{'+'.join(r.matched_text for r in found)}]")
         print(f"\n   {name}")
         print(f"   원재료: {raw[:110]}{'…' if len(raw) > 110 else ''}")
         print(f"   → {len(items)} items · unresolved: {', '.join(unknown) or '—'}")

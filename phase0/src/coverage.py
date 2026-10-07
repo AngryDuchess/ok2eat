@@ -73,7 +73,7 @@ def report(title, s, unresolved, affix, top):
     print(f"   items resolved               : {s['items_resolved']:,} / {s['items']:,}"
           f" ({100 * s['items_resolved'] / max(s['items'], 1):.1f}%)")
     print("   resolved by                  : " + ", ".join(
-        f"{t} {s['match_' + t]:,}" for t in ("exact", "alternative", "affix", "note")))
+        f"{t} {s['match_' + t]:,}" for t in ("exact", "alternative", "affix", "category", "note")))
     print(f"   unknown but risk-root flagged: {s['items_root_only']:,}")
     for k, label in [("products_fully_resolved", "every top-level item known"),
                      ("products_with_opaque_compound", "≥1 opaque compound/flavour"),

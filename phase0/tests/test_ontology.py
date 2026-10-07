@@ -104,7 +104,7 @@ class RiskRoots(unittest.TestCase):
 
     def test_strong_pork_roots_are_prohibited(self):
         # decided 2026-10-07: the name itself names pork → enough for 회피
-        for raw in ("돼지지방", "돼지소창", "돼지껍데기", "돈육소시지"):
+        for raw in ("돼지머리고기", "돼지염통", "돼지갈매기살", "돈육소시지"):
             r = resolution(raw)
             self.assertEqual(r.match_type, "root", raw)
             self.assertEqual((r.entry.pork, r.entry.halal), ("yes", "prohibited"), raw)
@@ -146,6 +146,47 @@ class RiskRoots(unittest.TestCase):
     def test_known_names_never_fall_through_to_roots(self):
         self.assertEqual(resolution("돼지고기").match_type, "exact")
         self.assertEqual(resolution("냉동돈육").match_type, "affix")
+
+
+class OntologyV1Additions(unittest.TestCase):
+    def test_new_affixes(self):
+        self.assertEqual(entry("피칸견과").key, "씨앗")
+        self.assertEqual(entry("구운아몬드").key, "아몬드분말")
+        self.assertEqual(entry("압착올리브유").key, "올리브유")
+
+    def test_lemon_forms_resolve(self):
+        for raw in ("레몬", "레몬농축액", "레몬즙", "레몬주스", "레몬착즙액"):
+            self.assertEqual(entry(raw).key, "레몬", raw)
+
+    def test_preparations_stay_opaque(self):
+        for raw in ("비타민D3혼합제제", "아미노산혼합분말", "타르색소제제"):
+            r = resolution(raw)
+            self.assertEqual((r.entry.key, r.match_type, r.confidence),
+                             ("혼합제제", "category", "low"), raw)
+
+    def test_unnamed_flavours_stay_caution(self):
+        for raw in ("포도향", "사과향", "바닐라에센스", "돼지고기향"):
+            r = resolution(raw)
+            self.assertEqual(r.entry.key, "기타향료", raw)
+            self.assertEqual((r.entry.pork, r.entry.halal), ("possible", "doubtful"), raw)
+
+    def test_new_animal_and_allergen_entries(self):
+        self.assertEqual(entry("돼지지방").pork, "yes")
+        self.assertEqual(entry("돼지지방").halal, "prohibited")
+        self.assertIn("milk", entry("유당").allergens)
+        self.assertIn("wheat", entry("밀글루텐").allergens)
+        self.assertIn("soy", entry("원액두유").allergens)
+        self.assertEqual(entry("엘라스틴가수분해물").vegetarian, "no")
+        self.assertEqual(entry("L-시스틴").animal, "source_dependent")
+
+    def test_category_match_keeps_root_allergens(self):
+        found = ONTO.resolve(parse("치즈혼합분말")[0])
+        self.assertEqual(found[0].entry.key, "혼합제제")
+        self.assertIn("milk", [a for r in found for a in r.entry.allergens])
+
+    def test_mandarin_is_not_wheat(self):
+        e = entry("밀감")
+        self.assertEqual((e.key, e.allergens), ("감귤", ()))
 
 
 class Validation(unittest.TestCase):

@@ -20,12 +20,17 @@ ROOTS_PATH = Path(__file__).parent.parent / "ontology" / "roots_v1.csv"
 # Stripping them changes form, not substance, so the root entry's attributes hold;
 # confidence is still capped because the match is inferred, not listed.
 PREFIXES = ("냉동", "냉장", "건조", "볶은", "다진", "깐", "생", "살균", "분리", "농축",
-            "유기농", "국산", "수입", "청양")
+            "유기농", "국산", "수입", "청양", "구운", "압착")
 SUFFIXES = ("분말", "가루", "농축액", "추출물", "추출액", "엑기스", "페이스트", "퓨레",
-            "분태", "즙", "액", "슬라이스")
+            "분태", "즙", "액", "슬라이스", "견과")
 AFFIX_MAX_STRIPS = 4
 AFFIX_CONFIDENCE_CAP = "medium"
 _CONF_RANK = {"low": 0, "medium": 1, "high": 2}
+
+# Category endings: 비타민D3혼합제제 is a preparation whose other components
+# are unreported, so it maps to the opaque entry, never to its named part.
+CATEGORY_SUFFIXES = (("혼합제제", "혼합제제"), ("제제", "혼합제제"), ("혼합분말", "혼합제제"),
+                     ("향", "기타향료"), ("에센스", "기타향료"))
 
 # Tier-2 risk roots (roots_v1.csv): a root inside an otherwise unknown name
 # (돼지지방 ⊃ 돼지) can only ADD risk. Blank root columns take these values,
@@ -81,7 +86,8 @@ class Resolution:
     """How one item matched an entry, so every verdict stays traceable.
 
     match_type: 'exact' (item key), 'alternative' ('A 또는 B'), 'note' (bracket
-    note), 'affix' (key matched after stripping PREFIXES/SUFFIXES), or 'root'
+    note), 'affix' (key matched after stripping PREFIXES/SUFFIXES), 'category'
+    (an ending such as …혼합제제 or …향 mapped to an opaque entry), or 'root'
     (a risk root found inside the key; only the risk it names is known).
     matched_text: the string that was actually found in the index (or the root).
     """
@@ -226,6 +232,13 @@ class Ontology:
                 if hit:
                     add(hit[0], "affix", hit[1], AFFIX_CONFIDENCE_CAP)
         if not found:
+            for suffix, target in CATEGORY_SUFFIXES:
+                if len(key) > len(suffix) and key.endswith(suffix):
+                    add(self.index.get(target), "category", target)
+                    break
+        # Roots run after a category match too: 치즈혼합분말 is an opaque mix,
+        # but the cheese in its name is still a milk allergen.
+        if not found or found[0].match_type == "category":
             for k in (item.key,) + tuple(item.alternatives):
                 for e, root in self.find_roots(k):
                     add(e, "root", root)
