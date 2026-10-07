@@ -14,6 +14,7 @@ from typing import Dict, List, Optional
 from src.parser import Item, normalize_key
 
 CSV_PATH = Path(__file__).parent.parent / "ontology" / "ingredients_v1.csv"
+ROOTS_PATH = Path(__file__).parent.parent / "ontology" / "roots_v1.csv"
 
 # Tier-1 affixes: processing/origin words around a known key (냉동다진마늘 → 마늘).
 # Stripping them changes form, not substance, so the root entry's attributes hold;
@@ -25,6 +26,18 @@ SUFFIXES = ("분말", "가루", "농축액", "추출물", "추출액", "엑기�
 AFFIX_MAX_STRIPS = 4
 AFFIX_CONFIDENCE_CAP = "medium"
 _CONF_RANK = {"low": 0, "medium": 1, "high": 2}
+
+# Tier-2 risk roots (roots_v1.csv): a root inside an otherwise unknown name
+# (돼지지방 ⊃ 돼지) can only ADD risk. Blank root columns take these values,
+# which leave everything the root does not assert as unknown.
+ROOT_DEFAULTS = {"kind": "ingredient", "animal": "unknown", "pork": "possible",
+                 "alcohol": "possible", "vegetarian": "uncertain", "vegan": "uncertain",
+                 "halal": "doubtful", "confidence": "low"}
+# 우유맛, 딸기향: the name describes a flavour, not a substance, so roots say nothing.
+# A root directly followed by a flavour word (밀크향분말, 쇠고기맛분말, 닭고기맛베이스)
+# is skipped too.
+FLAVOUR_ENDINGS = ("맛", "향", "향료", "풍미")
+FLAVOUR_WORDS = ("맛", "향", "풍미")
 
 VOCAB = {
     "kind": {"ingredient", "additive", "compound", "flavor"},
@@ -68,8 +81,9 @@ class Resolution:
     """How one item matched an entry, so every verdict stays traceable.
 
     match_type: 'exact' (item key), 'alternative' ('A 또는 B'), 'note' (bracket
-    note), or 'affix' (key matched after stripping PREFIXES/SUFFIXES).
-    matched_text: the string that was actually found in the index.
+    note), 'affix' (key matched after stripping PREFIXES/SUFFIXES), or 'root'
+    (a risk root found inside the key; only the risk it names is known).
+    matched_text: the string that was actually found in the index (or the root).
     """
     entry: Entry
     match_type: str
@@ -82,22 +96,37 @@ def _cap(confidence: str, cap: str) -> str:
 
 
 class Ontology:
-    def __init__(self, path: Path = CSV_PATH):
+    def __init__(self, path: Path = CSV_PATH, roots_path: Path = ROOTS_PATH):
         self.entries: List[Entry] = []
         self.index: Dict[str, Entry] = {}
         with open(path, encoding="utf-8", newline="") as f:
             for line_no, row in enumerate(csv.DictReader(f), start=2):
                 self._add(row, line_no)
+        self.roots: List[tuple] = []          # (root, excludes, Entry), longest root first
+        with open(roots_path, encoding="utf-8", newline="") as f:
+            for line_no, row in enumerate(csv.DictReader(f), start=2):
+                self._add_root(row, line_no)
+        self.roots.sort(key=lambda r: -len(r[0]))
 
-    def _add(self, row, line_no):
+    def _add_root(self, row, line_no):
+        root = normalize_key(row["root"])
+        if any(r[0] == root for r in self.roots):
+            raise ValueError(f"roots line {line_no}: duplicate root {root!r}")
+        row = {**row, "key": root, "aliases": "",
+               **{k: row.get(k) or v for k, v in ROOT_DEFAULTS.items()}}
+        e = self._entry(row, f"roots line {line_no}")
+        excludes = tuple(normalize_key(x) for x in row["exclude"].split("|") if x)
+        self.roots.append((root, excludes, e))
+
+    def _entry(self, row, where) -> Entry:
         for col, allowed in VOCAB.items():
             if row[col] not in allowed:
-                raise ValueError(f"line {line_no}: {col}={row[col]!r} not in {sorted(allowed)}")
+                raise ValueError(f"{where}: {col}={row[col]!r} not in {sorted(allowed)}")
         allergens = tuple(a for a in row["allergens"].split("|") if a)
         bad = set(allergens) - ALLERGENS
         if bad:
-            raise ValueError(f"line {line_no}: unknown allergen(s) {sorted(bad)}")
-        e = Entry(
+            raise ValueError(f"{where}: unknown allergen(s) {sorted(bad)}")
+        return Entry(
             key=normalize_key(row["key"]),
             aliases=tuple(normalize_key(a) for a in row["aliases"].split("|") if a),
             en=row["en"], kind=row["kind"], allergens=allergens,
@@ -105,6 +134,9 @@ class Ontology:
             vegetarian=row["vegetarian"], vegan=row["vegan"], halal=row["halal"],
             confidence=row["confidence"], note=row["note"],
         )
+
+    def _add(self, row, line_no):
+        e = self._entry(row, f"line {line_no}")
         for k in (e.key,) + e.aliases:
             if k in self.index and self.index[k] is not e:
                 raise ValueError(f"line {line_no}: key {k!r} already maps to {self.index[k].key!r}")
@@ -138,9 +170,40 @@ class Ontology:
                 queue.append((cand, depth + 1))
         return None
 
+    def find_roots(self, key: str) -> List[tuple]:
+        """(entry, root) for every risk root inside key, longest first, no overlaps.
+
+        Each root's exclude words are masked first, so 밀감 never yields wheat
+        while 밀감밀가루 still does. A longer root claims its span, so 메밀
+        (buckwheat) hides the 밀 inside it.
+        """
+        key = normalize_key(key)
+        if key.endswith(FLAVOUR_ENDINGS):
+            return []
+        taken = [False] * len(key)
+        found = []
+        for root, excludes, e in self.roots:
+            masked = key
+            for x in excludes:
+                masked = masked.replace(x, " " * len(x))  # keys never contain spaces
+            start = masked.find(root)
+            while start != -1:
+                span = range(start, start + len(root))
+                rest = masked[start + len(root):]
+                rest = rest[2:] if rest.startswith("고기") else rest
+                flavour = rest.startswith(FLAVOUR_WORDS)
+                if not flavour and not any(taken[i] for i in span):
+                    for i in span:
+                        taken[i] = True
+                    found.append((e, root))
+                    break
+                start = masked.find(root, start + 1)
+        return found
+
     def resolve(self, item: Item) -> List[Resolution]:
         """Matches for one parsed item: its own key, else each 'A 또는 B' alternative,
-        else the same with affixes stripped (confidence capped at medium).
+        else the same with affixes stripped (confidence capped at medium),
+        else any risk roots inside the key (only the named risk becomes known).
 
         Notes are also checked (e.g. 합성착향료(Ethanol)) because they can name
         a substance that matters, such as ethanol as a flavour carrier.
@@ -162,6 +225,10 @@ class Ontology:
                 hit = self.strip_affixes(k)
                 if hit:
                     add(hit[0], "affix", hit[1], AFFIX_CONFIDENCE_CAP)
+        if not found:
+            for k in (item.key,) + tuple(item.alternatives):
+                for e, root in self.find_roots(k):
+                    add(e, "root", root)
         for n in item.notes:
             add(self.lookup(n), "note", normalize_key(n))
         return found

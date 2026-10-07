@@ -98,6 +98,56 @@ class AffixStripping(unittest.TestCase):
         self.assertEqual((r.entry.key, r.match_type), ("마늘", "affix"))
 
 
+class RiskRoots(unittest.TestCase):
+    def roots(self, raw):
+        return [(r.entry.key, r.match_type) for r in ONTO.resolve(parse(raw)[0])]
+
+    def test_strong_pork_roots_are_prohibited(self):
+        # decided 2026-10-07: the name itself names pork → enough for 회피
+        for raw in ("돼지지방", "돼지소창", "돼지껍데기", "돈육소시지"):
+            r = resolution(raw)
+            self.assertEqual(r.match_type, "root", raw)
+            self.assertEqual((r.entry.pork, r.entry.halal), ("yes", "prohibited"), raw)
+
+    def test_roots_add_allergens(self):
+        self.assertIn("milk", entry("우유단백").allergens)
+        self.assertIn("wheat", entry("밀글루텐").allergens)
+
+    def test_root_never_clears(self):
+        e = entry("우유단백")
+        self.assertEqual((e.pork, e.alcohol, e.vegetarian, e.halal),
+                         ("possible", "possible", "uncertain", "doubtful"))
+
+    def test_trap_words_get_no_allergen(self):
+        for raw in ("밀감", "난소화성말토덱스트린", "게맛살", "우유맛", "돼지감자",
+                    "밀크씨슬추출물", "샐라드", "딸기향", "약모밀추출분말", "당밀추출물",
+                    "글루코아밀라아제", "둥굴레분말", "청미래덩굴뿌리", "토굴숙성된장",
+                    "잣나무잎", "밀크향분말", "쇠고기맛분말", "치즈향오일",
+                    "닭고기맛베이스", "밀리타리스동충하초", "나무토마토열매"):
+            found = ONTO.resolve(parse(raw)[0])
+            self.assertFalse([r for r in found if r.match_type == "root"], raw)
+            self.assertFalse([a for r in found for a in r.entry.allergens
+                              if a in {"wheat", "egg", "crab", "milk", "pork"}], raw)
+
+    def test_excluded_word_does_not_hide_a_real_root(self):
+        self.assertIn(("밀", "root"), self.roots("밀감밀가루분해물"))
+
+    def test_longer_root_wins_its_span(self):
+        self.assertEqual(self.roots("메밀국수"), [("메밀", "root")])
+        self.assertIn("buckwheat", entry("모밀").allergens)
+        self.assertNotIn("wheat", entry("모밀").allergens)
+
+    def test_walnut_oil_is_walnut_not_soy_milk(self):
+        self.assertEqual(entry("호두유").allergens, ("walnut",))
+
+    def test_starch_derived_is_not_milk_powder(self):
+        self.assertEqual(self.roots("밀전분유래난소화성말토덱스트린"), [("밀", "root")])
+
+    def test_known_names_never_fall_through_to_roots(self):
+        self.assertEqual(resolution("돼지고기").match_type, "exact")
+        self.assertEqual(resolution("냉동돈육").match_type, "affix")
+
+
 class Validation(unittest.TestCase):
     def _load(self, body):
         with tempfile.TemporaryDirectory() as d:

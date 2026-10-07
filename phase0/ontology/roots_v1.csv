@@ -1,0 +1,67 @@
+root,en,exclude,allergens,animal,pork,alcohol,vegetarian,vegan,halal,confidence,note
+돼지,pork,돼지감자,pork,meat,yes,,no,no,prohibited,high,돼지감자 = Jerusalem artichoke (plant)
+돈육,pork,,pork,meat,yes,,no,no,prohibited,high,
+돈골,pork bone,,pork,meat,yes,,no,no,prohibited,high,
+돈지,pork fat,,pork,meat,yes,,no,no,prohibited,high,
+라드,lard,샐라드,pork,meat,yes,,no,no,prohibited,high,샐라드 = salad spelling variant
+돈까스,pork cutlet,,pork,meat,yes,,no,no,prohibited,high,
+돈가스,pork cutlet,,pork,meat,yes,,no,no,prohibited,high,
+베이컨,bacon,,,meat,possible,,no,no,doubtful,medium,usually pork in Korea; turkey/beef versions exist
+소고기,beef,,beef,meat,,,no,no,doubtful,high,halal requires slaughter evidence
+쇠고기,beef,,beef,meat,,,no,no,doubtful,high,
+우육,beef,,beef,meat,,,no,no,doubtful,high,
+사골,beef bone,,beef,meat,,,no,no,doubtful,medium,usually beef bone
+닭,chicken,,chicken,meat,,,no,no,doubtful,high,
+계육,chicken,,chicken,meat,,,no,no,doubtful,high,
+치킨,chicken,,chicken,meat,,,no,no,doubtful,medium,
+우유,milk,,milk,dairy,,,,no,,high,
+밀크,milk,밀크씨슬|밀크시슬|코코넛밀크|아몬드밀크|오트밀크|두유밀크,milk,dairy,,,,no,,medium,밀크씨슬 = milk thistle (plant); plant milks excluded
+유청,whey,,milk,dairy,,,,no,,high,
+카제인,casein,,milk,dairy,,,,no,,high,
+유당,lactose,,milk,dairy,,,,no,,high,
+분유,milk powder,전분유,milk,dairy,,,,no,,high,
+치즈,cheese,,milk,dairy,,,,no,,high,rennet source unknown
+버터,butter,땅콩버터|코코아버터|카카오버터|시어버터|쉐어버터,milk,dairy,,,,no,,high,plant 'butters' excluded
+요구르트,yogurt,,milk,dairy,,,,no,,high,
+요거트,yogurt,,milk,dairy,,,,no,,high,
+발효유,fermented milk,,milk,dairy,,,,no,,high,
+계란,egg,,egg,egg,,,,no,,high,
+달걀,egg,,egg,egg,,,,no,,high,
+전란,whole egg,,egg,egg,,,,no,,high,
+난황,egg yolk,,egg,egg,,,,no,,high,
+난백,egg white,,egg,egg,,,,no,,high,
+밀,wheat,밀감|밀랍|밀납|콘밀|밀크|카밀레|오트밀|약모밀|당밀|아밀|호밀|밀리타리스,wheat,,,,,,,high,밀감 = tangerine; 밀랍 = beeswax; 오트밀/콘밀 = oat/corn meal; 약모밀 = Houttuynia; 당밀 = molasses; 아밀(라아제) = enzyme; 밀리타리스 = Cordyceps militaris; 호밀 = rye (not the Korean wheat allergen)
+글루텐,gluten,,wheat,,,,,,,medium,Korean labels almost always mean wheat gluten
+메밀,buckwheat,,buckwheat,,,,,,,high,longer than 밀 so it wins
+모밀,buckwheat,약모밀,buckwheat,,,,,,,high,dialect spelling of 메밀; 약모밀 = Houttuynia (plant)
+대두,soybean,대두갈치,soy,,,,,,,high,
+두유,soy milk,호두유,soy,,,,,,,high,
+땅콩,peanut,,peanut,,,,,,,high,
+호두,walnut,,walnut,,,,,,,high,
+잣,pine nut,잣나무,pine_nut,,,,,,,medium,
+새우,shrimp,,shrimp,shellfish,,,no,no,,high,
+꽃게,crab,,crab,shellfish,,,no,no,,high,
+게살,crab meat,,crab,shellfish,,,no,no,,medium,
+대게,snow crab,,crab,shellfish,,,no,no,,high,
+홍게,red snow crab,,crab,shellfish,,,no,no,,high,
+오징어,squid,,squid,shellfish,,,no,no,,high,
+고등어,mackerel,,mackerel,fish,,,no,no,,high,
+조개,clam,,shellfish,shellfish,,,no,no,,high,
+굴,oyster,굴비|덩굴|둥굴레|토굴|굴림,shellfish,shellfish,,,no,no,,medium,굴비 = dried croaker (fish); 덩굴 = vine; 둥굴레 = Solomon's seal; 토굴 = cave (aging)
+멸치,anchovy,,,fish,,,no,no,,high,
+생선,fish,,,fish,,,no,no,,high,
+참치,tuna,,,fish,,,no,no,,high,
+연어,salmon,,,fish,,,no,no,,high,
+복숭아,peach,,peach,,,,,,,high,
+토마토,tomato,나무토마토,tomato,,,,,,,high,나무토마토 = tamarillo
+젤라틴,gelatin,,,source_dependent,possible,,no,no,doubtful,high,source rarely declared
+콜라겐,collagen,,,source_dependent,possible,,no,no,doubtful,medium,
+주정,ethanol,,,,,yes,,,doubtful,high,
+알코올,alcohol,,,,,yes,,,doubtful,high,
+에탄올,ethanol,,,,,yes,,,doubtful,high,
+와인,wine,,,,,yes,,,doubtful,high,
+청주,rice wine,,,,,yes,,,doubtful,high,
+맛술,cooking wine,,,,,yes,,,doubtful,high,
+미림,mirin,,,,,yes,,,doubtful,high,
+소주,soju,,,,,yes,,,doubtful,high,
+맥주,beer,맥주효모,,,,yes,,,doubtful,high,맥주효모 = brewer's yeast

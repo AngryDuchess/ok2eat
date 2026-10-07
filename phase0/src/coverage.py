@@ -33,12 +33,19 @@ def measure(rows, onto):
             for it in top.walk():
                 s["items"] += 1
                 found = onto.resolve(it)
-                if not found:
+                if found and found[0].match_type == "root":
+                    # flags count below, but the item itself is still unknown
+                    s["items_root_only"] += 1
+                    if it.depth == 0:
+                        all_ok = False
+                        unresolved[it.key] += 1
+                elif not found:
                     if it.depth == 0:             # a resolved parent covers its inner items
                         all_ok = False
                         unresolved[it.key] += 1
                     continue
-                s["items_resolved"] += 1
+                else:
+                    s["items_resolved"] += 1
                 s["match_" + found[0].match_type] += 1
                 if found[0].match_type == "affix":
                     affix[(it.key, found[0].matched_text)] += 1
@@ -67,6 +74,7 @@ def report(title, s, unresolved, affix, top):
           f" ({100 * s['items_resolved'] / max(s['items'], 1):.1f}%)")
     print("   resolved by                  : " + ", ".join(
         f"{t} {s['match_' + t]:,}" for t in ("exact", "alternative", "affix", "note")))
+    print(f"   unknown but risk-root flagged: {s['items_root_only']:,}")
     for k, label in [("products_fully_resolved", "every top-level item known"),
                      ("products_with_opaque_compound", "≥1 opaque compound/flavour"),
                      ("products_has_allergen", "≥1 mapped allergen"),
@@ -77,7 +85,7 @@ def report(title, s, unresolved, affix, top):
                      ("products_halal_prohibited", "≥1 halal-prohibited ingredient")]:
         print(f"   {label:<29}: {s[k]:,} ({100 * s[k] / p:.1f}%)")
     if top:
-        print(f"   top {top} unresolved keys:")
+        print(f"   top {top} unresolved keys (incl. root-flagged):")
         for k, v in unresolved.most_common(top):
             print(f"      {v:>8,}  {k}")
         print(f"   top {top} affix matches (raw key → matched key):")
