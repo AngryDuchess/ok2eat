@@ -1,6 +1,6 @@
 """Parser tests. Inputs are real C002 RAWMTRL_NM strings unless noted.
 
-    cd phase0
+    cd pipeline
     python -m unittest discover -s tests
 """
 import unittest
