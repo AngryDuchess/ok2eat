@@ -1,10 +1,10 @@
-"""Phase 0 report: product index, C002 coverage, parser on real rows.
+"""Data report: product index, C002 coverage, parser on real rows.
 
 Download first (resumable, run as often as the quota allows):
     python -m src.api_puller bulk 250
 
 Then report:
-    python -m src.phase0_main
+    python -m src.report
 """
 from pathlib import Path
 from src.db import init_db, get_conn
@@ -15,7 +15,7 @@ from src.parser import parse
 
 def main():
     print("=" * 70)
-    print("PHASE 0 REPORT")
+    print("DATA REPORT")
     print("=" * 70)
 
     init_db()

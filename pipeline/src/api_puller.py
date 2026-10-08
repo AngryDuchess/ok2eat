@@ -39,7 +39,7 @@ class QuotaOrApiError(Exception):
 def _key():
     k = os.getenv("FOOD_SAFETY_KEY")
     if not k:
-        sys.exit("❌ FOOD_SAFETY_KEY not set in phase0/.env")
+        sys.exit("❌ FOOD_SAFETY_KEY not set in pipeline/.env")
     return k
 
 
