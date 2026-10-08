@@ -64,6 +64,12 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(parse("  "), [])
 
 
+class FormAnnotationTest(unittest.TestCase):
+    def test_anhydrous_is_a_note(self):
+        [it] = parse("구연산(무수)")
+        self.assertEqual((it.key, it.inner, it.notes), ("구연산", [], ["무수"]))
+
+
 class NormalizeTest(unittest.TestCase):
     def test_dot_between_hangul(self):
         self.assertEqual(normalize_key("과.채가공품"), "과채가공품")

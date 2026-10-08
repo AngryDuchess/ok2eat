@@ -109,6 +109,7 @@ class Ontology:
             for line_no, row in enumerate(csv.DictReader(f), start=2):
                 self._add(row, line_no)
         self.roots: List[tuple] = []          # (root, excludes, Entry), longest root first
+        self.root_asserted: Dict[str, frozenset] = {}   # root -> columns its CSV row fills
         with open(roots_path, encoding="utf-8", newline="") as f:
             for line_no, row in enumerate(csv.DictReader(f), start=2):
                 self._add_root(row, line_no)
@@ -118,6 +119,7 @@ class Ontology:
         root = normalize_key(row["root"])
         if any(r[0] == root for r in self.roots):
             raise ValueError(f"roots line {line_no}: duplicate root {root!r}")
+        self.root_asserted[root] = frozenset(k for k in ROOT_DEFAULTS if row.get(k))
         row = {**row, "key": root, "aliases": "",
                **{k: row.get(k) or v for k, v in ROOT_DEFAULTS.items()}}
         e = self._entry(row, f"roots line {line_no}")
@@ -148,6 +150,12 @@ class Ontology:
                 raise ValueError(f"line {line_no}: key {k!r} already maps to {self.index[k].key!r}")
             self.index[k] = e
         self.entries.append(e)
+
+    def asserted(self, r: Resolution) -> Optional[frozenset]:
+        """Columns a root match actually states (the rest are ROOT_DEFAULTS
+        placeholders meaning unknown); None for other matches, where every
+        column is the entry's own value."""
+        return self.root_asserted[r.matched_text] if r.match_type == "root" else None
 
     def lookup(self, key: str) -> Optional[Entry]:
         return self.index.get(normalize_key(key))

@@ -49,7 +49,7 @@ key,aliases,en,kind,allergens,animal,pork,alcohol,vegetarian,vegan,halal,confide
 향미유,고추맛기름|고추기름|파기름|마늘기름,flavored oil,compound,,unknown,possible,no,uncertain,uncertain,doubtful,low,base oil plus unreported flavouring; some are made with meat fat
 쇼트닝,,shortening,ingredient,,source_dependent,possible,no,uncertain,uncertain,doubtful,medium,usually vegetable; animal-fat shortening exists
 가공유지,기타식용유지가공품|식용유지가공품|혼합식용유,processed fat,compound,,source_dependent,possible,no,uncertain,uncertain,doubtful,low,can contain animal fats or milk components
-마가린,가공마가린,margarine,compound,milk,source_dependent,no,no,uncertain,uncertain,none_known,low,often contains milk solids or whey; allergen not guaranteed
+마가린,가공마가린,margarine,compound,milk,source_dependent,possible,no,uncertain,uncertain,doubtful,low,fats rarely declared and margarine may legally use animal fat; a declared fat list decides instead; often contains milk solids or whey
 대두,검정콩|서리태|콩|대두분말|탈지대두,soybean,ingredient,soy,no,no,no,yes,yes,none_known,high,
 분리대두단백,대두단백|농축대두단백|대두단백분말,soy protein isolate,ingredient,soy,no,no,no,yes,yes,none_known,high,
 두부,가공두부,tofu,ingredient,soy,no,no,no,yes,yes,none_known,high,
@@ -70,7 +70,7 @@ key,aliases,en,kind,allergens,animal,pork,alcohol,vegetarian,vegan,halal,confide
 치즈,자연치즈|체다치즈|모짜렐라치즈|크림치즈|파마산치즈,cheese,ingredient,milk,dairy,no,no,uncertain,no,doubtful,medium,animal rennet common and rarely declared
 가공치즈,치즈분말|슬라이스치즈,processed cheese,compound,milk,dairy,no,no,uncertain,no,doubtful,medium,rennet source unknown
 유함유가공품,,milk-containing processed product,compound,milk,dairy,possible,possible,uncertain,no,doubtful,low,category name; actual composition unreported
-식물성크림,커피크리머|식물성휘핑크림|논데어리크리머,vegetable creamer,compound,milk,source_dependent,no,no,uncertain,uncertain,none_known,low,frequently contains caseinate despite the name
+식물성크림,커피크리머|식물성휘핑크림|논데어리크리머,vegetable creamer,compound,milk,source_dependent,no,no,likely,uncertain,none_known,low,vegetable fat by name; frequently contains caseinate (vegetarian but not vegan)
 계란,알가열제품|알함유가공품|달걀|전란|전란액|전란분|난황|난황액|난황분|난백|난백액|난백분|계란흰자|계란노른자|구운계란,egg,ingredient,egg,egg,no,no,yes,no,none_known,high,vegetarian assumes lacto-ovo
 마요네즈,,mayonnaise,compound,egg|soy,egg,no,no,yes,no,none_known,medium,oil commonly soybean
 벌꿀,꿀|사양벌꿀|아카시아꿀|천연꿀,honey,ingredient,,bee,no,no,yes,no,none_known,high,
