@@ -130,7 +130,8 @@ def _is_note(s: str) -> bool:
         return True
     if normalize_key(s) in FUNCTION_CLASSES:     # 폴리소르베이트[유화제]
         return True
-    if PERCENT_RE.search(s) or normalize_key(s).endswith("함유") or s in ("고시형", "국내제조"):
+    # 무수 = anhydrous form, as in 구연산(무수)
+    if PERCENT_RE.search(s) or normalize_key(s).endswith("함유") or s in ("고시형", "국내제조", "무수"):
         return True
     return False
 
