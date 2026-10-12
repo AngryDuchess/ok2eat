@@ -1,0 +1,56 @@
+# web
+
+The Next.js app for the food ingredient checker: set a dietary profile, scan a
+barcode or search a product, see 회피 / 주의 / 확인 불가 / 안전 with the reasons.
+A small Node server: API routes read `data/app.db`, which the Python pipeline builds.
+
+## Run
+
+```bash
+npm install
+npm run dev          # http://localhost:3000
+npm test             # parity with the Python decision engine, barcode rules
+npm run build && npm start   # production server; this is how to run the demo (works offline)
+```
+
+The camera needs https or localhost, so `http://<laptop-ip>:3000` can't scan on a
+phone. Use `npm run dev:https` instead: it makes a self-signed certificate for the
+laptop's current LAN addresses (`certificates/`, gitignored) and prints the
+`https://<ip>:3000` address to open. The phone warns about the certificate once
+(Advanced → Proceed). Typing the barcode number works without a camera.
+
+## Data
+
+`data/app.db` and `tests/fixtures` are generated, not hand-edited, and `app.db` is
+gitignored (about 80 MB). Rebuild after any parser, ontology, rule or data change:
+
+```bash
+cd ../pipeline
+python -m src.export     # needs pipeline/data/fooddb.db; stop the web server first on Windows
+```
+
+- `products`: about 75k products a barcode reaches (C002/C006 reports and 푸드QR labels)
+  plus the consumer index, each with its precomputed rule results
+- `names`: every known product name and maker, for search
+- `barcodes`: barcode → product, from I2570, C005 and 푸드QR
+- `meta`: shared tables (rules, reasons, ontology names and notes, caveat texts)
+
+## How a verdict is made
+
+Python checks every ingredient against every rule once (`judge.assess`), which
+doesn't depend on the profile. `lib/verdict.ts` keeps the rules the user's
+profile turns on and takes the worst, mirroring `judge.aggregate`.
+`tests/verdict.test.ts` checks it against 2,700 `judge()` results (300 products
+× 9 profiles). There is no parser in JavaScript.
+
+## Notes
+
+- Barcode lookup opens the best record directly: a current 푸드QR label first, then
+  the factory report with the most recognised ingredients (some factories report only
+  component categories such as 유탕면, 복합조미식품).
+- The scanner uses the browser's BarcodeDetector where available, else `barcode-detector`
+  (zxing-wasm). `scripts/copy-zxing.mjs` copies the decoder to `public/zxing` before
+  dev and build, so scanning needs no CDN.
+- Server code lives in `lib/server/` and uses Node's built-in `node:sqlite` (Node 22.13+).
+- UI text lives in `lib/strings.ts`; reasons and caveats come from the pipeline.
+- The profile is stored in `localStorage` only.
