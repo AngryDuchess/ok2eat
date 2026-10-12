@@ -67,6 +67,10 @@ NO_INGREDIENTS = "No ingredient list available."
 INCOMPLETE = "{n} ingredient(s) could not be assessed."
 
 
+# Every rule a profile can activate, in the order the export stores them
+ALL_RULES = tuple(RULES) + tuple(f"allergen:{a}" for a in sorted(ALLERGENS))
+
+
 @dataclass(frozen=True)
 class Profile:
     """The user's restrictions. `halal` includes pork avoidance; `vegan`
@@ -179,8 +183,23 @@ def _deferring(item: Item, found: List[Resolution], onto) -> set:
             or (declared and r.entry.animal == "source_dependent")}
 
 
+@dataclass(frozen=True)
+class Assessed:
+    """One item checked against a set of rules, before any profile is applied.
+
+    Each rule is evaluated on its own, so assessing every rule once and
+    filtering later (the web app does this) equals assessing the profile's rules.
+    """
+    raw: str
+    path: Tuple[str, ...]
+    hits: Tuple[Hit, ...]     # every rule that did not pass, in rule order
+    matches: Tuple[Tuple[str, str, str, str], ...]
+    notes: Tuple[str, ...]
+    recognised: bool          # matched other than by a risk root alone
+
+
 def _evaluate(item: Item, resolved: List[Resolution], path: Tuple[str, ...], rules,
-              onto) -> Optional[Finding]:
+              onto) -> Assessed:
     found = [r for r in resolved
              # 폴리소르베이트[유화제]: a bracketed function class labels the substance
              if not (r.match_type == "note" and r.entry.key in FUNCTION_CLASSES)]
@@ -201,58 +220,67 @@ def _evaluate(item: Item, resolved: List[Resolution], path: Tuple[str, ...], rul
                 best = Hit(rule, out[0], out[1], f"{r.entry.key} ({r.match_type})")
         if best:
             hits.append(best)
-    if not hits:
-        return None
-    hits.sort(key=lambda h: (-_RANK[h.level], h.rule))
-    return Finding(
-        raw=item.raw, path=path, severity=SEVERITY[hits[0].level], hits=tuple(hits),
+    return Assessed(
+        raw=item.raw, path=path, hits=tuple(hits),
         matches=tuple((r.entry.key, r.match_type, r.matched_text, r.confidence) for r in found),
         notes=tuple(dict.fromkeys(r.entry.note for r in found if r.entry.note)),
+        recognised=any(r.match_type != "root" for r in resolved),
     )
 
 
-def judge(profile: Profile, items: List[Item], onto: Optional[Ontology] = None) -> Verdict:
+def assess(items: List[Item], rules, onto: Optional[Ontology] = None) -> List[Assessed]:
+    """Every item, nested ones included (label order), checked against `rules`."""
     onto = onto or _default_ontology()
-    rules = profile.rules()
-    findings, n_items, recognised = [], 0, 0
+    out = []
 
     def walk(item, path):
-        nonlocal n_items, recognised
-        n_items += 1
-        resolved = onto.resolve(item)
-        if any(r.match_type != "root" for r in resolved):
-            recognised += 1
-        f = _evaluate(item, resolved, path, rules, onto)
-        if f:
-            findings.append(f)
+        out.append(_evaluate(item, onto.resolve(item), path, rules, onto))
         for child in item.inner:
             walk(child, path + (item.raw,))
 
     for top in items:
         walk(top, ())
+    return out
 
+
+def aggregate(assessed: List[Assessed], profile: Profile) -> Verdict:
+    """Apply a profile to assessed items. web/lib/verdict.ts mirrors this exactly."""
+    rules = set(profile.rules())
+    findings = []
+    for a in assessed:
+        hits = sorted((h for h in a.hits if h.rule in rules),
+                      key=lambda h: (-_RANK[h.level], h.rule))
+        if hits:
+            findings.append(Finding(a.raw, a.path, SEVERITY[hits[0].level], tuple(hits),
+                                    a.matches, a.notes))
     findings.sort(key=lambda f: (-_RANK[f.hits[0].level], f.raw, f.path))
     levels = {h.level for f in findings for h in f.hits}
     unassessed = sum(1 for f in findings if any(h.level == GAP for h in f.hits))
-    completeness = Completeness(n_items, recognised, unassessed, bool(items) and not unassessed)
+    has_items = bool(assessed)
+    completeness = Completeness(len(assessed), sum(a.recognised for a in assessed),
+                                unassessed, has_items and not unassessed)
 
     if VIOLATION in levels:
         overall = AVOID
     elif POSSIBLE in levels:
         overall = CAUTION
-    elif GAP in levels or not items:
+    elif GAP in levels or not has_items:
         overall = UNVERIFIED
     else:
         overall = SAFE
 
     caveats = []
-    if not items:
+    if not has_items:
         caveats.append(NO_INGREDIENTS)
     elif unassessed:
         caveats.append(INCOMPLETE.format(n=unassessed))
     if profile.halal and overall != AVOID:
         caveats.append(NOT_CERTIFIED)
     return Verdict(overall, tuple(findings), completeness, tuple(caveats))
+
+
+def judge(profile: Profile, items: List[Item], onto: Optional[Ontology] = None) -> Verdict:
+    return aggregate(assess(items, profile.rules(), onto), profile)
 
 
 def judge_text(profile: Profile, raw: str, onto: Optional[Ontology] = None) -> Verdict:
