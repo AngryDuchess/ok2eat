@@ -22,6 +22,7 @@ pipeline/
 │   ├── judge.py            profile × Items → 회피 / 주의 / 확인 불가 / 안전
 │   ├── coverage.py         ontology coverage report
 │   ├── verdicts.py         verdict distribution per profile
+│   ├── export.py           data for the web app (../web/public/data)
 │   └── report.py           data report: product index, C002 coverage, sample parses
 ├── tests/                  unittest suite
 ├── .env.example            API key template
@@ -47,6 +48,7 @@ python -m src.judge "정제수, 설탕, 젤라틴"    # judge one label (halal p
 python -m src.verdicts --top 15             # verdicts per profile (~10 s)
 python -m src.coverage --top 50             # ontology coverage (a few minutes)
 python -m src.report                        # data report
+python -m src.export                        # regenerate ../web/public/data
 python -m src.api_puller lookup <품목제조보고번호>
 ```
 
