@@ -2,8 +2,8 @@
 import random
 import unittest
 
-from src.judge import (AVOID, CAUTION, INFO, NOT_CERTIFIED, SAFE, UNVERIFIED, Profile,
-                       judge, judge_text)
+from src.judge import (ALL_RULES, AVOID, CAUTION, INFO, NOT_CERTIFIED, SAFE, UNVERIFIED,
+                       Profile, aggregate, assess, judge, judge_text)
 from src.parser import parse
 
 HALAL = Profile(halal=True)
@@ -196,6 +196,25 @@ class Traceability(unittest.TestCase):
 
     def test_judge_accepts_parsed_items(self):
         self.assertEqual(judge(PORK, parse("돼지고기")).overall, AVOID)
+
+
+
+class AssessAllThenFilter(unittest.TestCase):
+    """The web app assesses every rule once and filters by profile later."""
+
+    def test_equals_judge(self):
+        labels = [
+            "돼지고기, 젤라틴, 주정, 정제수", f"마가린(팜유, 탈지분유), {UNKNOWN}, 천연향료",
+            "유화제(대두레시틴), 폴리소르베이트[유화제], 치즈혼합분말, 우육엑기스분말x",
+            "양념(간장, 돼지고기), 밀가루(밀:미국산), 새우, 설탕", "",
+        ]
+        profiles = [HALAL, PORK, ALCOHOL, VEGAN, Profile(vegetarian=True),
+                    Profile(halal=True, allergens={"milk", "wheat", "shrimp"}),
+                    Profile(allergens={"soy"}), Profile()]
+        for raw in labels:
+            assessed = assess(parse(raw), ALL_RULES)
+            for p in profiles:
+                self.assertEqual(aggregate(assessed, p), judge(p, parse(raw)), (raw, p))
 
 
 if __name__ == "__main__":
