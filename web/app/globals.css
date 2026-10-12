@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+/* Tokens from the project deck (memory: slide-design-style) */
+@theme {
+  --color-accent: #1a66c2;
+  --color-navy: #242852;
+  --color-ink: #333333;
+  --color-muted: #6b7280;
+  --color-faint: #9aa3af;
+  --color-line: #dde3ea;
+  --color-card: #f7f9fc;
+  --color-avoid: #c0392b;
+  --color-caution: #b8860b;
+  --color-safe: #1e8e5a;
+  --color-unverified: #6b7280;
+  --font-sans: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", system-ui,
+    sans-serif;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
