@@ -54,6 +54,54 @@ def init_db():
     )
     """)
 
+    # C006 축산물 품목제조보고(원재료): meat/dairy products, same row shape as C002
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS c006 (
+        PRDLST_REPORT_NO TEXT PRIMARY KEY,
+        PRDLST_NM TEXT,
+        BSSH_NM TEXT,
+        PRDLST_DCNM TEXT,
+        RAWMTRL_NM TEXT,
+        RAWMTRL_ORDNO TEXT,
+        PRMS_DT TEXT,
+        CHNG_DT TEXT,
+        LCNS_NO TEXT
+    )
+    """)
+
+    # Barcode → 품목제조보고번호 sources (barcode_puller.py). `raw` keeps the full API row.
+    # I2570 유통바코드 and C005 바코드연계제품정보 stopped updating after 2018.
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS barcode_i2570 (
+        BRCD_NO TEXT, PRDLST_REPORT_NO TEXT, PRDT_NM TEXT, CMPNY_NM TEXT,
+        LAST_UPDT_DTM TEXT, raw TEXT,
+        PRIMARY KEY (BRCD_NO, PRDLST_REPORT_NO)
+    )
+    """)
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS barcode_c005 (
+        BAR_CD TEXT, PRDLST_REPORT_NO TEXT, PRDLST_NM TEXT, BSSH_NM TEXT,
+        PRDLST_DCNM TEXT, PRMS_DT TEXT, END_DT TEXT, raw TEXT,
+        PRIMARY KEY (BAR_CD, PRDLST_REPORT_NO)
+    )
+    """)
+    # 푸드QR 정보 서비스 (data.go.kr 15143798): live, voluntary, small. Barcodes are
+    # GTIN-14 with a leading 0; `gtin13` holds the 13-digit form a scanner reads.
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS foodqr_mnf (
+        ELB_MNG_NO TEXT, VER_NO TEXT, BRCD_NO TEXT, gtin13 TEXT, IMRPT_NO TEXT,
+        PRDCT_NM TEXT, BUES_NM TEXT, LAST_MDFCN_DT TEXT, raw TEXT,
+        PRIMARY KEY (ELB_MNG_NO, VER_NO, IMRPT_NO)
+    )
+    """)
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS foodqr_rawmtrl (
+        ELB_MNG_NO TEXT, VER_NO TEXT, RWMT_LTID_SN TEXT, BRCD_NO TEXT, gtin13 TEXT,
+        PRDCT_NM TEXT, rawmtrl_text TEXT, raw TEXT,
+        PRIMARY KEY (ELB_MNG_NO, VER_NO, RWMT_LTID_SN)
+    )
+    """)
+
     # Resumable-download bookkeeping
     c.execute("""
     CREATE TABLE IF NOT EXISTS meta (

@@ -170,6 +170,22 @@ class OntologyV1Additions(unittest.TestCase):
             self.assertEqual(r.entry.key, "기타향료", raw)
             self.assertEqual((r.entry.pork, r.entry.halal), ("possible", "doubtful"), raw)
 
+    def test_vanillin_is_not_vanilla_extract(self):
+        # decided 2026-10-13: crystalline vanillin has no ethanol carrier; extracts do
+        self.assertEqual((entry("바닐린").halal, entry("바닐린").alcohol), ("none_known", "no"))
+        self.assertEqual(entry("에틸바닐린").key, "바닐린")
+        for raw in ("바닐라향", "바닐라추출물"):
+            self.assertEqual((entry(raw).key, entry(raw).halal, entry(raw).alcohol),
+                             ("바닐라향", "doubtful", "possible"), raw)
+
+    def test_allergen_bearing_names_resolve(self):
+        # found by src.coverage on consumer products (2026-10-13)
+        for raw, allergen in (("밀전분", "wheat"), ("백태", "soy"), ("분리유단백분말", "milk"),
+                              ("난각칼슘", "egg"), ("볶음땅콩", "peanut"), ("캐슈견과", "tree_nut")):
+            self.assertIn(allergen, resolution(raw).entry.allergens, raw)
+        self.assertEqual(entry("과실주").alcohol, "yes")
+        self.assertEqual(resolution("바나나농축과즙").entry.key, "바나나")
+
     def test_new_animal_and_allergen_entries(self):
         self.assertEqual(entry("돼지지방").pork, "yes")
         self.assertEqual(entry("돼지지방").halal, "prohibited")
