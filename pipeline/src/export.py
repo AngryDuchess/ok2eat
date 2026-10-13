@@ -2,6 +2,8 @@
 
     python -m src.export          # writes ../web/data/app.db and ../web/tests/fixtures
     python -m src.export --dry    # build and measure, write nothing
+    python -m src.export --scan-fixtures   # only rewrite scan_cases.json from app.db
+    python -m src.export --reports         # only build ../web/data/reports.db (~20 min)
 
 Ships every product a barcode reaches (C002/C006 records via I2570, C005 and
 푸드QR, plus 푸드QR label texts) and the consumer index. Each is assessed
@@ -16,6 +18,14 @@ app.db tables
     names     product_id, norm, display      every known name and the maker, for search
     barcodes  code, product_id, source       canonical code (see canonical_barcode)
     meta      key, value                     the shared tables, as JSON
+
+reports.db (optional, --reports): every C002/C006 record, for the barcode-miss flow
+(look up a typed 품목보고번호, search one maker's products). Not merged into app.db:
+~1.6M mostly B2B records would swamp everyday search and slow every rebuild.
+    products  id, source, report_no, name, maker, category, ingredients, updated,
+              norm (name search key), maker_norm, items (zlib JSON)
+    meta      key, value     {"generated", "reasons"}: its items index into its own
+                             reason list, which the server sends with each product
 
 Compact item format (every product is checked to expand back losslessly):
     {"r": raw, "p": parent item index (nested items only), "k": 1 if recognised,
@@ -42,6 +52,7 @@ from src.parser import parse
 
 WEB = Path(__file__).parent.parent.parent / "web"
 APP_DB = WEB / "data" / "app.db"
+REPORTS_DB = WEB / "data" / "reports.db"
 FIXTURES = WEB / "tests" / "fixtures"
 FIXTURE_PROFILES = [
     Profile(halal=True), Profile(avoid_pork=True), Profile(avoid_alcohol=True),
@@ -50,6 +61,11 @@ FIXTURE_PROFILES = [
     Profile(vegan=True, avoid_alcohol=True, allergens={"peanut", "egg"}), Profile(),
 ]
 FIXTURE_PRODUCTS = 300
+# Real codes that reach several records, for web/tests/resolve.test.ts:
+# banana milk (two factories plus a reformulation), Buldak (three products under one
+# old C005 code), 신라면 (four factory reports), Oreo (three flavours), 얼큰한너구리
+SCAN_BARCODES = ["88002798", "8801073210363", "8801043014809", "8801037088144",
+                 "8801043004008"]
 LEVELS = ("violation", "possible", "gap", "note")
 ALLERGEN_RULES = [r for r in ALL_RULES if r.startswith("allergen:")]
 ANY_ALLERGEN = -1
@@ -237,10 +253,88 @@ def known_names(conn, recs):
     return names
 
 
+def write_scan_fixtures():
+    """{meta, barcodes: {code: [product, …]}} read back from app.db, so the products
+    and the meta tables they index into always come from the same build."""
+    db = sqlite3.connect(f"file:{APP_DB.as_posix()}?mode=ro", uri=True)
+    m = json.loads(db.execute("SELECT value FROM meta WHERE key = 'meta'").fetchone()[0])
+    out = {}
+    for code in SCAN_BARCODES:
+        out[code] = []
+        for pid, src, rn, name, maker, cat, raw, upd, items in db.execute("""
+                SELECT DISTINCT p.id, p.source, p.report_no, p.name, p.maker, p.category,
+                       p.ingredients, p.updated, p.items
+                FROM barcodes b JOIN products p ON p.id = b.product_id
+                WHERE b.code = ? ORDER BY p.id""", (code,)):
+            out[code].append({"id": pid, "source": src, "reportNo": rn, "name": name,
+                              "maker": maker, "category": cat, "ingredients": raw,
+                              "updated": upd, "items": json.loads(zlib.decompress(items))})
+    db.close()
+    FIXTURES.mkdir(parents=True, exist_ok=True)
+    (FIXTURES / "scan_cases.json").write_text(
+        json.dumps({"meta": m, "barcodes": out}, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8")
+
+
+def write_reports_db():
+    """Every C002/C006 record with an ingredient list, assessed like app.db's products."""
+    onto = Ontology()
+    conn = get_conn()
+    tables = Tables()
+    tmp = REPORTS_DB.with_suffix(".tmp")
+    tmp.unlink(missing_ok=True)
+    db = sqlite3.connect(tmp)
+    db.executescript("""
+        CREATE TABLE products (id TEXT PRIMARY KEY, source TEXT, report_no TEXT, name TEXT,
+            maker TEXT, category TEXT, ingredients TEXT, updated TEXT, norm TEXT,
+            maker_norm TEXT, items BLOB);
+        CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
+    """)
+    seen, batch, n = set(), [], 0
+    for table in ("c002", "c006"):
+        for rn, name, maker, cat, raw, prms, chng in conn.execute(f"""
+                SELECT PRDLST_REPORT_NO, PRDLST_NM, BSSH_NM, PRDLST_DCNM, RAWMTRL_NM, PRMS_DT, CHNG_DT
+                FROM {table} WHERE RAWMTRL_NM <> ''"""):
+            if rn in seen:
+                continue
+            seen.add(rn)
+            assessed = assess(parse(raw), ALL_RULES, onto)
+            items = product_json(rn, name, maker, cat, raw, assessed, tables)["items"]
+            batch.append((rn, table, rn, name or "", maker or "", cat or "", raw, chng or prms or "",
+                          norm(name), norm(maker),
+                          zlib.compress(json.dumps(items, ensure_ascii=False,
+                                                   separators=(",", ":")).encode(), 6)))
+            if len(batch) == 5000:
+                db.executemany("INSERT INTO products VALUES (?,?,?,?,?,?,?,?,?,?,?)", batch)
+                n += len(batch)
+                batch = []
+                if n % 100_000 == 0:
+                    print(f"  {n:,} records", flush=True)
+    db.executemany("INSERT INTO products VALUES (?,?,?,?,?,?,?,?,?,?,?)", batch)
+    n += len(batch)
+    conn.close()
+    db.execute("INSERT INTO meta VALUES ('meta', ?)", (json.dumps(
+        {"generated": date.today().isoformat(), "reasons": list(tables.reasons)}, ensure_ascii=False),))
+    db.commit()
+    db.close()
+    tmp.replace(REPORTS_DB)
+    print(f"written {REPORTS_DB} ({n:,} records, {REPORTS_DB.stat().st_size / 1e6:.0f} MB)")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry", action="store_true", help="build and measure, write nothing")
+    ap.add_argument("--scan-fixtures", action="store_true",
+                    help="only rewrite tests/fixtures/scan_cases.json from the existing app.db")
+    ap.add_argument("--reports", action="store_true",
+                    help="only build ../web/data/reports.db (every C002/C006 record, ~20 min)")
     args = ap.parse_args()
+    if args.reports:
+        write_reports_db()
+        return
+    if args.scan_fixtures:
+        write_scan_fixtures()
+        return
 
     onto = Ontology()
     conn = get_conn()
@@ -312,6 +406,7 @@ def main():
     FIXTURES.mkdir(parents=True, exist_ok=True)
     (FIXTURES / "judge_cases.json").write_text(
         json.dumps(fixtures, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    write_scan_fixtures()
     print(f"written {APP_DB} ({APP_DB.stat().st_size / 1e6:.0f} MB) and {FIXTURES}")
 
 
