@@ -24,7 +24,7 @@ export function profileRules(p: Profile): string[] {
 }
 
 /** Undo the export's compact encoding into one Hit per rule. */
-export function expandHits(item: RawItem, meta: Meta): Hit[] {
+export function expandHits(item: RawItem, meta: Meta, reasons: string[] = meta.reasons): Hit[] {
   const matches = item.m ?? [];
   const vias = matches.map((m) => `${m[0]} (${m[1]})`);
   const allergenRules = meta.rules.filter((r) => r.startsWith("allergen:"));
@@ -36,7 +36,7 @@ export function expandHits(item: RawItem, meta: Meta): Hit[] {
       : [meta.rules[ruleI]];
     for (const rule of rules) {
       hits.push({
-        rule, level: meta.levels[levelI], reason: meta.reasons[reasonI],
+        rule, level: meta.levels[levelI], reason: reasons[reasonI],
         via: viaI >= 0 ? vias[viaI] : "",
       });
     }
@@ -54,7 +54,7 @@ export function judgeProduct(product: Product, profile: Profile, meta: Meta): Ve
   const active = new Set(profileRules(profile));
   const findings: Finding[] = [];
   product.items.forEach((item, i) => {
-    const hits = expandHits(item, meta)
+    const hits = expandHits(item, meta, product.reasons)
       .filter((h) => active.has(h.rule))
       .sort((a, b) => RANK[b.level] - RANK[a.level] || cmp(a.rule, b.rule));
     if (hits.length) {
