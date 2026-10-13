@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import MissRecovery from "@/components/MissRecovery";
 import ProfileBar from "@/components/ProfileBar";
 import Scanner from "@/components/Scanner";
 import { lookupBarcode, searchProducts } from "@/lib/data";
@@ -11,7 +12,6 @@ type Scan =
   | { state: "idle" }
   | { state: "open" }
   | { state: "looking"; code: string }
-  | { state: "several"; code: string; hits: SearchHit[] }
   | { state: "none"; code: string }
   | { state: "error"; code: string };
 
@@ -41,12 +41,10 @@ export default function SearchPage() {
   const onCode = useCallback((code: string) => {
     setScan({ state: "looking", code });
     lookupBarcode(code).then(
-      (hits) => {
-        // hits come best first (current label, then the most informative report). The same name
-        // from the same maker is one product reported by several factories: open it.
-        const products = new Set(hits.map((h) => `${h.name.replace(/[\s()辛]/g, "")}|${h.maker}`));
-        if (products.size === 1) router.push(`/product?id=${encodeURIComponent(hits[0].id)}`);
-        else setScan(hits.length ? { state: "several", code, hits } : { state: "none", code });
+      // the product page resolves several records to one product (lib/resolve.ts)
+      (products) => {
+        if (products.length) router.push(`/product?code=${encodeURIComponent(code)}`);
+        else setScan({ state: "none", code });
       },
       () => setScan({ state: "error", code }),
     );
@@ -100,27 +98,7 @@ function ScanResult({ scan, onRetry }: { scan: Scan; onRetry: () => void }) {
   if (scan.state === "error") {
     return <p className="text-sm text-avoid">Couldn&apos;t look up {scan.code}. Try again.</p>;
   }
-  if (scan.state === "none") {
-    return (
-      <div className="rounded-lg border border-line bg-card px-4 py-3 text-sm">
-        <p className="font-semibold text-ink">Barcode {scan.code} isn&apos;t in our data yet.</p>
-        <p className="mt-1 text-muted">
-          Try searching by name below. Soon you&apos;ll be able to photograph the ingredient list instead.
-        </p>
-        <button type="button" onClick={onRetry} className="mt-2 text-accent hover:underline">Scan again</button>
-      </div>
-    );
-  }
-  if (scan.state === "several") {
-    return (
-      <div className="space-y-2">
-        <p className="text-sm text-muted">Barcode {scan.code} matches {scan.hits.length} records. Choose one:</p>
-        <ul className="divide-y divide-line rounded-lg border border-line">
-          {scan.hits.map((h) => <ResultRow key={h.id} hit={h} />)}
-        </ul>
-      </div>
-    );
-  }
+  if (scan.state === "none") return <MissRecovery code={scan.code} onRetry={onRetry} />;
   return null;
 }
 
