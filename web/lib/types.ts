@@ -33,6 +33,10 @@ export interface Product {
   reportNo?: string;
   updated?: string; // YYYYMMDD
   barcodes?: string[];
+  /** Records from reports.db index into their own reason list instead of meta.reasons. */
+  reasons?: string[];
+  /** Set when a scanned barcode reached this product through a link made in the miss flow. */
+  link?: { method: "report_no" | "pick"; status: "unconfirmed" | "confirmed" };
 }
 
 export interface SearchHit {
