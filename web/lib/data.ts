@@ -26,5 +26,42 @@ export async function loadProduct(id: string): Promise<Product | undefined> {
 export const searchProducts = (q: string, signal?: AbortSignal) =>
   getJson<SearchHit[]>(`/api/search?q=${encodeURIComponent(q)}`, signal);
 
-export const lookupBarcode = (code: string) =>
-  getJson<SearchHit[]>(`/api/barcode?code=${encodeURIComponent(code)}`);
+// The scan screen looks a code up and the product page needs the same records:
+// keep recent lookups so client-side navigation doesn't fetch them twice.
+const lookups = new Map<string, Promise<Product[]>>();
+export function lookupBarcode(code: string): Promise<Product[]> {
+  let p = lookups.get(code);
+  if (!p) {
+    p = getJson<Product[]>(`/api/barcode?code=${encodeURIComponent(code)}`).catch((e) => {
+      lookups.delete(code); // allow a retry
+      throw e;
+    });
+    lookups.set(code, p);
+    if (lookups.size > 20) lookups.delete(lookups.keys().next().value!);
+  }
+  return p;
+}
+
+// --- barcode-miss flow (components/MissRecovery.tsx) ---
+
+export const lookupReport = (no: string) =>
+  getJson<Product[]>(`/api/report?no=${encodeURIComponent(no)}`);
+
+export const makerHint = (code: string) =>
+  getJson<{ maker: string; prefix: string; makers: string[] } | null>(`/api/miss?hint=${encodeURIComponent(code)}`);
+
+/** `code`: only the makers under that barcode's company prefix ("" for everyone). */
+export const searchAll = (q: string, code: string, signal?: AbortSignal) =>
+  getJson<SearchHit[]>(`/api/miss?q=${encodeURIComponent(q)}&code=${encodeURIComponent(code)}`, signal);
+
+/** Saves barcode → product (unconfirmed until reviewed) and drops the cached lookup. */
+export async function linkBarcode(code: string, productId: string, method: "report_no" | "pick"):
+  Promise<"unconfirmed" | "confirmed" | "rejected"> {
+  const r = await fetch("/api/link", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ code, productId, method }),
+  });
+  if (!r.ok) throw new Error(`link: HTTP ${r.status}`);
+  lookups.delete(code);
+  return (await r.json()).status;
+}
