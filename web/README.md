@@ -35,6 +35,20 @@ python -m src.export     # needs pipeline/data/fooddb.db; stop the web server fi
 - `barcodes`: barcode → product, from I2570, C005 and 푸드QR
 - `meta`: shared tables (rules, reasons, ontology names and notes, caveat texts)
 
+Optional, for the barcode-miss flow: `data/reports.db` holds every C002/C006 record
+(about 1.6M, ~1 GB, gitignored), so a 품목보고번호 typed from a package or a name search
+finds products no barcode reaches. Without it those searches use `app.db` only.
+
+```bash
+python -m src.export --reports   # about an hour; stop the web server first on Windows
+```
+
+`data/links.db` is written by the app itself (gitignored): barcode → product links that
+shoppers make when a scan misses, and the barcodes that missed. Only the barcode, the
+product, how it was matched and when are stored. Links are "unconfirmed" until the
+reviewer confirms or rejects them at `/review`, which opens on `localhost` only, or
+anywhere with `REVIEW_TOKEN` set in `.env.local`.
+
 ## How a verdict is made
 
 Python checks every ingredient against every rule once (`judge.assess`), which
@@ -45,9 +59,10 @@ profile turns on and takes the worst, mirroring `judge.aggregate`.
 
 ## Notes
 
-- Barcode lookup opens the best record directly: a current 푸드QR label first, then
-  the factory report with the most recognised ingredients (some factories report only
-  component categories such as 유탕면, 복합조미식품).
+- A scan opens `/product?code=…`; `lib/resolve.ts` groups the records a barcode reaches
+  into products and asks the user only when different products give different verdicts.
+  A barcode we don't know opens `components/MissRecovery.tsx` (typed 품목보고번호, or name
+  search narrowed to the makers under the barcode's company prefix).
 - The scanner uses the browser's BarcodeDetector where available, else `barcode-detector`
   (zxing-wasm). `scripts/copy-zxing.mjs` copies the decoder to `public/zxing` before
   dev and build, so scanning needs no CDN.
