@@ -1,5 +1,5 @@
 // Client-side access to the API routes (app/api/*), which read data/app.db.
-import type { Meta, Product, SearchHit } from "./types";
+import type { LabelResult, Meta, Product, SearchHit } from "./types";
 
 async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   const r = await fetch(url, { signal });
@@ -64,4 +64,16 @@ export async function linkBarcode(code: string, productId: string, method: "repo
   if (!r.ok) throw new Error(`link: HTTP ${r.status}`);
   lookups.delete(code);
   return (await r.json()).status;
+}
+
+// --- label text (app/label) ---
+
+/** Assesses pasted label text; "service" when the Python assess service isn't running. */
+export async function assessLabel(text: string): Promise<LabelResult | "service"> {
+  const r = await fetch("/api/assess", {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }),
+  });
+  if (r.status === 503) return "service";
+  if (!r.ok) throw new Error(`assess: HTTP ${r.status}`);
+  return r.json();
 }
