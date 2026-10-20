@@ -1,0 +1,511 @@
+{
+ "2": {
+  "photos": [
+   "Image_2-1.jpg",
+   "Image_2-2.jpg",
+   "Image_2-3.jpg"
+  ],
+  "long_side": 2400,
+  "fields": {
+   "product_name": "씨리얼 초코",
+   "ingredients": "준초콜릿[설탕,혼합식용유{팜분별유(말레이시아산)},혼합분유(싱가포르산),코코아매스,유당],곡류가공품(영국산;귀리분말,설탕,옥수수분말,정제소금),혼합식용유[팜유(말레이시아산),야자유(외국산)],설탕,물엿,올리고당,밀가루,산도조절제I,전분,쌀가루,정제소금,혼합곡물(현미,통밀,검은콩,흑미,수수,보리),산도조절제II,바닐린,향료",
+   "allergen_box": "밀,대두,우유,땅콩 함유",
+   "facility_sentences": [
+    "돼지고기 혼입 가능",
+    "귀리 원료 특성상 껍질이 혼입 될 수 있으나 제품에는 이상이 없습니다."
+   ],
+   "report_numbers": [
+    "1994048423965"
+   ],
+   "unreadable": []
+  },
+  "usage": {
+   "promptTokenCount": 3525,
+   "candidatesTokenCount": 293,
+   "totalTokenCount": 5405,
+   "promptTokensDetails": [
+    {
+     "modality": "IMAGE",
+     "tokenCount": 3192
+    },
+    {
+     "modality": "TEXT",
+     "tokenCount": 333
+    }
+   ],
+   "thoughtsTokenCount": 1587,
+   "serviceTier": "standard"
+  },
+  "seconds": 84.9
+ },
+ "1": {
+  "photos": [
+   "Image_1-1.jpg",
+   "Image_1-2.jpg",
+   "Image_1-3.jpg",
+   "Image_1-4.jpg"
+  ],
+  "long_side": 2400,
+  "fields": {
+   "product_name": "Banana Flavored Milk",
+   "ingredients": "원유(국산), 정제수, 설탕, 바나나농축과즙(바나나농축퓨레:인도산, 코스타리카산), 카로틴, 향료 2종",
+   "allergen_box": "우유 함유",
+   "facility_sentences": [],
+   "report_numbers": [],
+   "unreadable": [
+    "Korean front product name is partially cut off",
+    "manufacturing and reporting information not visible/out of frame"
+   ]
+  },
+  "usage": {
+   "promptTokenCount": 4589,
+   "candidatesTokenCount": 136,
+   "totalTokenCount": 5601,
+   "promptTokensDetails": [
+    {
+     "modality": "TEXT",
+     "tokenCount": 333
+    },
+    {
+     "modality": "IMAGE",
+     "tokenCount": 4256
+    }
+   ],
+   "thoughtsTokenCount": 876,
+   "serviceTier": "standard"
+  },
+  "seconds": 32.6
+ },
+ "3": {
+  "photos": [
+   "Image_3-1.jpg",
+   "Image_3-2.jpg",
+   "Image_3-3.jpg"
+  ],
+  "long_side": 2400,
+  "fields": {
+   "product_name": "큰컵 치즈불닭볶음면",
+   "ingredients": "면: 소맥분(호주산, 미국산), 변성전분1, 팜유(말레이시아산), 활성소맥글루텐, 정제염, 미감에스유, 면류첨가알칼리제(탄산칼륨, 탄산나트륨, 제이인산나트륨), 양파엑기스, 구아검, 녹차풍미유, 비타민B2, 구연산 / 액상스프: 매운치즈소스[덱스트린, 보일드치킨, 치킨엑기스{닭고기: 국내산}, 사골엑기스(호주산), 가공치즈, 가공유크림], 삼양간장본, 정백당, 정제수, 치킨향분말, 대두유, 하바네로맛시즈닝, 양파, 맛베이스에스, 매운고추베이스분말, 마늘, 변성전분2, 지미강화육수분말, 탈색칠리추출물, 고춧가루, 파프리카추출물, 흑후추분말, 치킨카레맛베이스, 유산균발효분말 / 분말스프: 모짜렐라치즈분말, 볶음참깨, 구운김후레이크",
+   "allergen_box": "우유, 계란, 대두, 밀, 닭고기, 쇠고기 함유",
+   "facility_sentences": [
+    "이 제품은 메밀, 땅콩, 고등어, 게, 새우, 돼지고기, 토마토, 호두, 오징어, 조개류, 잣을 사용한 제품과 같은 제조시설에서 제조하고 있습니다."
+   ],
+   "report_numbers": [
+    "198803831271318(원주)",
+    "2022086710519(밀양)"
+   ],
+   "unreadable": []
+  },
+  "usage": {
+   "promptTokenCount": 3525,
+   "candidatesTokenCount": 477,
+   "totalTokenCount": 11291,
+   "promptTokensDetails": [
+    {
+     "modality": "TEXT",
+     "tokenCount": 333
+    },
+    {
+     "modality": "IMAGE",
+     "tokenCount": 3192
+    }
+   ],
+   "thoughtsTokenCount": 7289,
+   "serviceTier": "standard"
+  },
+  "seconds": 79.5
+ },
+ "4": {
+  "photos": [
+   "Image_4-1.jpg",
+   "Image_4-2.jpg",
+   "Image_4-3.jpg"
+  ],
+  "long_side": 2400,
+  "fields": {
+   "product_name": "자색고구마칩",
+   "ingredients": "자색고구마분말, 팜올레인유[팜올레인유, 부틸히드록시아니솔(산화방지제)], 건조감자플레이크, 타피오카전분, 스위트플레이버 시즈닝[설탕, 비트레드, 정제소금, L-글루탐산나트륨(향미증진제), 이산화규소, 합성향료], 유화제[글리세린지방산에스테르, 대두레시틴], 설탕, 정제소금",
+   "allergen_box": "대두 함유",
+   "facility_sentences": [
+    "본 제품은 우유, 토마토를 사용한 제품과 같은 제조시설에서 제조하고 있습니다."
+   ],
+   "report_numbers": [],
+   "unreadable": []
+  },
+  "usage": {
+   "promptTokenCount": 3525,
+   "candidatesTokenCount": 216,
+   "totalTokenCount": 4464,
+   "promptTokensDetails": [
+    {
+     "modality": "TEXT",
+     "tokenCount": 333
+    },
+    {
+     "modality": "IMAGE",
+     "tokenCount": 3192
+    }
+   ],
+   "thoughtsTokenCount": 723,
+   "serviceTier": "standard"
+  },
+  "seconds": 96.6
+ },
+ "5": {
+  "photos": [
+   "Image_5.jpg"
+  ],
+  "long_side": 2400,
+  "fields": {
+   "product_name": "빈츠 Binch",
+   "ingredients": "빈츠리얼초콜릿[설탕,코코아프리퍼레이션(싱가포르산;전지분유,코코아매스),가공유지(싱가포르산),코코아매스(코코아빈;가나산,에콰도르산),유당],밀가루I(밀;미국산),밀가루II(밀;미국산),설탕,쇼트닝[가공유지(팜에스테르화유(팜유;말레이시아산)),팜유(말레이시아산)],전지분골드,당류가공품,산도조절제I,산도조절제II,가공버터,정제소금,유청단백분말,레시틴,혼합제제(불활성건조효모,밀가루),향료,바닐린,효소제,구연산",
+   "allergen_box": "우유,대두,땅콩,밀,쇠고기 함유",
+   "facility_sentences": [
+    "달걀,돼지고기 혼입 가능"
+   ],
+   "report_numbers": [
+    "201506146451"
+   ],
+   "unreadable": []
+  },
+  "usage": {
+   "promptTokenCount": 1397,
+   "candidatesTokenCount": 314,
+   "totalTokenCount": 2050,
+   "promptTokensDetails": [
+    {
+     "modality": "IMAGE",
+     "tokenCount": 1064
+    },
+    {
+     "modality": "TEXT",
+     "tokenCount": 333
+    }
+   ],
+   "thoughtsTokenCount": 339,
+   "serviceTier": "standard"
+  },
+  "seconds": 67.0
+ },
+ "6": {
+  "photos": [
+   "Image_6-1.jpg",
+   "Image_6-2.jpg"
+  ],
+  "long_side": 2400,
+  "fields": {
+   "product_name": "구운감자",
+   "ingredients": "감자전분플러스{감자전분(독일산),감자전분2(감자:국내산)},곡류가공품(태국산:타피오카전분,설탕,정제소금),혼합식용유{팜올레인유(말레이시아산),팜유(말레이시아산),올레오레진로즈메리},건조감자분말(미국산),곡류가공품1(소맥분,찹쌀,전분),마가린(팜유,가공유지,팜올레인유,채종유,가공버터),쇼트닝,전분1,설탕,전분2,가공연유,당류가공품,정제소금,천일염,곡류가공품2,산도조절제1,혼합제제[합성향료,기타가공품(유당,덱스트린),포도당],크림익스트랙트,산도조절제2,유화제,영양강화제1,구아검,향미유,영양강화제2,아스파라기나아제",
+   "allergen_box": "밀,대두,우유 함유",
+   "facility_sentences": [
+    "이 제품은 쇠고기,돼지고기,토마토,조개류(굴 포함)를 사용한 제품과 같은 제조 시설에서 제조하고 있습니다."
+   ],
+   "report_numbers": [
+    "19830415001137"
+   ],
+   "unreadable": []
+  },
+  "usage": {
+   "promptTokenCount": 2461,
+   "candidatesTokenCount": 396,
+   "totalTokenCount": 4094,
+   "promptTokensDetails": [
+    {
+     "modality": "IMAGE",
+     "tokenCount": 2128
+    },
+    {
+     "modality": "TEXT",
+     "tokenCount": 333
+    }
+   ],
+   "thoughtsTokenCount": 1237,
+   "serviceTier": "standard"
+  },
+  "seconds": 83.3
+ },
+ "7": {
+  "photos": [
+   "Image_7.jpg"
+  ],
+  "long_side": 2400,
+  "fields": {
+   "product_name": "",
+   "ingredients": "감자플레이크, 식물성유지, 옥수수가루, 밀전분, 사워크림&어니언 시즈닝[정제소금, 유청, 향미증진제1(L-글루탐산나트륨), 포도당, 양파분말, 말토덱스트린, 설탕, 향료 2종, 식물성유지, 탈지분유, 사워크림분말, 구연산, 젖산, 발효유, 향미증진제2, DL-사과산, 효모추출물, 이산화규소, 제삼인산칼슘], 유화제, 말토덱스트린, 구연산",
+   "allergen_box": "밀, 우유 함유",
+   "facility_sentences": [
+    "이 제품은 대두, 토마토, 계란, 게, 새우, 오징어, 닭고기를 사용한 제품과 같은 제조 시설에서 제조하고 있습니다"
+   ],
+   "report_numbers": [],
+   "unreadable": [
+    "front of can showing product name is out of frame"
+   ]
+  },
+  "usage": {
+   "promptTokenCount": 1397,
+   "candidatesTokenCount": 273,
+   "totalTokenCount": 3359,
+   "promptTokensDetails": [
+    {
+     "modality": "IMAGE",
+     "tokenCount": 1064
+    },
+    {
+     "modality": "TEXT",
+     "tokenCount": 333
+    }
+   ],
+   "thoughtsTokenCount": 1689,
+   "serviceTier": "standard"
+  },
+  "seconds": 44.1
+ },
+ "8": {
+  "photos": [
+   "Image_8-1.jpg",
+   "Image_8-2.jpg"
+  ],
+  "long_side": 2400,
+  "fields": {
+   "product_name": "빵부장 초코빵",
+   "ingredients": "다크컴파운드[싱가포르산:설탕, 식물성유지1(팜핵경화유), 코코아분말, 식물성유지2(코코넛오일), 레시틴], 콘밀(옥수수:호주산, 이탈리아산), 설탕, 빵가루[소맥분(밀:미국산, 호주산), 효모, 정제소금(국산), 대두분, 유화제], 소맥분, 팜유, 카놀라유, 전지분유, 농축우유단백분말, 가공버터, 코코아시즈닝{코코아파우더, 포도당, 이산화규소}, 혼합제제1[결정셀룰로스, 설탕, 향료제제(말토덱스트린, 향료, 아라비아검, 프로필렌글리콜, 초산), 정제소금, 향료], 정제소금, 향료2종, 혼합제제2(폴리글리세린축합리시놀레인산에스테르, 미강유, 정제수, 카카오색소, 안나토색소, 비타민E, 탄산나트륨), 혼합제제3[가공유지, 파프리카추출색소, β-카로틴(착색료), 비타민E]",
+   "allergen_box": "밀, 우유, 대두 함유",
+   "facility_sentences": [
+    "쇠고기, 돼지고기, 토마토, 게, 새우, 땅콩, 잣, 닭고기, 계란, 오징어, 조개류(굴, 전복, 홍합 포함)를 사용한 제품과 같은 시설에서 제조하고 있습니다."
+   ],
+   "report_numbers": [
+    "19910461101-149(아산)"
+   ],
+   "unreadable": []
+  },
+  "usage": {
+   "promptTokenCount": 2461,
+   "candidatesTokenCount": 474,
+   "totalTokenCount": 4994,
+   "promptTokensDetails": [
+    {
+     "modality": "TEXT",
+     "tokenCount": 333
+    },
+    {
+     "modality": "IMAGE",
+     "tokenCount": 2128
+    }
+   ],
+   "thoughtsTokenCount": 2059,
+   "serviceTier": "standard"
+  },
+  "seconds": 43.0
+ },
+ "9": {
+  "photos": [
+   "Image_9.jpg"
+  ],
+  "long_side": 2400,
+  "fields": {
+   "product_name": "밥풀과자",
+   "ingredients": "달콤조청[물엿, 설탕, 쌀조청, 마가린{팜유(말레이시아산)}, 한천(인도네시아산)], 쌀(외국산) 48.6 %",
+   "allergen_box": "대두 함유",
+   "facility_sentences": [
+    "이 제품은 밀, 우유, 땅콩을 사용한 제품과 같은 제조시설에서 제조하고 있습니다."
+   ],
+   "report_numbers": [
+    "20060364634-13"
+   ],
+   "unreadable": []
+  },
+  "usage": {
+   "promptTokenCount": 1397,
+   "candidatesTokenCount": 160,
+   "totalTokenCount": 1850,
+   "promptTokensDetails": [
+    {
+     "modality": "IMAGE",
+     "tokenCount": 1064
+    },
+    {
+     "modality": "TEXT",
+     "tokenCount": 333
+    }
+   ],
+   "thoughtsTokenCount": 293,
+   "serviceTier": "standard"
+  },
+  "seconds": 8.3
+ },
+ "10": {
+  "photos": [
+   "Image_10.jpg"
+  ],
+  "long_side": 2400,
+  "fields": {
+   "product_name": "한입우육포",
+   "ingredients": "소고기(외국산/호주산, 미국산, 뉴질랜드산 등) 85.98 %, 백설탕, D-소비톨(감미료), D-소비톨액(감미료), 분말간장[탈지대두(외국산/인도산, 미국산, 중국산), 말토덱스트린, 천일염(호주산)], 복합조미식품1[정제소금(중국산)], 복합조미식품2, 대두단백혼합제제[정제소금, 아질산나트륨(발색제), 탄산나트륨], 고춧가루, 정제소금",
+   "allergen_box": "대두, 밀, 토마토, 쇠고기 함유",
+   "facility_sentences": [
+    "이 제품은 알류, 우유, 메밀, 땅콩, 고등어, 게, 새우, 돼지고기, 복숭아, 아황산류, 호두, 닭고기, 오징어, 조개류(굴, 전복, 홍합 포함), 잣을 사용한 제품과 같은 제조시설에서 제조하고 있습니다."
+   ],
+   "report_numbers": [
+    "20050405012-14"
+   ],
+   "unreadable": []
+  },
+  "usage": {
+   "promptTokenCount": 1397,
+   "candidatesTokenCount": 332,
+   "totalTokenCount": 3273,
+   "promptTokensDetails": [
+    {
+     "modality": "IMAGE",
+     "tokenCount": 1064
+    },
+    {
+     "modality": "TEXT",
+     "tokenCount": 333
+    }
+   ],
+   "thoughtsTokenCount": 1544,
+   "serviceTier": "standard"
+  },
+  "seconds": 38.7
+ },
+ "11": {
+  "photos": [
+   "Image_11.jpg"
+  ],
+  "long_side": 2400,
+  "fields": {
+   "product_name": "건오징어시트",
+   "ingredients": "오징어(중국산), 설탕, D-소비톨(감미료), 정제소금(중국산), L-글루탐산나트륨(향미증진제), DL-알라닌, 호박산이나트륨, 초산나트륨, DL-사과산, 글리신, 5'-구아닐산이나트륨, 5'-이노신산이나트륨",
+   "allergen_box": "오징어 함유",
+   "facility_sentences": [
+    "이 제품은 쇠고기, 돼지고기, 닭고기, 게, 새우, 고등어, 우유, 땅콩, 밀, 메밀, 대두, 복숭아, 토마토, 호두, 난류, 아황산류, 조개류(굴, 전복, 홍합), 잣을 함께 사용한 제품과 같은 제조시설에서 제조하고 있습니다."
+   ],
+   "report_numbers": [
+    "2019033534764"
+   ],
+   "unreadable": []
+  },
+  "usage": {
+   "promptTokenCount": 1397,
+   "candidatesTokenCount": 272,
+   "totalTokenCount": 1949,
+   "promptTokensDetails": [
+    {
+     "modality": "IMAGE",
+     "tokenCount": 1064
+    },
+    {
+     "modality": "TEXT",
+     "tokenCount": 333
+    }
+   ],
+   "thoughtsTokenCount": 280,
+   "serviceTier": "standard"
+  },
+  "seconds": 13.4
+ },
+ "12": {
+  "photos": [
+   "Image_12-1.jpg",
+   "Image_12-2.jpg"
+  ],
+  "long_side": 2400,
+  "fields": {
+   "product_name": "말초스",
+   "ingredients": "가공유지(팜핵유, 소르비탄지방산에스테르, 대두레시틴/인도네시아산), 설탕, 콘그릿스3호(외국산:호주, 브라질, 우크라이나 등), 전지분골드[물엿, 식물성유지(팜유/말레이시아), 유청분말(프랑스, 체코, 미국 등), 제이인산칼륨, 레시틴], 코코아버터(싱가포르), 밀크레진, 콘그릿츠5호(외국산:호주, 브라질, 우크라이나 등), 밀가루, 유청분말, 혼합탈지분유, 무수포도당, 유미전지, 유당, 채종유, 레시틴, 혼합제제(폴리글리세린축합리시놀레인산에스테르, 정제수, 심황색소, 치자청색소), 정제소금, 탄산칼슘(영양강화제), 생크림레진, 합성향료(치즈향), 합성향료(밀크향), 홍화황색소, 말차분말(국산), 녹차분말(국산), 바닐린, 치자청색소, 합성향료(치즈레진향), 합성향료(말차향), 그린칼라, 스테비스45(감미료)",
+   "allergen_box": "우유, 대두, 밀 함유",
+   "facility_sentences": [
+    "이 제품은 밀, 계란을 사용한 제품과 같은 시설에서 제조하고 있습니다."
+   ],
+   "report_numbers": [
+    "19940607175322"
+   ],
+   "unreadable": []
+  },
+  "usage": {
+   "promptTokenCount": 2461,
+   "candidatesTokenCount": 433,
+   "totalTokenCount": 3336,
+   "promptTokensDetails": [
+    {
+     "modality": "IMAGE",
+     "tokenCount": 2128
+    },
+    {
+     "modality": "TEXT",
+     "tokenCount": 333
+    }
+   ],
+   "thoughtsTokenCount": 442,
+   "serviceTier": "standard"
+  },
+  "seconds": 20.7
+ },
+ "13": {
+  "photos": [
+   "Image_13.jpg"
+  ],
+  "long_side": 2400,
+  "fields": {
+   "product_name": "로투스 비스코프 93g",
+   "ingredients": "밀가루, 설탕, 식물성유지(팜유, 유채유), 설탕시럽, 팽창제, 대두분말, 정제소금, 계피",
+   "allergen_box": "알레르기성분: 밀, 대두 함유",
+   "facility_sentences": [],
+   "report_numbers": [],
+   "unreadable": []
+  },
+  "usage": {
+   "promptTokenCount": 1397,
+   "candidatesTokenCount": 117,
+   "totalTokenCount": 2025,
+   "promptTokensDetails": [
+    {
+     "modality": "TEXT",
+     "tokenCount": 333
+    },
+    {
+     "modality": "IMAGE",
+     "tokenCount": 1064
+    }
+   ],
+   "thoughtsTokenCount": 511,
+   "serviceTier": "standard"
+  },
+  "seconds": 16.9
+ },
+ "14": {
+  "photos": [
+   "Image_14.jpg"
+  ],
+  "long_side": 2400,
+  "fields": {
+   "product_name": "누텔라, 브래드스틱",
+   "ingredients": "누텔라: 설탕, 식물성지방, 헤이즐넛 13%, 탈지분유 8.7%, 저지방코코아파우더 7.4%, 레시틴, 향료(바닐린향) / 브래드스틱: 영양강화밀가루(밀가루, 니코틴산, 환원철, 비타민B1 질산염, 비타민B2, 엽산), 식물성지방, 소금, 맥아추출분말, 효모",
+   "allergen_box": "알레르기 정보 : 우유, 대두 함유 / 알레르기 정보 : 밀 함유",
+   "facility_sentences": [
+    "이 제품은 대두를 사용한 제품과 같은 제조시설에서 제조하고 있습니다."
+   ],
+   "report_numbers": [],
+   "unreadable": []
+  },
+  "usage": {
+   "promptTokenCount": 1397,
+   "candidatesTokenCount": 229,
+   "totalTokenCount": 2478,
+   "promptTokensDetails": [
+    {
+     "modality": "TEXT",
+     "tokenCount": 333
+    },
+    {
+     "modality": "IMAGE",
+     "tokenCount": 1064
+    }
+   ],
+   "thoughtsTokenCount": 852,
+   "serviceTier": "standard"
+  },
+  "seconds": 21.3
+ }
+}
