@@ -60,7 +60,7 @@ export function judgeProduct(product: Product, profile: Profile, meta: Meta): Ve
     if (hits.length) {
       findings.push({
         raw: item.r, path: itemPath(product.items, i), severity: SEVERITY[hits[0].level],
-        hits, matches: item.m ?? [],
+        hits, matches: item.m ?? [], ...(item.d ? { declared: true } : {}),
       });
     }
   });
