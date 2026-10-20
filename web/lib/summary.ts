@@ -10,6 +10,7 @@ export interface Culprit {
   en: string; // English name from the ontology, "" when unknown or the same
   count: number; // times it appears (향료, 향료)
   inside: string[]; // enclosing items, for nested ingredients
+  declared: boolean; // from the label's allergen declaration (…함유)
 }
 
 export interface EvidenceGroup {
@@ -63,6 +64,11 @@ function allergenName(rule: string): { en: string; ko: string } {
  *  stated by its rule; a possible one uses the ingredient's own ontology note (유청: the
  *  rennet source is unknown) rather than the rule's general wording. */
 function reasonOf(f: Finding, meta: Meta): string {
+  const reason = ingredientReason(f, meta);
+  return f.declared ? `The package's allergen box (…함유) declares it. ${reason}` : reason;
+}
+
+function ingredientReason(f: Finding, meta: Meta): string {
   const h = f.hits[0];
   if (h.level === "violation") {
     if (h.rule.startsWith("allergen:")) return `Contains ${allergenName(h.rule).en}, which you listed as an allergen.`;
@@ -95,7 +101,7 @@ function culprits(fs: Finding[], meta: Meta): Culprit[] {
   for (const f of fs) {
     const c = by.get(f.raw);
     if (c) c.count++;
-    else by.set(f.raw, { raw: f.raw, en: englishName(f, meta), count: 1, inside: f.path });
+    else by.set(f.raw, { raw: f.raw, en: englishName(f, meta), count: 1, inside: f.path, declared: !!f.declared });
   }
   return [...by.values()];
 }
@@ -142,7 +148,8 @@ export function summarise(product: Product, verdict: Verdict, profile: Profile, 
     headline = "No ingredient list available";
     explanation = "The data has no ingredient list for this product, so nothing could be checked.";
   } else if (overall === "회피") {
-    headline = `Contains ${names("회피")}`;
+    const avoid = evidence.filter((g) => g.severity === "회피").flatMap((g) => g.items);
+    headline = `${avoid.every((it) => it.declared) ? "Label declares" : "Contains"} ${names("회피")}`;
     const decisive = findings.find((f) => f.severity === "회피")!;
     explanation = `${avoidSentence(decisive.hits[0].rule)} Other ingredients don't change this.`.trim();
   } else if (overall === "주의") {
@@ -175,6 +182,17 @@ function nextAction(product: Product, overall: Overall, gaps: GapGroup[], profil
     if (x?.mandatory) terms.push(`${x.ko} (${x.en.toLowerCase()})`);
   }
   const parts: string[] = [];
+  if (product.source === "label") {
+    if (overall === "주의") parts.push("The label doesn't name the source; the maker can tell you.");
+    else if (gaps.some((g) => g.kind === "category")) {
+      parts.push("The label lists some ingredients only by category; the maker can tell you what they contain.");
+    } else parts.push("Check the spelling of the ingredients we couldn't recognise.");
+    if (terms.length && !product.items.some((it) => it.d)) {
+      parts.push("If the package has an allergen box (…함유), add it to the text: " +
+        `it would show ${listNames(terms, terms.length, "or")}.`);
+    }
+    return parts.join(" ");
+  }
   if (overall === "주의") {
     parts.push("The package's ingredient list sometimes names the source (for example 식물성, vegetable); " +
       "if it doesn't, the maker can tell you.");
