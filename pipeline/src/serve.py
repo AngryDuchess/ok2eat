@@ -1,0 +1,126 @@
+"""Local assess service (Phase 4): label text → the web app's product shape.
+
+    python -m src.serve              # http://127.0.0.1:8765
+    python -m src.serve --port 9000
+    python -m src.serve --fixtures   # write web/tests/fixtures/label_cases.json and exit
+
+POST /assess  {"text": "<label text or ingredient list>"}
+    → {"label":   {"ingredients", "declared", "declaredRaw", "crossContact", "reportNumbers"},
+       "product": {"id": "label", "source": "label", "ingredients", "items", "reasons", …}}
+
+The product is encoded like reports.db's (export.product_json with its own
+reason list), so web/lib/verdict.ts judges it unchanged: Python stays the only
+parser. Items from the allergen declaration carry "d": 1. Shared-facility
+statements are returned as text only and never assessed.
+GET /health → {"ok": true}
+
+Label text exists only at scan time, which is why this runs live (the rest of
+the app reads precomputed results). It binds to localhost; the Next server
+forwards to it (web/app/api/assess).
+"""
+import argparse
+import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from src.export import (FIXTURE_PROFILES, FIXTURES, Tables, meta, product_json, profile_json,
+                        verdict_json)
+from src.judge import ALL_RULES, aggregate
+from src.label import assess_label, read_label
+from src.ontology import Ontology
+
+MAX_BODY = 64 * 1024
+ONTO = Ontology()
+# Parity cases for web/tests/label.test.ts. The first is 얼큰한너구리: its allergen
+# line and report numbers as printed on the package, the ingredient list shortened.
+FIXTURE_TEXTS = [
+    """원재료명 : 소맥분(밀:미국산, 호주산), 팜유(말레이시아산), 감자전분(덴마크산),
+변성전분, 정제소금, 해물페이스트, 복합조미식품, 소스류, 기타가공품
+계란, 우유, 대두, 밀, 게, 새우, 돼지고기, 쇠고기, 오징어, 조개류(홍합 포함) 함유
+이 제품은 메밀, 땅콩, 고등어, 토마토, 닭고기, 복숭아를 사용한 제품과 같은 제조시설에서 제조하고 있습니다.
+품목보고번호 : 19760342001153(안양), 198603600072(안성), 2001054954178(구미), 19720154001107(부산)
+내용량 : 120 g""",
+    "정제수, 설탕, 젤라틴, 주정, 혼합제제, 정제소금, 우유, 대두 함유",
+    "원재료명: 정제수, 설탕, 천연향료\n알레르기 유발물질: 우유, 쇠고기",
+    "정제수, 백설탕, 구연산",
+]
+
+
+def assess_text(text: str) -> dict:
+    read = read_label(text)
+    la = assess_label(read, ALL_RULES, ONTO)
+    tables = Tables()
+    product = product_json("label", "", "", "", read.ingredients, la.items, tables)
+    for it in product["items"][la.declared_from:]:
+        it["d"] = 1
+    product["source"] = "label"
+    product["reasons"] = list(tables.reasons)
+    return {
+        "label": {"ingredients": read.ingredients, "declared": read.declared,
+                  "declaredRaw": read.declared_raw, "crossContact": read.cross_contact,
+                  "reportNumbers": read.report_numbers},
+        "product": product,
+    }
+
+
+class Handler(BaseHTTPRequestHandler):
+    def _send(self, status: int, body: dict):
+        data = json.dumps(body, ensure_ascii=False).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        if self.path == "/health":
+            self._send(200, {"ok": True})
+        else:
+            self._send(404, {"error": "not found"})
+
+    def do_POST(self):
+        if self.path != "/assess":
+            return self._send(404, {"error": "not found"})
+        n = int(self.headers.get("Content-Length") or 0)
+        if not 0 < n <= MAX_BODY:
+            return self._send(413 if n else 400, {"error": "body must be 1 byte to 64 KB"})
+        try:
+            text = json.loads(self.rfile.read(n)).get("text")
+        except (ValueError, AttributeError):
+            return self._send(400, {"error": "expected JSON {\"text\": …}"})
+        if not isinstance(text, str) or not text.strip():
+            return self._send(400, {"error": "text is empty"})
+        self._send(200, assess_text(text))
+
+    def log_message(self, fmt, *args):      # one short line per request
+        print(f"{self.address_string()} {fmt % args}", flush=True)
+
+
+def write_fixtures():
+    cases = []
+    for text in FIXTURE_TEXTS:
+        out = assess_text(text)
+        la = assess_label(read_label(text), ALL_RULES, ONTO)
+        for p in FIXTURE_PROFILES:
+            cases.append({"text": text, "label": out["label"], "product": out["product"],
+                          "profile": profile_json(p), "verdict": verdict_json(aggregate(la.items, p))})
+    path = FIXTURES / "label_cases.json"
+    path.write_text(json.dumps({"meta": meta(Tables(), ONTO, 0), "cases": cases},
+                               ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"written {path} ({len(cases)} cases)")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--fixtures", action="store_true", help="write the web parity fixtures and exit")
+    args = ap.parse_args()
+    if args.fixtures:
+        return write_fixtures()
+    port = args.port
+    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    print(f"assess service on http://127.0.0.1:{port}", flush=True)
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()
