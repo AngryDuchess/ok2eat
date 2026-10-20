@@ -69,6 +69,11 @@ export default function SearchPage() {
           </button>
         )}
         <ScanResult scan={scan} onRetry={() => setScan({ state: "open" })} />
+        <p className="text-sm text-muted">
+          Have the package?{" "}
+          <Link href="/label" className="text-accent hover:underline">Check its label text</Link>{" "}
+          — the allergen box can show what the maker&apos;s report leaves out.
+        </p>
       </section>
 
       <section className="space-y-2">
