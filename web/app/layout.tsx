@@ -20,6 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
             <div className="flex gap-4 text-sm font-semibold">
               <Link href="/" className="text-ink hover:text-accent">Search</Link>
+              <Link href="/label" className="text-ink hover:text-accent">Label</Link>
               <Link href="/profile" className="text-ink hover:text-accent">My profile</Link>
             </div>
           </nav>
