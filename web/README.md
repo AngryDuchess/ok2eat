@@ -19,6 +19,18 @@ laptop's current LAN addresses (`certificates/`, gitignored) and prints the
 `https://<ip>:3000` address to open. The phone warns about the certificate once
 (Advanced → Proceed). Typing the barcode number works without a camera.
 
+**Label text (`/label`)** needs the Python assess service as well, because the
+parser exists only in Python:
+
+```bash
+cd ../pipeline && python -m src.serve    # http://127.0.0.1:8765; ASSESS_URL overrides it
+```
+
+`app/api/assess` forwards the text to it and looks up any printed 품목보고번호. If the
+service isn't running, the page says how to start it. After a parser or ontology
+change, rewrite the parity fixtures with `python -m src.serve --fixtures`
+(`tests/label.test.ts`).
+
 ## Data
 
 `data/app.db` and `tests/fixtures` are generated, not hand-edited, and `app.db` is
