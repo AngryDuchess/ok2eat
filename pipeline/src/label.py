@@ -1,0 +1,217 @@
+"""Read the text of a Korean food label (Phase 4): pasted, or OCR'd from a photo.
+
+A package's back panel says more than the maker's report to MFDS. Besides the
+원재료명 list it prints
+
+    계란, 우유, 대두, 밀, 돼지고기 … 함유      allergen declaration (식품 등의 표시기준)
+    이 제품은 메밀, 땅콩 … 같은 제조시설에서 제조   shared facility: cross-contact, never "contains"
+    품목보고번호 : 19760342001153               exact join to C002/C006
+
+`read_label` splits the text into those parts; `assess_label` runs the 원재료명
+through the usual parser and ontology and adds one item per declared allergen,
+so a declared 돼지고기 is 회피 even when the list itself names only opaque
+categories (복합조미식품, 소스류). Shared-facility statements are kept verbatim
+and never assessed.
+"""
+import re
+import unicodedata
+from dataclasses import dataclass, field
+from typing import List, Optional, Tuple
+
+from src.judge import Assessed, assess
+from src.parser import CLOSE, OPEN, Item, normalize_key, parse, split_top
+
+# Legal allergen names as printed in the …함유 box → an ontology key that
+# resolves exactly. 조개류 is printed as 조개류(굴, 전복, 홍합 포함).
+DECLARED = {
+    "알류": "계란", "난류": "계란", "가금류": "계란", "알류(가금류)": "계란", "계란": "계란",
+    "달걀": "계란", "우유": "우유", "메밀": "메밀", "땅콩": "땅콩", "대두": "대두",
+    "밀": "밀", "고등어": "고등어", "게": "게", "새우": "새우", "돼지고기": "돼지고기",
+    "복숭아": "복숭아", "토마토": "토마토", "아황산류": "아황산나트륨", "아황산염": "아황산나트륨",
+    "이산화황": "아황산나트륨", "호두": "호두", "닭고기": "닭고기", "쇠고기": "쇠고기",
+    "소고기": "쇠고기", "오징어": "오징어", "조개류": "조개", "굴": "조개", "전복": "조개",
+    "홍합": "조개", "잣": "잣",
+}
+# 알레르기 유발물질 / 알레르기성분 (비스코프) / 알레르기 정보 (누텔라)
+ALLERGY_HEADER_RE = re.compile(r"알레르기\s*(?:유발\s*)?(?:물질|성분|원료|정보)?\s*(?:표시)?\s*[:：]?")
+CROSS_CONTACT_RE = re.compile(r"제조\s*시설|같은\s*시설|혼입")   # "…와 같은 시설에서 제조하고 있습니다"
+REPORT_HEADER_RE = re.compile(r"품목\s*(?:제조)?\s*보고\s*번호\s*[:：]?")
+REPORT_NO_RE = re.compile(r"(\d[\d\-]{8,18}\d)(?:\s*\([^()]{0,12}\))?")   # 19760342001153(안양)
+INGREDIENTS_HEADER_RE = re.compile(
+    r"원\s*재\s*료\s*명?(?:\s*및\s*(?:그\s*)?함\s*량)?\s*[:：]")
+# Other label fields: each ends the 원재료명 block or the report-number run
+FIELD_RE = re.compile(
+    r"(?:제\s*품\s*명|식\s*품\s*유\s*형|내\s*용\s*량|소비\s*기한|유통\s*기한|보관\s*방법|"
+    r"제\s*조\s*원|판\s*매\s*원|제\s*조\s*사|수\s*입\s*원|업\s*소\s*명|소\s*재\s*지|포장\s*재질|"
+    r"반품\s*및\s*교환|영양\s*정보|원\s*산\s*지)\s*[:：]?")
+
+
+@dataclass
+class LabelRead:
+    text: str                                   # the whole text as given
+    ingredients: str = ""                       # 원재료명, declaration and cross-contact removed
+    declared: List[str] = field(default_factory=list)       # allergen names, label order
+    declared_raw: str = ""                      # the declaration as printed
+    cross_contact: List[str] = field(default_factory=list)  # shared-facility sentences, verbatim
+    report_numbers: List[str] = field(default_factory=list) # digits only, label order
+
+
+def _clean(s: str) -> str:
+    return re.sub(r"\s+", " ", s).strip(" ,.:：/")
+
+
+def _top_level_finds(s: str, word: str) -> List[int]:
+    """Start offsets of `word` outside any brackets (건조효모(아연함유) is not a declaration)."""
+    out, depth = [], 0
+    for i, ch in enumerate(s):
+        if ch in OPEN:
+            depth += 1
+        elif ch in CLOSE:
+            depth = max(0, depth - 1)
+        elif depth == 0 and s.startswith(word, i):
+            out.append(i)
+    return out
+
+
+def _declared_name(term: str) -> Optional[str]:
+    k = normalize_key(term)
+    if k in DECLARED:
+        return k
+    head = normalize_key(re.sub(r"[(\[{].*", "", term))   # 조개류(굴, 홍합 포함) → 조개류
+    return head if head in DECLARED else None
+
+
+def _cut_declaration(s: str) -> Tuple[str, List[str], str]:
+    """Remove the `…함유` allergen declaration from `s`.
+
+    Walks back from 함유 over comma-separated legal allergen names, so a
+    declaration printed straight after the list ("…, 정제소금, 밀, 대두 함유")
+    leaves 정제소금 in the list.
+    """
+    for pos in reversed(_top_level_finds(s, "함유")):
+        start = max(s.rfind(ch, 0, pos) for ch in ".\n:：") + 1
+        terms = split_top(s[start:pos])
+        names: List[str] = []
+        while terms and _declared_name(terms[-1]):
+            names.insert(0, _declared_name(terms.pop()))
+        if not names:
+            continue
+        # where the declaration begins: just after the last ingredient that stays
+        cut = start
+        if terms:
+            tail = s[start:pos]
+            n_kept = len(terms)
+            depth, commas = 0, 0
+            for i, ch in enumerate(tail):
+                if ch in OPEN:
+                    depth += 1
+                elif ch in CLOSE:
+                    depth = max(0, depth - 1)
+                elif ch == "," and depth == 0:
+                    commas += 1
+                    if commas == n_kept:
+                        cut = start + i + 1
+                        break
+        end = pos + len("함유")
+        raw = _clean(s[cut:end])
+        return s[:cut] + s[end:], names, raw
+    return s, [], ""
+
+
+def _cut_allergy_header(s: str) -> Tuple[str, List[str], str]:
+    """'알레르기 유발물질: 밀, 대두, 우유' printed without 함유 (to the end of the line)."""
+    m = ALLERGY_HEADER_RE.search(s)
+    if not m:
+        return s, [], ""
+    end = s.find("\n", m.end())
+    end = len(s) if end < 0 else end
+    terms = split_top(s[m.end():end].rstrip(" ."))
+    names = [_declared_name(t) for t in terms]
+    if not names or not all(names):
+        return s[:m.start()] + s[m.end():], [], ""      # drop the header, keep the text
+    return s[:m.start()] + s[end:], names, _clean(s[m.start():end])
+
+
+def _cut_cross_contact(s: str) -> Tuple[str, List[str]]:
+    found = []
+    while True:
+        m = CROSS_CONTACT_RE.search(s)
+        if not m:
+            return s, found
+        start = max(s.rfind(ch, 0, m.start()) for ch in ".\n") + 1
+        # "이 제품은" starts the sentence even when no full stop precedes it
+        intro = s.rfind("이 제품은", start, m.start())
+        start = intro if intro >= 0 else start
+        ends = [i for i in (s.find(".", m.end()), s.find("\n", m.end())) if i >= 0]
+        end = min(ends) + 1 if ends else len(s)
+        found.append(_clean(s[start:end]))
+        s = s[:start] + s[end:]
+
+
+def _cut_report_numbers(s: str) -> Tuple[str, List[str]]:
+    numbers = []
+    while True:
+        m = REPORT_HEADER_RE.search(s)
+        if not m:
+            return s, numbers
+        nxt = FIELD_RE.search(s, m.end())
+        stop = nxt.start() if nxt else len(s)
+        run = s[m.end():stop]
+        last = 0
+        for n in REPORT_NO_RE.finditer(run):
+            gap = run[last:n.start()]
+            # factory names or brackets between numbers are fine; a new sentence is not
+            if numbers and last and re.search(r"[.。]\s*[가-힣]{3,}", gap):
+                break
+            numbers.append(n.group(1).replace("-", ""))
+            last = n.end()
+        s = s[:m.start()] + s[m.end() + last:]
+
+
+def _ingredient_block(s: str) -> str:
+    m = INGREDIENTS_HEADER_RE.search(s)
+    if not m:
+        return s
+    nxt = FIELD_RE.search(s, m.end())
+    return s[m.end():nxt.start() if nxt else len(s)]
+
+
+def read_label(text: str) -> LabelRead:
+    """Split label text into 원재료명, allergen declaration, cross-contact and report numbers.
+
+    Text without a 원재료명 header is taken as the ingredient list itself
+    (the "paste the ingredients" case).
+    """
+    s = unicodedata.normalize("NFKC", text or "").replace("\r", "")
+    out = LabelRead(text=text or "")
+    s, out.report_numbers = _cut_report_numbers(s)
+    s, out.cross_contact = _cut_cross_contact(s)
+    # a package with several components prints one declaration each
+    names, raws = [], []
+    while True:
+        s, found, raw = _cut_declaration(s)
+        if not found:
+            break
+        names, raws = found + names, [raw] + raws
+    if names:
+        s = ALLERGY_HEADER_RE.sub("", s)        # headings left in front of a cut …함유
+    else:
+        s, names, raw = _cut_allergy_header(s)
+        raws = [raw] if raw else []
+    out.declared, out.declared_raw = list(dict.fromkeys(names)), " / ".join(raws)
+    block = _ingredient_block(s)
+    # a line break is layout, not a separator; normalize_key drops the space
+    out.ingredients = _clean(block.replace("\n", " "))
+    return out
+
+
+@dataclass(frozen=True)
+class LabelAssessed:
+    items: List[Assessed]      # 원재료명 items first (label order), then declared allergens
+    declared_from: int         # index of the first declared-allergen item
+
+
+def assess_label(read: LabelRead, rules, onto=None) -> LabelAssessed:
+    items = assess(parse(read.ingredients), rules, onto)
+    declared = [Item(raw=n, name=n, key=DECLARED[n]) for n in read.declared]
+    return LabelAssessed(items + assess(declared, rules, onto), len(items))
