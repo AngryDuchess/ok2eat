@@ -85,7 +85,7 @@ export default function ProductView() {
   );
 }
 
-function Result({ product, verdict, profile, meta, records }: {
+export function Result({ product, verdict, profile, meta, records }: {
   product: Product; verdict: Verdict; profile: Profile; meta: Meta; records?: ReactNode;
 }) {
   const s = summarise(product, verdict, profile, meta);
@@ -100,7 +100,7 @@ function Result({ product, verdict, profile, meta, records }: {
 
       <section className="space-y-1">
         <p className="text-xs text-muted">{product.maker}{product.category && ` · ${product.category}`}</p>
-        <h1 className="text-2xl font-bold text-navy">{product.name}</h1>
+        {product.name && <h1 className="text-2xl font-bold text-navy">{product.name}</h1>}
         <p className="text-xs text-muted">{sourceLine(product)}</p>
       </section>
 
@@ -216,7 +216,7 @@ function Result({ product, verdict, profile, meta, records }: {
         <p className="mt-2 text-xs text-faint">
           {product.reportNo && <>품목제조보고번호 {product.reportNo} · </>}
           {product.barcodes?.length ? <>barcode {product.barcodes.join(", ")} · </> : null}
-          data generated {meta.generated}
+          {product.source === "label" ? "read from your text" : <>data generated {meta.generated}</>}
         </p>
       </details>
     </div>
@@ -344,6 +344,7 @@ function FindingCard({ finding: f, meta }: { finding: Finding; meta: Meta }) {
         </span>
         <span className="font-bold text-ink">{f.raw}</span>
         {names.length > 0 && <span className="text-sm text-muted">{names.join(", ")}</span>}
+        {f.declared && <span className="text-xs text-muted">from the allergen box (…함유)</span>}
       </div>
       {f.path.length > 0 && <p className="mt-1 text-xs text-faint">inside {f.path.join(" › ")}</p>}
       <ul className="mt-2 space-y-0.5 text-sm">
@@ -371,6 +372,9 @@ function FindingCard({ finding: f, meta }: { finding: Finding; meta: Meta }) {
 function sourceLine(p: Product): string {
   const date = p.updated && p.updated.length >= 8
     ? `${p.updated.slice(0, 4)}-${p.updated.slice(4, 6)}-${p.updated.slice(6, 8)}` : "";
+  if (p.source === "label") {
+    return "Ingredients from the label text you entered. Check that it matches the package.";
+  }
   if (p.source === "foodqr") {
     return `Ingredients from the product's label via MFDS 푸드QR${date && `, label valid from ${date}`}`;
   }
