@@ -1,0 +1,141 @@
+"""Read label photos with a vision model (Gemini) into label text.
+
+    python -m src.label_vision --model gemini-3.8-flash [--ids 2,5] [--long-side 2400]
+
+All shots of one product go in one request. The model only transcribes
+(원재료명, the …함유 box, shared-facility / 혼입 sentences, 품목보고번호);
+the text is then rebuilt as label text and goes through read_label, so the
+rules decide, never the model. Responses are cached in
+label_photos/reads/gemini_<model>.json; `--texts` writes the photo → text
+map that src.label_bench scores.
+"""
+import argparse
+import base64
+import io
+import json
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from PIL import Image, ImageOps
+
+ROOT = Path(__file__).resolve().parents[2]
+PHOTOS = ROOT / "label_photos"
+TRUTH = PHOTOS / "truth.json"
+ENV = Path(__file__).resolve().parents[1] / ".env"
+URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+PROMPT = """These photos show one Korean food package (several shots of the same package when there is more than one).
+Transcribe the label text exactly as printed. Do not correct spelling, translate, summarise or add anything that is not printed.
+If a word is unreadable, write [?] in its place. Combine the shots: when a list continues across shots, join it once, without repeating overlap.
+
+Return JSON with:
+- product_name: the product name as printed, or "" if not visible.
+- ingredients: the full 원재료명 list as printed, keeping every bracket ( [ { and percentage. If the package has several components with their own lists (e.g. noodles and soup, or two items), give each as "component name: list" separated by " / ".
+- allergen_box: the allergen declaration exactly as printed, usually ending in 함유 (e.g. "밀, 대두, 우유 함유" or "알레르기성분: 밀, 대두 함유"). If there are several, join them with " / ". "" if none is printed.
+- facility_sentences: every sentence about shared manufacturing facilities or possible mixing (같은 제조시설, 혼입), each verbatim.
+- report_numbers: every 품목보고번호 as printed, including hyphens and the factory name in brackets if printed (e.g. "19760342001153(안양)").
+- unreadable: short notes on any part of the label that is cut off, covered by glare or out of frame."""
+
+SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "product_name": {"type": "STRING"},
+        "ingredients": {"type": "STRING"},
+        "allergen_box": {"type": "STRING"},
+        "facility_sentences": {"type": "ARRAY", "items": {"type": "STRING"}},
+        "report_numbers": {"type": "ARRAY", "items": {"type": "STRING"}},
+        "unreadable": {"type": "ARRAY", "items": {"type": "STRING"}},
+    },
+    "required": ["product_name", "ingredients", "allergen_box", "facility_sentences", "report_numbers", "unreadable"],
+}
+
+
+def api_key():
+    m = re.search(r"^GEMINI_API_KEY=(.*)$", ENV.read_text(encoding="utf-8"), re.M)
+    if not m or not m.group(1).strip():
+        sys.exit(f"GEMINI_API_KEY missing in {ENV}")
+    return m.group(1).strip().strip('"\'')
+
+
+def jpeg_b64(path, long_side):
+    im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+    im.thumbnail((long_side, long_side))
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=90)
+    return base64.b64encode(buf.getvalue()).decode()
+
+
+def read_product(photos, model, key, long_side):
+    parts = [{"inline_data": {"mime_type": "image/jpeg", "data": jpeg_b64(PHOTOS / f, long_side)}} for f in photos]
+    body = {
+        "contents": [{"role": "user", "parts": parts + [{"text": PROMPT}]}],
+        "generationConfig": {"responseMimeType": "application/json", "responseSchema": SCHEMA, "temperature": 0},
+    }
+    req = urllib.request.Request(URL.format(model=model), data=json.dumps(body).encode(),
+                                 headers={"x-goog-api-key": key, "Content-Type": "application/json"})
+    for attempt in range(4):
+        try:
+            t = time.time()
+            d = json.load(urllib.request.urlopen(req, timeout=300))
+            break
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode("utf-8", "replace")[:300]
+            if e.code in (429, 500, 503) and attempt < 3:
+                print(f"  {e.code}, retrying: {msg[:120]}", flush=True)
+                time.sleep(20 * (attempt + 1))
+                continue
+            raise SystemExit(f"HTTP {e.code}: {msg}")
+    text = "".join(p.get("text", "") for p in d["candidates"][0]["content"]["parts"] if not p.get("thought"))
+    return {"fields": json.loads(text), "usage": d.get("usageMetadata", {}), "seconds": round(time.time() - t, 1)}
+
+
+def as_label_text(f):
+    """The fields as label text, in the order read_label expects."""
+    lines = [f"원재료명: {f['ingredients']}"]
+    for box in filter(None, (b.strip() for b in f["allergen_box"].split(" / "))):
+        lines.append(box if box.endswith(".") else box + ".")
+    lines += [s if s.rstrip().endswith(".") else s + "." for s in f["facility_sentences"]]
+    if f["report_numbers"]:
+        lines.append("품목보고번호: " + " ".join(f["report_numbers"]))
+    return "\n".join(lines)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default="gemini-3.8-flash")
+    ap.add_argument("--ids", help="comma-separated product ids (default: all)")
+    ap.add_argument("--long-side", type=int, default=2400)
+    ap.add_argument("--texts", help="write the photo → text map for src.label_bench here")
+    a = ap.parse_args(argv)
+    truth = json.loads(TRUTH.read_text(encoding="utf-8"))
+    ids = {int(i) for i in a.ids.split(",")} if a.ids else None
+    cache_path = PHOTOS / "reads" / f"gemini_{a.model}.json"
+    cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
+    key = None
+    for p in truth["products"]:
+        if ids and p["id"] not in ids or str(p["id"]) in cache:
+            continue
+        key = key or api_key()
+        r = read_product(p["photos"], a.model, key, a.long_side)
+        cache[str(p["id"])] = {"photos": p["photos"], "long_side": a.long_side, **r}
+        cache_path.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
+        u = r["usage"]
+        print(f"{p['id']:>2} {r['seconds']:>5}s in {u.get('promptTokenCount')} out {u.get('candidatesTokenCount')} "
+              f"think {u.get('thoughtsTokenCount', 0)}", flush=True)
+    if a.texts:
+        texts = {}
+        for p in truth["products"]:
+            if str(p["id"]) in cache:
+                texts[p["photos"][0]] = as_label_text(cache[str(p["id"])]["fields"])
+        Path(a.texts).write_text(json.dumps(texts, ensure_ascii=False, indent=1), encoding="utf-8")
+    tot = [sum(c["usage"].get(k, 0) for c in cache.values())
+           for k in ("promptTokenCount", "candidatesTokenCount", "thoughtsTokenCount")]
+    print(f"cached {len(cache)} products; tokens in {tot[0]}, out {tot[1]}, thinking {tot[2]}")
+
+
+if __name__ == "__main__":
+    main()
