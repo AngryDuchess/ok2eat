@@ -1,0 +1,527 @@
+[
+ {
+  "id": 1,
+  "product": "바나나맛우유",
+  "declared": [
+   1,
+   1,
+   1
+  ],
+  "cross_contact": [
+   0,
+   0,
+   0
+  ],
+  "report": [
+   0,
+   0,
+   0
+  ],
+  "report_seen": [
+   0,
+   0
+  ],
+  "ingredients": 1.0,
+  "ingredients_seen": 1.0,
+  "decl_seen": true,
+  "got": {
+   "declared": [
+    "우유"
+   ],
+   "cross_contact": [],
+   "report": []
+  }
+ },
+ {
+  "id": 2,
+  "product": "롯데 씨리얼 초코",
+  "declared": [
+   4,
+   4,
+   4
+  ],
+  "cross_contact": [
+   1,
+   1,
+   1
+  ],
+  "report": [
+   1,
+   1,
+   1
+  ],
+  "report_seen": [
+   1,
+   1
+  ],
+  "ingredients": 1.0,
+  "ingredients_seen": 1.0,
+  "decl_seen": true,
+  "got": {
+   "declared": [
+    "밀",
+    "대두",
+    "우유",
+    "땅콩"
+   ],
+   "cross_contact": [
+    "돼지고기 혼입 가능",
+    "귀리 원료 특성상 껍질이 혼입 될 수 있으나 제품에는 이상이 없습니다"
+   ],
+   "report": [
+    "1994048423965"
+   ]
+  }
+ },
+ {
+  "id": 3,
+  "product": "큰컵 치즈불닭볶음면",
+  "declared": [
+   6,
+   6,
+   6
+  ],
+  "cross_contact": [
+   11,
+   11,
+   11
+  ],
+  "report": [
+   2,
+   2,
+   2
+  ],
+  "report_seen": [
+   2,
+   2
+  ],
+  "ingredients": 0.9821138211382113,
+  "ingredients_seen": 0.41233766233766234,
+  "decl_seen": true,
+  "got": {
+   "declared": [
+    "우유",
+    "계란",
+    "대두",
+    "밀",
+    "닭고기",
+    "쇠고기"
+   ],
+   "cross_contact": [
+    "이 제품은 메밀, 땅콩, 고등어, 게, 새우, 돼지고기, 토마토, 호두, 오징어, 조개류, 잣을 사용한 제품과 같은 제조시설에서 제조하고 있습니다"
+   ],
+   "report": [
+    "198803831271318",
+    "2022086710519"
+   ]
+  }
+ },
+ {
+  "id": 4,
+  "product": "No Brand 자색고구마칩",
+  "declared": [
+   1,
+   1,
+   1
+  ],
+  "cross_contact": [
+   2,
+   2,
+   2
+  ],
+  "report": [
+   0,
+   0,
+   0
+  ],
+  "report_seen": [
+   0,
+   0
+  ],
+  "ingredients": 1.0,
+  "ingredients_seen": 1.0,
+  "decl_seen": true,
+  "got": {
+   "declared": [
+    "대두"
+   ],
+   "cross_contact": [
+    "본 제품은 우유, 토마토를 사용한 제품과 같은 제조시설에서 제조하고 있습니다"
+   ],
+   "report": []
+  }
+ },
+ {
+  "id": 5,
+  "product": "빈츠 Binch",
+  "declared": [
+   5,
+   5,
+   5
+  ],
+  "cross_contact": [
+   2,
+   2,
+   2
+  ],
+  "report": [
+   1,
+   1,
+   1
+  ],
+  "report_seen": [
+   1,
+   1
+  ],
+  "ingredients": 0.9823008849557522,
+  "ingredients_seen": 0.26991150442477874,
+  "decl_seen": true,
+  "got": {
+   "declared": [
+    "우유",
+    "대두",
+    "땅콩",
+    "밀",
+    "쇠고기"
+   ],
+   "cross_contact": [
+    "달걀,돼지고기 혼입 가능"
+   ],
+   "report": [
+    "201506146451"
+   ]
+  }
+ },
+ {
+  "id": 6,
+  "product": "해태 구운감자 27g",
+  "declared": [
+   3,
+   3,
+   3
+  ],
+  "cross_contact": [
+   4,
+   4,
+   4
+  ],
+  "report": [
+   1,
+   1,
+   1
+  ],
+  "report_seen": [
+   1,
+   1
+  ],
+  "ingredients": 0.9808695652173913,
+  "ingredients_seen": 0.6145833333333334,
+  "decl_seen": true,
+  "got": {
+   "declared": [
+    "밀",
+    "대두",
+    "우유"
+   ],
+   "cross_contact": [
+    "이 제품은 쇠고기,돼지고기,토마토,조개류(굴 포함)를 사용한 제품과 같은 제조 시설에서 제조하고 있습니다"
+   ],
+   "report": [
+    "19830415001137"
+   ]
+  }
+ },
+ {
+  "id": 7,
+  "product": "프링글스 사워크림&어니언 110g",
+  "declared": [
+   2,
+   2,
+   2
+  ],
+  "cross_contact": [
+   7,
+   7,
+   7
+  ],
+  "report": [
+   0,
+   0,
+   0
+  ],
+  "report_seen": [
+   0,
+   0
+  ],
+  "ingredients": 1.0,
+  "ingredients_seen": 1.0,
+  "decl_seen": true,
+  "got": {
+   "declared": [
+    "밀",
+    "우유"
+   ],
+   "cross_contact": [
+    "이 제품은 대두, 토마토, 계란, 게, 새우, 오징어, 닭고기를 사용한 제품과 같은 제조 시설에서 제조하고 있습니다"
+   ],
+   "report": []
+  }
+ },
+ {
+  "id": 8,
+  "product": "빵부장 초코빵 55g",
+  "declared": [
+   3,
+   3,
+   3
+  ],
+  "cross_contact": [
+   0,
+   0,
+   11
+  ],
+  "report": [
+   1,
+   1,
+   1
+  ],
+  "report_seen": [
+   1,
+   1
+  ],
+  "ingredients": 0.8467741935483871,
+  "ingredients_seen": 0.017595307917888565,
+  "decl_seen": true,
+  "got": {
+   "declared": [
+    "밀",
+    "우유",
+    "대두"
+   ],
+   "cross_contact": [],
+   "report": [
+    "19910461101149"
+   ]
+  }
+ },
+ {
+  "id": 9,
+  "product": "밥풀과자 90g",
+  "declared": [
+   1,
+   1,
+   1
+  ],
+  "cross_contact": [
+   3,
+   3,
+   3
+  ],
+  "report": [
+   1,
+   1,
+   1
+  ],
+  "report_seen": [
+   1,
+   1
+  ],
+  "ingredients": 1.0,
+  "ingredients_seen": 1.0,
+  "decl_seen": true,
+  "got": {
+   "declared": [
+    "대두"
+   ],
+   "cross_contact": [
+    "이 제품은 밀, 우유, 땅콩을 사용한 제품과 같은 제조시설에서 제조하고 있습니다"
+   ],
+   "report": [
+    "2006036463413"
+   ]
+  }
+ },
+ {
+  "id": 10,
+  "product": "한입우육포 25g",
+  "declared": [
+   4,
+   4,
+   4
+  ],
+  "cross_contact": [
+   15,
+   15,
+   15
+  ],
+  "report": [
+   1,
+   1,
+   1
+  ],
+  "report_seen": [
+   1,
+   1
+  ],
+  "ingredients": 1.0,
+  "ingredients_seen": 1.0,
+  "decl_seen": true,
+  "got": {
+   "declared": [
+    "대두",
+    "밀",
+    "토마토",
+    "쇠고기"
+   ],
+   "cross_contact": [
+    "이 제품은 알류, 우유, 메밀, 땅콩, 고등어, 게, 새우, 돼지고기, 복숭아, 아황산류, 호두, 닭고기, 오징어, 조개류(굴, 전복, 홍합 포함), 잣을 사용한 제품과 같은 제조시설에서 제조하고 있습니다"
+   ],
+   "report": [
+    "2005040501214"
+   ]
+  }
+ },
+ {
+  "id": 11,
+  "product": "건오징어시트",
+  "declared": [
+   1,
+   1,
+   1
+  ],
+  "cross_contact": [
+   18,
+   18,
+   18
+  ],
+  "report": [
+   1,
+   1,
+   1
+  ],
+  "report_seen": [
+   1,
+   1
+  ],
+  "ingredients": 1.0,
+  "ingredients_seen": 1.0,
+  "decl_seen": true,
+  "got": {
+   "declared": [
+    "오징어"
+   ],
+   "cross_contact": [
+    "이 제품은 쇠고기, 돼지고기, 닭고기, 게, 새우, 고등어, 우유, 땅콩, 밀, 메밀, 대두, 복숭아, 토마토, 호두, 난류, 아황산류, 조개류(굴, 전복, 홍합), 잣을 함께 사용한 제품과 같은 제조시설에서 제조하고 있습니다"
+   ],
+   "report": [
+    "2019033534764"
+   ]
+  }
+ },
+ {
+  "id": 12,
+  "product": "말초스",
+  "declared": [
+   3,
+   3,
+   3
+  ],
+  "cross_contact": [
+   0,
+   0,
+   2
+  ],
+  "report": [
+   1,
+   1,
+   1
+  ],
+  "report_seen": [
+   1,
+   1
+  ],
+  "ingredients": 0.959349593495935,
+  "ingredients_seen": 1.0,
+  "decl_seen": true,
+  "got": {
+   "declared": [
+    "우유",
+    "대두",
+    "밀"
+   ],
+   "cross_contact": [],
+   "report": [
+    "19940607175322"
+   ]
+  }
+ },
+ {
+  "id": 13,
+  "product": "로투스 비스코프 93g",
+  "declared": [
+   2,
+   2,
+   2
+  ],
+  "cross_contact": [
+   0,
+   0,
+   0
+  ],
+  "report": [
+   0,
+   0,
+   0
+  ],
+  "report_seen": [
+   0,
+   0
+  ],
+  "ingredients": 0.9333333333333333,
+  "ingredients_seen": 1.0,
+  "decl_seen": true,
+  "got": {
+   "declared": [
+    "밀",
+    "대두"
+   ],
+   "cross_contact": [],
+   "report": []
+  }
+ },
+ {
+  "id": 14,
+  "product": "누텔라 앤 고 52g",
+  "declared": [
+   1,
+   1,
+   3
+  ],
+  "cross_contact": [
+   1,
+   1,
+   1
+  ],
+  "report": [
+   0,
+   0,
+   0
+  ],
+  "report_seen": [
+   0,
+   0
+  ],
+  "ingredients": 0.9201520912547528,
+  "ingredients_seen": 1.0,
+  "decl_seen": true,
+  "got": {
+   "declared": [
+    "밀"
+   ],
+   "cross_contact": [
+    "이 제품은 대두를 사용한 제품과 같은 제조시설에서 제조하고 있습니다"
+   ],
+   "report": []
+  }
+ }
+]
