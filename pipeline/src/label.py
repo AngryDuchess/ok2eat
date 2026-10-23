@@ -35,6 +35,7 @@ DECLARED = {
 # 알레르기 유발물질 / 알레르기성분 (비스코프) / 알레르기 정보 (누텔라)
 ALLERGY_HEADER_RE = re.compile(r"알레르기\s*(?:유발\s*)?(?:물질|성분|원료|정보)?\s*(?:표시)?\s*[:：]?")
 CROSS_CONTACT_RE = re.compile(r"제조\s*시설|같은\s*시설|혼입")   # "…와 같은 시설에서 제조하고 있습니다"
+INTRO_RE = re.compile(r"[이본]\s*제품은")
 REPORT_HEADER_RE = re.compile(r"품목\s*(?:제조)?\s*보고\s*번호\s*[:：]?")
 REPORT_NO_RE = re.compile(r"(\d[\d\-]{8,18}\d)(?:\s*\([^()]{0,12}\))?")   # 19760342001153(안양)
 INGREDIENTS_HEADER_RE = re.compile(
@@ -61,14 +62,27 @@ def _clean(s: str) -> str:
 
 
 def _top_level_finds(s: str, word: str) -> List[int]:
-    """Start offsets of `word` outside any brackets (건조효모(아연함유) is not a declaration)."""
-    out, depth = [], 0
+    """Start offsets of `word` outside any brackets (건조효모(아연함유) is not a declaration).
+
+    Only closed pairs of the same kind count: a bracket that never closes
+    (an OCR misread) would otherwise hide every 함유 after it.
+    """
+    opened, stack = [0] * (len(s) + 1), []
     for i, ch in enumerate(s):
         if ch in OPEN:
-            depth += 1
+            stack.append(i)
         elif ch in CLOSE:
-            depth = max(0, depth - 1)
-        elif depth == 0 and s.startswith(word, i):
+            match = OPEN[CLOSE.index(ch)]
+            for k in range(len(stack) - 1, -1, -1):
+                if s[stack[k]] == match:
+                    opened[stack[k]] += 1
+                    opened[i] -= 1
+                    del stack[k:]       # opens skipped over never closed
+                    break
+    out, depth = [], 0
+    for i in range(len(s)):
+        depth += opened[i]
+        if depth == 0 and s.startswith(word, i):
             out.append(i)
     return out
 
@@ -94,6 +108,12 @@ def _cut_declaration(s: str) -> Tuple[str, List[str], str]:
         names: List[str] = []
         while terms and _declared_name(terms[-1]):
             names.insert(0, _declared_name(terms.pop()))
+        if not names and terms:
+            # no comma before the box: "…, 천연향료 토마토 함유", "…나트륨) 계란함유"
+            m = re.search(r"[\s)\]}|]([^\s)\]}|]+)\s*$", s[start:pos])
+            if m and _declared_name(m.group(1)):
+                cut, end = start + m.start(1), pos + len("함유")
+                return s[:cut] + s[end:], [_declared_name(m.group(1))], _clean(s[cut:end])
         if not names:
             continue
         # where the declaration begins: just after the last ingredient that stays
@@ -141,8 +161,15 @@ def _cut_cross_contact(s: str) -> Tuple[str, List[str]]:
         start = max(s.rfind(ch, 0, m.start()) for ch in ".\n") + 1
         # "이 제품은" starts the sentence even when no full stop precedes it
         intro = s.rfind("이 제품은", start, m.start())
+        wrapped = False
+        if intro < 0:
+            # a sentence wrapped over several lines (OCR keeps the line breaks)
+            back = max(s.rfind(".", 0, m.start()) + 1, m.start() - 200)
+            intros = list(INTRO_RE.finditer(s, back, m.start()))
+            intro, wrapped = (intros[-1].start(), True) if intros else (-1, False)
         start = intro if intro >= 0 else start
-        ends = [i for i in (s.find(".", m.end()), s.find("\n", m.end())) if i >= 0]
+        stop = s.find(".", m.end(), m.end() + 80) if wrapped else -1
+        ends = [stop] if stop >= 0 else [i for i in (s.find(".", m.end()), s.find("\n", m.end())) if i >= 0]
         end = min(ends) + 1 if ends else len(s)
         found.append(_clean(s[start:end]))
         s = s[:start] + s[end:]
