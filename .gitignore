@@ -17,3 +17,8 @@ pipeline/data/*.db-journal
 
 # office lock files
 ~$*
+
+exam_reference
+.exam_tools
+lecture_slides
+archives
