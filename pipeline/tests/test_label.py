@@ -75,6 +75,25 @@ class ReadLabelTest(unittest.TestCase):
         r = read_label("원재료명: 정제수, 백설\n탕, 젤라틴\n식품유형: 캔디류")
         self.assertEqual(r.ingredients, "정제수, 백설 탕, 젤라틴")
 
+    # OCR text (PaddleOCR-VL reads, 2026-10-23)
+    def test_declaration_without_a_comma_before_it(self):
+        # 하인즈 케찹: the box sits right after the last ingredient
+        r = read_label("원재료명: 정제수, 유기농설탕19%, 천연향료 토마토 함유\n반품 및 교환: 구입처")
+        self.assertEqual(r.declared, ["토마토"])
+        self.assertEqual(r.ingredients, "정제수, 유기농설탕19%, 천연향료")
+
+    def test_unclosed_ocr_bracket_does_not_hide_the_declaration(self):
+        # 구운감자: "{감자전분" never closes; a ")" further on mustn't pair with it
+        r = read_label("원재료명: {감자전분(독일산), 정제소금\n밀, 대두, 우유 함유\n고객센터(080)")
+        self.assertEqual(r.declared, ["밀", "대두", "우유"])
+
+    def test_cross_contact_sentence_wrapped_over_lines(self):
+        # 구운감자: "※이 제품은⏎쇠고기, …같은 제조 시설에⏎서 제조하고 있습니다."
+        r = read_label("원재료명: 설탕, 밀가루\n이 제품은\n쇠고기, 돼지고기를 사용한 제품과 같은 제조 시설에\n"
+                       "서 제조하고 있습니다.\n식품유형: 과자")
+        self.assertIn("쇠고기", r.cross_contact[0])
+        self.assertEqual(r.ingredients, "설탕, 밀가루")
+
 
 class AssessLabelTest(unittest.TestCase):
     def test_declared_pork_makes_neoguri_avoid_for_halal(self):
