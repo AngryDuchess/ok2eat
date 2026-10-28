@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from typing import List, Optional, Tuple
 
 from src.judge import Assessed, assess
-from src.parser import CLOSE, OPEN, Item, normalize_key, parse, split_top
+from src.parser import CLOSE, OPEN, Item, _is_origin, normalize_key, parse, split_top
 
 # Legal allergen names as printed in the …함유 box → an ontology key that
 # resolves exactly. 조개류 is printed as 조개류(굴, 전복, 홍합 포함).
@@ -238,7 +238,20 @@ class LabelAssessed:
     declared_from: int         # index of the first declared-allergen item
 
 
+COMPONENT_RE = re.compile(r"^\s*([^,:()\[\]{}]{1,15})\s*[:：]\s*")   # "면: …", "누텔라: …"
+
+
+def _components(ingredients: str) -> str:
+    """'면: 소맥분, … / 액상스프: 간장, …' → one list: the component names are headings, not ingredients."""
+    def heading_off(p: str) -> str:
+        m = COMPONENT_RE.match(p)
+        # 밀:미국산 at the start is an origin note, not a heading
+        return p[m.end():] if m and not _is_origin(p[m.end():].split(",")[0]) else p
+    # only a spaced " / " separates components; "외국산/호주산" or "/800 g 당" stay
+    return ", ".join(heading_off(p) for p in split_top(ingredients.replace(" / ", "\x1f"), "\x1f"))
+
+
 def assess_label(read: LabelRead, rules, onto=None) -> LabelAssessed:
-    items = assess(parse(read.ingredients), rules, onto)
+    items = assess(parse(_components(read.ingredients)), rules, onto)
     declared = [Item(raw=n, name=n, key=DECLARED[n]) for n in read.declared]
     return LabelAssessed(items + assess(declared, rules, onto), len(items))
