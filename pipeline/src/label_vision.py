@@ -54,15 +54,20 @@ SCHEMA = {
 }
 
 
+class ReadError(Exception):
+    """The model couldn't be reached or refused the request (message is safe to log)."""
+
+
 def api_key():
-    m = re.search(r"^GEMINI_API_KEY=(.*)$", ENV.read_text(encoding="utf-8"), re.M)
+    m = re.search(r"^GEMINI_API_KEY=(.*)$", ENV.read_text(encoding="utf-8"), re.M) if ENV.exists() else None
     if not m or not m.group(1).strip():
-        sys.exit(f"GEMINI_API_KEY missing in {ENV}")
+        raise ReadError(f"GEMINI_API_KEY missing in {ENV}")
     return m.group(1).strip().strip('"\'')
 
 
-def jpeg_b64(path, long_side):
-    im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+def jpeg_b64(src, long_side):
+    """An image (path or file object) upright, scaled to long_side, as base64 JPEG."""
+    im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
     im.thumbnail((long_side, long_side))
     buf = io.BytesIO()
     im.save(buf, "JPEG", quality=90)
@@ -70,7 +75,12 @@ def jpeg_b64(path, long_side):
 
 
 def read_product(photos, model, key, long_side):
-    parts = [{"inline_data": {"mime_type": "image/jpeg", "data": jpeg_b64(PHOTOS / f, long_side)}} for f in photos]
+    return read_images([jpeg_b64(PHOTOS / f, long_side) for f in photos], model, key)
+
+
+def read_images(jpegs, model, key):
+    """All shots of one package (base64 JPEGs) in one request → transcribed fields."""
+    parts = [{"inline_data": {"mime_type": "image/jpeg", "data": b}} for b in jpegs]
     body = {
         "contents": [{"role": "user", "parts": parts + [{"text": PROMPT}]}],
         "generationConfig": {"responseMimeType": "application/json", "responseSchema": SCHEMA, "temperature": 0},
@@ -88,9 +98,15 @@ def read_product(photos, model, key, long_side):
                 print(f"  {e.code}, retrying: {msg[:120]}", flush=True)
                 time.sleep(20 * (attempt + 1))
                 continue
-            raise SystemExit(f"HTTP {e.code}: {msg}")
-    text = "".join(p.get("text", "") for p in d["candidates"][0]["content"]["parts"] if not p.get("thought"))
-    return {"fields": json.loads(text), "usage": d.get("usageMetadata", {}), "seconds": round(time.time() - t, 1)}
+            raise ReadError(f"HTTP {e.code}: {msg}")
+        except (urllib.error.URLError, TimeoutError) as e:
+            raise ReadError(f"model not reachable: {getattr(e, 'reason', e)}")
+    try:
+        text = "".join(p.get("text", "") for p in d["candidates"][0]["content"]["parts"] if not p.get("thought"))
+        fields = json.loads(text)
+    except (KeyError, IndexError, ValueError):
+        raise ReadError(f"no usable answer: {json.dumps(d.get('promptFeedback') or d)[:200]}")
+    return {"fields": fields, "usage": d.get("usageMetadata", {}), "seconds": round(time.time() - t, 1)}
 
 
 def as_label_text(f):
@@ -138,4 +154,7 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except ReadError as e:
+        sys.exit(str(e))
