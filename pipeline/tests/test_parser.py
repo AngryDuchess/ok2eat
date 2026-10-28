@@ -70,6 +70,56 @@ class FormAnnotationTest(unittest.TestCase):
         self.assertEqual((it.key, it.inner, it.notes), ("구연산", [], ["무수"]))
 
 
+class LabelDecorationTest(unittest.TestCase):
+    """Package labels decorate names more than the MFDS reports do (real labels, 2026-10-23)."""
+
+    def test_origins_inside_a_list(self):
+        [top] = parse("바나나농축과즙(바나나농축퓨레:인도산, 코스타리카산)")
+        [puree] = top.inner
+        self.assertEqual((puree.key, puree.origin), ("바나나농축퓨레", ["인도산", "코스타리카산"]))
+        [mint] = parse("페퍼민트 100 % (폴란드산, 불가리아산, 이집트산, 세르비아산)")
+        self.assertEqual((mint.key, mint.inner, len(mint.origin)), ("페퍼민트", [], 4))
+
+    def test_origin_separators(self):
+        self.assertEqual(flat("팜유/말레이시아, 변성전분/태국산"), [("팜유", 0), ("변성전분", 0)])
+        [top] = parse("소고기(외국산/호주산, 미국산, 뉴질랜드산 등) 85.98 %")
+        self.assertEqual((top.key, top.inner), ("소고기", []))
+        [top] = parse("가공유지(팜에스테르화유(팜유;말레이시아산))")
+        self.assertEqual(keys([top]), ["가공유지", "팜에스테르화유", "팜유"])
+
+    def test_origin_then_list(self):
+        [top] = parse("곡류가공품(영국산; 귀리분말, 설탕, 정제소금)")
+        self.assertEqual((top.origin, [i.key for i in top.inner]), (["영국산"], ["귀리분말", "설탕", "정제소금"]))
+
+    def test_percent_count_leading_origin(self):
+        self.assertEqual(flat("헤이즐넛 13%, 향료 2종, 국산 원유 100%, 쌀(외국산) 48.6 %"),
+                         [("헤이즐넛", 0), ("향료", 0), ("원유", 0), ("쌀", 0)])
+
+    def test_grades_amounts_and_latin_names_are_notes(self):
+        [milk] = parse("국산 원유 100%(체세포수 기준 1급, 세균수 기준 1급A)")
+        self.assertEqual((milk.key, milk.inner), ("원유", []))
+        [lab] = parse("유산균(S. thermophilus, L. bulgaricus, LGG유산균) 4,000억 CFU 이상/800 g 당")
+        self.assertEqual((lab.key, [i.key for i in lab.inner]), ("유산균", ["LGG유산균"]))
+
+    def test_thousands_comma_does_not_split(self):
+        self.assertEqual(split_top("유산균 4,000억 CFU, 설탕"), ["유산균 4,000억 CFU", "설탕"])
+        self.assertEqual(split_top("비타민1,2,3"), ["비타민1", "2", "3"])
+
+    def test_variant_number_is_only_a_fallback(self):
+        [it] = parse("변성전분1")
+        self.assertEqual((it.key, it.alternatives), ("변성전분1", ["변성전분"]))
+        [it] = parse("콘그릿스3호")
+        self.assertEqual(it.alternatives, ["콘그릿스"])
+        [it] = parse("비타민B1")
+        self.assertEqual(it.alternatives, [])
+
+    def test_flavour_name_is_a_note(self):
+        [it] = parse("향료(바닐린향)")
+        self.assertEqual((it.inner, it.notes), ([], ["바닐린향"]))
+        [it] = parse("정제소금(함수(국산))")
+        self.assertEqual(it.inner, [])
+
+
 class NormalizeTest(unittest.TestCase):
     def test_dot_between_hangul(self):
         self.assertEqual(normalize_key("과.채가공품"), "과채가공품")
