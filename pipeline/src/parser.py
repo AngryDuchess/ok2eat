@@ -28,10 +28,25 @@ COUNTRIES = {
     "네덜란드", "벨기에", "덴마크", "멕시코", "페루", "미얀마", "파키스탄", "터키",
     "우크라이나", "헝가리", "폴란드", "노르웨이", "아일랜드", "스리랑카", "케냐", "가나",
     "에콰도르", "콜롬비아", "이스라엘", "남아공", "대만", "북한",
+    # added 2026-10-23 from real labels (바나나농축퓨레:인도산, 코스타리카산; 페퍼민트 100%(…세르비아산))
+    "코스타리카", "불가리아", "세르비아", "이집트", "싱가포르", "스위스", "오스트리아", "스웨덴",
+    "핀란드", "포르투갈", "그리스", "체코", "슬로바키아", "슬로베니아", "크로아티아", "루마니아",
+    "리투아니아", "라트비아", "에스토니아", "아이슬란드", "스코틀랜드", "몽골", "카자흐스탄",
+    "우즈베키스탄", "사우디아라비아", "이란", "남아프리카공화국", "남아프리카", "모로코", "튀니지",
+    "에티오피아", "탄자니아", "우간다", "코트디부아르", "나이지리아", "마다가스카르", "과테말라",
+    "온두라스", "니카라과", "파라과이", "우루과이", "볼리비아", "베네수엘라", "도미니카", "파나마",
+    "엘살바도르", "라오스", "캄보디아", "방글라데시", "네팔", "피지", "파푸아뉴기니", "홍콩", "유럽",
+    "동남아", "중남미",
 }
 ORIGIN_RE = re.compile(
-    r"^(?:(?:" + "|".join(sorted(COUNTRIES, key=len, reverse=True)) + r")산?|[가-힣]{1,6}(?:도|시|군)산)$"
+    r"^(?:(?:" + "|".join(sorted(COUNTRIES, key=len, reverse=True)) + r")산?|[가-힣]{1,6}(?:도|시|군)산)(?:등)?$"
 )
+# Label decorations on a name: 헤이즐넛 13%, 향료 2종, 국산 원유, 변성전분1, 밀가루II
+COUNT_RE = re.compile(r"\s*\d+\s*종$")
+AMOUNT_RE = re.compile(r"\s*[\d,.]+\s*(?:억|만)?\s*CFU.*$", re.I)   # 유산균(…) 4,000억 CFU 이상/800 g 당
+VARIANT_RE = re.compile(r"(?<=[가-힣])(?:[1-9]|\d+호|I{1,3}|Ⅰ|Ⅱ|Ⅲ)$")   # 콘그릿스3호
+# Bracket content that grades or measures rather than lists: (체세포수 기준 1급), (4,000억 CFU)
+GRADE_RE = re.compile(r"기준|등급|\d\s*급|CFU", re.I)
 
 # FEMA/INS-style numeric codes, e.g. 프로필렌글리콜[2940]
 CODE_RE = re.compile(r"^[0-9]{3,5}[a-z]?$")
@@ -75,14 +90,15 @@ def normalize_key(s: str) -> str:
 
 
 def split_top(s: str, sep: str = ",") -> List[str]:
-    """Split on `sep` only outside any (), [], {}."""
+    """Split on `sep` only outside any (), [], {} (and not inside a number: 4,000억)."""
     parts, depth, cur = [], 0, []
-    for ch in s:
+    for i, ch in enumerate(s):
         if ch in OPEN:
             depth += 1
         elif ch in CLOSE:
             depth = max(0, depth - 1)   # tolerate stray ')' (168 C002 rows are unbalanced)
-        if ch == sep and depth == 0:
+        thousands = ch == "," and i > 0 and s[i - 1].isdigit() and re.match(r"\d{3}(?!\d)", s[i + 1:])
+        if ch == sep and depth == 0 and not thousands:
             parts.append("".join(cur))
             cur = []
         else:
@@ -131,9 +147,41 @@ def _is_note(s: str) -> bool:
     if normalize_key(s) in FUNCTION_CLASSES:     # 폴리소르베이트[유화제]
         return True
     # 무수 = anhydrous form, as in 구연산(무수)
-    if PERCENT_RE.search(s) or normalize_key(s).endswith("함유") or s in ("고시형", "국내제조", "무수"):
+    # 혼합형 (d-토코페롤(혼합형)) and 함수 = hydrous (정제소금(함수)) describe the form
+    form = re.sub(r"[(\[{].*", "", s).strip()           # 함수(국산) → 함수
+    if PERCENT_RE.search(s) or normalize_key(s).endswith("함유") or form in ("고시형", "국내제조", "무수", "혼합형", "함수"):
         return True
-    return False
+    return bool(GRADE_RE.search(s))
+
+
+def _clean_head(head: str, item_origin: List[str], notes: List[str]) -> str:
+    """Move a label's decorations off the name: percentages, amounts, counts, a leading origin."""
+    for m in PERCENT_RE.findall(head):
+        notes.append(m.strip())
+    head = PERCENT_RE.sub(" ", head).strip()
+    m = AMOUNT_RE.search(head)
+    if m and head[:m.start()].strip():
+        notes.append(m.group().strip())
+        head = head[:m.start()].strip()
+    m = COUNT_RE.search(head)
+    if m and head[:m.start()].strip():
+        notes.append(m.group().strip())
+        head = head[:m.start()].strip()
+    first, _, rest = head.partition(" ")
+    if rest.strip() and _is_origin(first):            # 국산 원유
+        item_origin.append(first)
+        head = rest.strip()
+    name, sep, place = head.rpartition("/")
+    if sep and name.strip() and _is_origin(place):     # 팜유/말레이시아, 변성전분/태국산
+        item_origin.append(place.strip())
+        head = name.strip()
+    return head
+
+
+def _without_variant(key: str) -> Optional[str]:
+    """변성전분1 → 변성전분, 밀가루II → 밀가루: tried only if the full name isn't known (오메가3)."""
+    m = VARIANT_RE.search(key)
+    return key[:m.start()] if m and len(key) > len(m.group()) + 1 else None
 
 
 def _parse_part(part: str, depth: int) -> Optional[Item]:
@@ -142,29 +190,41 @@ def _parse_part(part: str, depth: int) -> Optional[Item]:
         head, groups = groups[0], groups[1:]
     if not head:
         return None
-    item = Item(raw=part, name=head, key=normalize_key(head), depth=depth)
+    origin, notes = [], []
+    head = _clean_head(head, origin, notes)
+    item = Item(raw=part, name=head, key=normalize_key(head), origin=origin, notes=notes, depth=depth)
     if not item.key:
         return None
 
     if "또는" in head:
         item.alternatives = [normalize_key(a) for a in re.split(r"\s*또는\s*", head) if a.strip()]
+    elif _without_variant(item.key):
+        item.alternatives = [_without_variant(item.key)]
 
     for g in groups:
         child_origin = []
+        g = g.replace(";", ":")                   # labels print (팜유;말레이시아산) too
         if ":" in g:                              # (밀:미국산) or (외국산:미국,호주)
             left, right = g.split(":", 1)
-            if _is_origin(left):                  # (외국산:미국,호주)
-                item.origin += _split_origin(g.replace(":", ","))
-                continue
-            if _is_origin(right):                 # (밀:미국산) — origin belongs to 밀
+            if _is_origin(left):
+                item.origin += _split_origin(left)
+                if _is_origin(right):             # (외국산:미국,호주)
+                    item.origin += _split_origin(right)
+                    continue
+                g = right                         # (영국산: 귀리분말, 설탕) — origin, then the list
+            elif _is_origin(right):               # (밀:미국산) — origin belongs to 밀
                 child_origin = _split_origin(right)
                 g = left
+        flavour_name = item.key.endswith(("향료", "향")) and normalize_key(g).endswith("향")
         if _is_origin(g):
             item.origin += _split_origin(g)
-        elif CODE_RE.match(g) or _is_note(g):
+        elif CODE_RE.match(g) or _is_note(g) or flavour_name:   # 향료(바닐린향): which flavour, not a part
             item.notes.append(g)
         else:
             for sub in split_top(g):
+                if not re.search(r"[가-힣]", sub):    # 유산균(S. thermophilus, …, LGG유산균)
+                    item.notes.append(sub)
+                    continue
                 child = _parse_part(sub, depth + 1)
                 if child:
                     child.origin += child_origin
