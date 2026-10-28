@@ -1,5 +1,5 @@
 // Client-side access to the API routes (app/api/*), which read data/app.db.
-import type { LabelResult, Meta, Product, SearchHit } from "./types";
+import type { LabelResult, Meta, PhotoResult, Product, SearchHit } from "./types";
 
 async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   const r = await fetch(url, { signal });
@@ -75,5 +75,17 @@ export async function assessLabel(text: string): Promise<LabelResult | "service"
   });
   if (r.status === 503) return "service";
   if (!r.ok) throw new Error(`assess: HTTP ${r.status}`);
+  return r.json();
+}
+
+/** Reads label photos (base64 JPEGs, all of one package): "service" when the Python
+ *  service isn't running, "model" when the vision model can't be reached. */
+export async function readLabelPhotos(images: string[]): Promise<PhotoResult | "service" | "model"> {
+  const r = await fetch("/api/read", {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ images }),
+  });
+  if (r.status === 503) return "service";
+  if (r.status === 502) return "model";
+  if (!r.ok) throw new Error(`read: HTTP ${r.status}`);
   return r.json();
 }
