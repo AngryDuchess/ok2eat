@@ -1,83 +1,245 @@
 "use client";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import LabelCamera from "@/components/LabelCamera";
 import ProfileBar from "@/components/ProfileBar";
-import { assessLabel, loadMeta } from "@/lib/data";
+import ScanModes from "@/components/ScanModes";
+import { assessLabel, loadMeta, loadProduct, readLabelPhotos } from "@/lib/data";
 import { useProfile } from "@/lib/profile";
-import type { LabelResult, Meta } from "@/lib/types";
+import type { LabelResult, Meta, PhotoResult, Product } from "@/lib/types";
 import { judgeProduct } from "@/lib/verdict";
 import { Result } from "../product/ProductView";
 
 type State =
   | { status: "idle" }
+  | { status: "reading"; since: number }
   | { status: "checking" }
   | { status: "service" }
+  | { status: "model" }
   | { status: "error" }
-  | { status: "ready"; result: LabelResult };
+  | { status: "ready"; result: LabelResult; photo?: PhotoResult };
 
-/** Paste the text of a package label (or just its 원재료명) and check it against the profile. */
+/** Ingredients mode: photograph the package label (or paste its text) and check it against the profile.
+ *  /label?id=<record>[&code=<barcode>] checks the label of a product found by barcode or search. */
 export default function LabelView() {
+  const params = useSearchParams();
+  const id = params.get("id") ?? "";
+  const code = params.get("code") ?? "";
   const [profile, , ready] = useProfile();
   const [meta, setMeta] = useState<Meta | null>(null);
+  const [known, setKnown] = useState<Product | null>(null); // the product being refined
+  const [input, setInput] = useState<"photo" | "text">("photo");
+  const [shots, setShots] = useState<string[]>([]);
   const [text, setText] = useState("");
   const [state, setState] = useState<State>({ status: "idle" });
 
   useEffect(() => {
     loadMeta().then(setMeta, () => setState({ status: "error" }));
   }, []);
+  useEffect(() => {
+    if (id) loadProduct(id).then((p) => setKnown(p ?? null), () => setKnown(null));
+  }, [id]);
 
-  const check = () => {
+  const failed = (r: "service" | "model") => setState({ status: r });
+
+  const read = () => {
+    setState({ status: "reading", since: Date.now() });
+    readLabelPhotos(shots).then(
+      (r) => {
+        if (typeof r === "string") return failed(r);
+        setText(r.text);
+        setState({ status: "ready", result: r, photo: r });
+      },
+      () => setState({ status: "error" }),
+    );
+  };
+
+  /** Checks typed text, or the photo's text after the shopper corrected it. */
+  const check = (t: string, photo?: PhotoResult) => {
     setState({ status: "checking" });
-    assessLabel(text).then(
-      (r) => setState(r === "service" ? { status: "service" } : { status: "ready", result: r }),
+    assessLabel(t).then(
+      (r) => (typeof r === "string" ? failed(r) : setState({ status: "ready", result: r, photo })),
       () => setState({ status: "error" }),
     );
   };
 
   if (state.status === "ready" && meta && ready) {
-    const { product, label, reports } = state.result;
+    const { result, photo } = state;
+    const product = withIdentity(result.product, known, photo);
     return (
       <div className="space-y-4">
-        <button type="button" onClick={() => setState({ status: "idle" })} className="text-sm text-accent hover:underline">
-          ← Edit the text
+        <button
+          type="button"
+          onClick={() => {
+            if (photo) setShots([]);
+            setState({ status: "idle" });
+          }}
+          className="text-sm text-accent hover:underline"
+        >
+          ← {photo ? "Take new photos" : "Edit the text"}
         </button>
+        {photo && photo.read.fields.unreadable.length > 0 && <Unreadable notes={photo.read.fields.unreadable} />}
         <Result product={product} verdict={judgeProduct(product, profile, meta)} profile={profile} meta={meta}
-          records={<WhatWeRead label={label} reports={reports} />} />
+          records={
+            <>
+              {known && <RefineNote known={known} code={code} />}
+              <WhatWeRead label={result.label} reports={result.reports} />
+              {photo && <ReadText text={text} onText={setText} onCheck={() => check(text, photo)} />}
+            </>
+          } />
       </div>
     );
   }
 
+  const busy = state.status === "reading" || state.status === "checking";
   return (
     <div className="space-y-4">
       <ProfileBar />
-      <h1 className="text-2xl font-bold text-navy">Check a label</h1>
-      <p className="text-sm text-muted">
-        Type or paste the text from the back of the package: the ingredient list (원재료명), and if the package has
-        them, the allergen box (…함유) and the 품목보고번호.
-      </p>
-      <textarea
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        rows={8}
-        placeholder={"원재료명: 소맥분(밀:미국산), 팜유, …\n계란, 우유, 대두, 밀 함유\n품목보고번호: …"}
-        className="w-full rounded-lg border border-line px-4 py-3 text-base outline-none focus:border-accent"
-      />
-      <button
-        type="button"
-        onClick={check}
-        disabled={!text.trim() || state.status === "checking"}
-        className="w-full rounded-lg bg-accent px-4 py-3 text-lg font-semibold text-white hover:bg-navy disabled:opacity-50"
-      >
-        {state.status === "checking" ? "Checking…" : "Check"}
-      </button>
+      <ScanModes mode="ingredients" />
+      <h1 className="text-2xl font-bold text-navy">{known ? "Check the label" : "Read an ingredient label"}</h1>
+      {known ? (
+        <p className="text-sm text-muted">
+          Photograph the back of <span className="font-semibold text-ink">{known.name}</span>: the ingredient list
+          (원재료명) and the allergen box (…함유). The package label is newer than the maker&apos;s report and has the
+          allergen box, which the report doesn&apos;t.
+        </p>
+      ) : (
+        <p className="text-sm text-muted">
+          Photograph the back of the package: the ingredient list (원재료명), the allergen box (…함유) and, if you can,
+          the 품목보고번호.
+        </p>
+      )}
+
+      {state.status === "reading" ? (
+        <Reading since={state.since} shots={shots.length} />
+      ) : input === "photo" ? (
+        <>
+          <LabelCamera shots={shots} onShots={setShots} onRead={read} />
+          <button type="button" onClick={() => setInput("text")} className="text-sm text-accent hover:underline">
+            Type or paste the label text instead
+          </button>
+        </>
+      ) : (
+        <>
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            rows={8}
+            placeholder={"원재료명: 소맥분(밀:미국산), 팜유, …\n계란, 우유, 대두, 밀 함유\n품목보고번호: …"}
+            className="w-full rounded-lg border border-line px-4 py-3 text-base outline-none focus:border-accent"
+          />
+          <button
+            type="button"
+            onClick={() => check(text)}
+            disabled={!text.trim() || busy}
+            className="w-full rounded-lg bg-accent px-4 py-3 text-lg font-semibold text-white hover:bg-navy disabled:opacity-50"
+          >
+            {state.status === "checking" ? "Checking…" : "Check"}
+          </button>
+          <button type="button" onClick={() => setInput("photo")} className="text-sm text-accent hover:underline">
+            Take photos instead
+          </button>
+        </>
+      )}
       {state.status === "service" && (
         <p className="rounded-lg border border-caution px-3 py-2 text-sm text-ink">
           The label checker isn&apos;t running. Start it with{" "}
           <code className="text-xs">cd pipeline &amp;&amp; python -m src.serve</code> and try again.
         </p>
       )}
+      {state.status === "model" && (
+        <p className="rounded-lg border border-caution px-3 py-2 text-sm text-ink">
+          The photos couldn&apos;t be read right now (the reading service is busy or offline). Try again in a minute,
+          or type the label text instead.
+        </p>
+      )}
       {state.status === "error" && <p className="text-sm text-avoid">Something went wrong. Try again.</p>}
     </div>
+  );
+}
+
+/** The label's ingredients under the identity of the product being refined, or the name read off the photo. */
+function withIdentity(p: Product, known: Product | null, photo?: PhotoResult): Product {
+  if (known) {
+    return { ...p, name: known.name, maker: known.maker, category: known.category, barcodes: known.barcodes };
+  }
+  return photo?.read.fields.product_name ? { ...p, name: photo.read.fields.product_name } : p;
+}
+
+function Reading({ since, shots }: { since: number; shots: number }) {
+  const [now, setNow] = useState(since);
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const s = Math.max(0, Math.round((now - since) / 1000));
+  return (
+    <div className="space-y-2 rounded-lg border border-line p-6 text-center" role="status">
+      <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-line border-t-accent" />
+      <p className="font-semibold text-ink">Reading {shots === 1 ? "the photo" : `${shots} photos`}… {s} s</p>
+      <p className="text-sm text-muted">
+        Small print takes a while: usually under a minute, longer when the service is busy.
+      </p>
+    </div>
+  );
+}
+
+/** Parts of the label the reader flagged as cut off or unreadable: the verdict can't cover them. */
+function Unreadable({ notes }: { notes: string[] }) {
+  return (
+    <section className="rounded-lg border-2 border-caution px-4 py-3 text-sm">
+      <p className="font-semibold text-ink">Part of the label couldn&apos;t be read</p>
+      <ul className="mt-1 list-disc pl-5 text-ink">
+        {notes.map((n) => <li key={n}>{n}</li>)}
+      </ul>
+      <p className="mt-1 text-muted">
+        The result below covers only what was read. Retake that part, or check it on the package yourself.
+      </p>
+    </section>
+  );
+}
+
+/** A barcode or search result whose label is being checked. */
+function RefineNote({ known, code }: { known: Product; code: string }) {
+  const href = code
+    ? `/product?code=${encodeURIComponent(code)}&id=${encodeURIComponent(known.id)}`
+    : `/product?id=${encodeURIComponent(known.id)}`;
+  return (
+    <p className="rounded-lg border border-line bg-card px-4 py-3 text-sm text-ink">
+      This result is from the package label you photographed. The maker&apos;s report for this product gives its
+      own result:{" "}
+      <Link href={href} className="text-accent hover:underline">see the report&apos;s result</Link>.
+    </p>
+  );
+}
+
+/** The text read from the photos: the shopper can correct a misread word and check again. */
+function ReadText({ text, onText, onCheck }: { text: string; onText: (t: string) => void; onCheck: () => void }) {
+  return (
+    <details className="group rounded-lg border border-line p-4 text-sm">
+      <summary className="cursor-pointer list-none">
+        <span className="font-semibold text-ink">What we read from your photos</span>{" "}
+        <span className="text-accent group-open:hidden">Show</span>
+      </summary>
+      <p className="mt-2 text-xs text-muted">
+        Compare it with the package. If a word was misread, correct it and check again.
+      </p>
+      <textarea
+        value={text}
+        onChange={(e) => onText(e.target.value)}
+        rows={8}
+        className="mt-2 w-full rounded-lg border border-line px-3 py-2 outline-none focus:border-accent"
+      />
+      <button
+        type="button"
+        onClick={onCheck}
+        disabled={!text.trim()}
+        className="mt-2 rounded-lg bg-accent px-4 py-2 font-semibold text-white hover:bg-navy disabled:opacity-50"
+      >
+        Check the corrected text
+      </button>
+    </details>
   );
 }
 
