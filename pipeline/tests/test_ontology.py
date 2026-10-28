@@ -114,7 +114,7 @@ class RiskRoots(unittest.TestCase):
         self.assertIn("wheat", entry("밀글루텐").allergens)
 
     def test_root_never_clears(self):
-        e = entry("우유단백")
+        e = entry("우유크림베이스")   # 우유단백 became an alias of 유단백 (2026-10-23)
         self.assertEqual((e.pork, e.alcohol, e.vegetarian, e.halal),
                          ("possible", "possible", "uncertain", "doubtful"))
 
