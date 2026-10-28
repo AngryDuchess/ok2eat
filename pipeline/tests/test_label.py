@@ -1,6 +1,6 @@
 import unittest
 
-from src.judge import ALL_RULES, AVOID, CAUTION, Profile, aggregate
+from src.judge import ALL_RULES, AVOID, CAUTION, SAFE, Profile, aggregate
 from src.label import assess_label, read_label
 
 # The allergen line and the four report numbers are as printed on the 얼큰한너구리
@@ -125,6 +125,38 @@ class AssessLabelTest(unittest.TestCase):
     def test_declared_beef_is_caution_for_halal(self):
         v, _ = verdict("정제수, 설탕\n쇠고기 함유", Profile(halal=True))
         self.assertEqual(v.overall, CAUTION)
+
+
+# Gemini's reads of real labels (label_photos, products 1, 13 and 22); before the
+# 2026-10-23 fixes none of the 22 photographed products got 안전 for any profile.
+BANANA_MILK = ("원재료명: 원유(국산), 정제수, 설탕, 바나나농축과즙(바나나농축퓨레:인도산, 코스타리카산), "
+               "카로틴, 향료 2종\n우유 함유.")
+BISCOFF = ("원재료명: 밀가루, 설탕, 식물성유지(팜유, 유채유), 설탕시럽, 팽창제, 대두분말, 정제소금, 계피\n"
+           "알레르기성분: 밀, 대두 함유.")
+SEOUL_MILK = ("원재료명: 국산 원유 100%(체세포수 기준 1급, 세균수 기준 1급A)\n우유 함유.\n"
+              "품목보고번호: 19760262002296 20050575003288 2020026719235")
+NUTELLA = ("원재료명: 누텔라: 설탕, 식물성지방, 헤이즐넛 13%, 탈지분유 8.7%, 저지방코코아파우더 7.4%, 레시틴, "
+           "향료(바닐린향) / 브래드스틱: 영양강화밀가루(밀가루, 니코틴산, 환원철, 비타민B1 질산염, 비타민B2, 엽산), "
+           "식물성지방, 소금, 맥아추출분말, 효모")
+
+
+class RealLabelTest(unittest.TestCase):
+    def test_plain_products_are_safe(self):
+        for text in (BISCOFF, SEOUL_MILK):
+            for p in (Profile(halal=True), Profile(avoid_pork=True), Profile(avoid_alcohol=True)):
+                self.assertEqual(verdict(text, p)[0].overall, SAFE, (text[:12], p))
+
+    def test_flavouring_is_a_note_for_alcohol_but_caution_for_halal(self):
+        self.assertEqual(verdict(BANANA_MILK, Profile(avoid_alcohol=True))[0].overall, SAFE)
+        self.assertEqual(verdict(BANANA_MILK, Profile(avoid_pork=True))[0].overall, SAFE)
+        self.assertEqual(verdict(BANANA_MILK, Profile(halal=True))[0].overall, CAUTION)
+
+    def test_components_are_headings(self):
+        la = assess_label(read_label(NUTELLA), ALL_RULES)
+        raws = [a.raw for a in la.items]
+        self.assertIn("설탕", raws)
+        self.assertNotIn("누텔라: 설탕", raws)
+        self.assertEqual(aggregate(la.items, Profile(avoid_pork=True)).overall, SAFE)
 
 
 if __name__ == "__main__":
