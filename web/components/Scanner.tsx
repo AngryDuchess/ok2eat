@@ -8,8 +8,14 @@ import { canonicalBarcode, validBarcode } from "@/lib/barcode";
 const FORMATS = ["ean_13", "ean_8", "upc_a", "upc_e"];
 
 interface Detector {
-  detect(source: HTMLVideoElement): Promise<{ rawValue: string }[]>;
+  detect(source: HTMLVideoElement | ImageBitmap): Promise<{ rawValue: string }[]>;
 }
+
+let detectorPromise: Promise<Detector> | null = null;
+const getDetector = () => (detectorPromise ??= makeDetector().catch((e) => {
+  detectorPromise = null; // allow a retry
+  throw e;
+}));
 
 async function makeDetector(): Promise<Detector> {
   const native = (globalThis as { BarcodeDetector?: { new (o: object): Detector;
@@ -31,6 +37,8 @@ export default function Scanner({ onCode, onClose }: { onCode: (code: string) =>
   const video = useRef<HTMLVideoElement>(null);
   const [status, setStatus] = useState<Status>("starting");
   const [typed, setTyped] = useState("");
+  const [photoMiss, setPhotoMiss] = useState(false);
+  const gallery = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let stream: MediaStream | null = null;
@@ -52,7 +60,7 @@ export default function Scanner({ onCode, onClose }: { onCode: (code: string) =>
       if (stopped || !video.current) return;
       video.current.srcObject = stream;
       await video.current.play().catch(() => {});
-      const detector = await makeDetector();
+      const detector = await getDetector();
       setStatus("scanning");
       let busy = false;
       timer = setInterval(async () => {
@@ -86,6 +94,21 @@ export default function Scanner({ onCode, onClose }: { onCode: (code: string) =>
     if (validBarcode(code)) onCode(code);
   };
   const typedValid = validBarcode(canonicalBarcode(typed));
+
+  /** A photo of the barcode from the gallery, for when the live camera can't focus or isn't there. */
+  const fromPhoto = async (file: File | undefined) => {
+    if (!file) return;
+    setPhotoMiss(false);
+    try {
+      const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+      const found = await (await getDetector()).detect(bitmap).finally(() => bitmap.close());
+      const code = found.map((f) => canonicalBarcode(f.rawValue)).find(validBarcode);
+      if (code) return onCode(code);
+    } catch {
+      // not an image the browser can decode
+    }
+    setPhotoMiss(true);
+  };
 
   return (
     <div className="space-y-3 rounded-lg border border-line p-4">
@@ -127,6 +150,14 @@ export default function Scanner({ onCode, onClose }: { onCode: (code: string) =>
         >
           Look up
         </button>
+      </div>
+      <div className="flex items-center gap-3 text-sm">
+        <button type="button" onClick={() => gallery.current?.click()} className="text-accent hover:underline">
+          Use a photo of the barcode
+        </button>
+        <input ref={gallery} type="file" accept="image/*" hidden
+          onChange={(e) => { fromPhoto(e.target.files?.[0]); e.target.value = ""; }} />
+        {photoMiss && <span className="text-avoid">No barcode found in that photo.</span>}
       </div>
     </div>
   );
