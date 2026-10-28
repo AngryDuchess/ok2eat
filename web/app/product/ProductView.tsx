@@ -72,7 +72,11 @@ export default function ProductView() {
   const { products, meta } = state;
   if (!code) {
     const product = products[0];
-    return <Result product={product} verdict={judgeProduct(product, profile, meta)} profile={profile} meta={meta} />;
+    const verdict = judgeProduct(product, profile, meta);
+    return (
+      <Result product={product} verdict={verdict} profile={profile} meta={meta}
+        records={<ScanLabel product={product} code="" overall={verdict.overall} />} />
+    );
   }
 
   const res = resolveBarcode(products, profile, meta)!;
@@ -81,7 +85,31 @@ export default function ProductView() {
   const shown = chosen ?? res.shown;
   return (
     <Result product={shown.product} verdict={shown.verdict} profile={profile} meta={meta}
-      records={<Records code={code} res={res} shown={shown} chosen={!!chosen} />} />
+      records={
+        <>
+          <ScanLabel product={shown.product} code={code} overall={shown.verdict.overall} />
+          <Records code={code} res={res} shown={shown} chosen={!!chosen} />
+        </>
+      } />
+  );
+}
+
+/** A report-based result that isn't a clear 안전: the package label may settle it (allergen box, sub-ingredients). */
+function ScanLabel({ product, code, overall }: { product: Product; code: string; overall: Overall }) {
+  if (overall === "안전" || product.source === "label") return null;
+  const href = `/label?id=${encodeURIComponent(product.id)}${code ? `&code=${encodeURIComponent(code)}` : ""}`;
+  return (
+    <Link href={href}
+      className="flex items-center justify-between gap-3 rounded-lg border border-accent bg-card px-4 py-3 hover:bg-white">
+      <span>
+        <span className="block font-semibold text-navy">Scan the ingredient label</span>
+        <span className="block text-sm text-muted">
+          The package&apos;s allergen box (…함유) and full ingredient list can settle what the maker&apos;s report
+          leaves open.
+        </span>
+      </span>
+      <span aria-hidden="true" className="text-xl text-accent">›</span>
+    </Link>
   );
 }
 
@@ -216,7 +244,7 @@ export function Result({ product, verdict, profile, meta, records }: {
         <p className="mt-2 text-xs text-faint">
           {product.reportNo && <>품목제조보고번호 {product.reportNo} · </>}
           {product.barcodes?.length ? <>barcode {product.barcodes.join(", ")} · </> : null}
-          {product.source === "label" ? "read from your text" : <>data generated {meta.generated}</>}
+          {product.source === "label" ? "read from the package label" : <>data generated {meta.generated}</>}
         </p>
       </details>
     </div>
@@ -373,7 +401,7 @@ function sourceLine(p: Product): string {
   const date = p.updated && p.updated.length >= 8
     ? `${p.updated.slice(0, 4)}-${p.updated.slice(4, 6)}-${p.updated.slice(6, 8)}` : "";
   if (p.source === "label") {
-    return "Ingredients from the label text you entered. Check that it matches the package.";
+    return "Ingredients from the package label you photographed or typed. Check that it matches the package.";
   }
   if (p.source === "foodqr") {
     return `Ingredients from the product's label via MFDS 푸드QR${date && `, label valid from ${date}`}`;
