@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated": "2026-10-20",
+  "generated": "2026-10-23",
   "products": 0,
   "rules": [
    "pork",
@@ -1180,6 +1180,78 @@
    "바닐라향": [
     "vanilla flavouring",
     "vanilla extract and liquid vanilla flavour are made with ethanol, often above the 0.5% halal bodies allow in a flavouring"
+   ],
+   "탄산나트륨": [
+    "sodium carbonate",
+    ""
+   ],
+   "탄산칼륨": [
+    "potassium carbonate",
+    ""
+   ],
+   "초산나트륨": [
+    "sodium acetate",
+    ""
+   ],
+   "초산": [
+    "acetic acid",
+    "synthetic acetic acid, not vinegar"
+   ],
+   "아질산나트륨": [
+    "sodium nitrite",
+    "colour fixative used in cured meat; the additive itself is mineral"
+   ],
+   "이디티에이칼슘이나트륨": [
+    "calcium disodium EDTA",
+    ""
+   ],
+   "부틸히드록시아니솔": [
+    "BHA",
+    ""
+   ],
+   "팽창제": [
+    "raising agent (class)",
+    "functional class: usually baking soda, ammonium carbonate or phosphates (mineral)"
+   ],
+   "폴리글리세린축합리시놀레인산에스테르": [
+    "PGPR",
+    "castor-oil fatty acids with polyglycerol; the glycerol can be animal-derived"
+   ],
+   "소르비탄지방산에스테르": [
+    "sorbitan esters",
+    "fatty acids may be animal"
+   ],
+   "올레오레진로즈메리": [
+    "rosemary extract",
+    ""
+   ],
+   "페퍼민트": [
+    "peppermint",
+    ""
+   ],
+   "머스타드": [
+    "mustard",
+    "not on the Korean mandatory allergen list"
+   ],
+   "사워크림": [
+    "sour cream",
+    ""
+   ],
+   "카카오색소": [
+    "cacao colour",
+    ""
+   ],
+   "비트레드": [
+    "beet red",
+    ""
+   ],
+   "아스파라기나아제": [
+    "asparaginase",
+    "enzyme made by moulds (Aspergillus); added to reduce acrylamide"
+   ],
+   "향미증진제": [
+    "flavour enhancer (class)",
+    "functional class: usually MSG or nucleotides made by fermentation"
    ]
   },
   "roots": {
@@ -16970,7 +17042,7 @@
        ],
        [
         2,
-        1,
+        3,
         3,
         0
        ],
@@ -17060,7 +17132,7 @@
      "almost always vegan",
      "flavourings are rarely pork-derived; source not stated",
      "halal status depends on source, slaughter or processing, which the label does not state",
-     "may contain alcohol (fermentation, carrier or preservative)",
+     "flavourings can contain a trace of ethanol as a carrier",
      "may be animal-derived; source not stated",
      "not vegan",
      "contains milk allergen",
@@ -17201,7 +17273,7 @@
        ],
        [
         2,
-        1,
+        3,
         3,
         0
        ],
@@ -17291,7 +17363,7 @@
      "almost always vegan",
      "flavourings are rarely pork-derived; source not stated",
      "halal status depends on source, slaughter or processing, which the label does not state",
-     "may contain alcohol (fermentation, carrier or preservative)",
+     "flavourings can contain a trace of ethanol as a carrier",
      "may be animal-derived; source not stated",
      "not vegan",
      "contains milk allergen",
@@ -17411,7 +17483,7 @@
        ],
        [
         2,
-        1,
+        3,
         3,
         0
        ],
@@ -17501,7 +17573,7 @@
      "almost always vegan",
      "flavourings are rarely pork-derived; source not stated",
      "halal status depends on source, slaughter or processing, which the label does not state",
-     "may contain alcohol (fermentation, carrier or preservative)",
+     "flavourings can contain a trace of ethanol as a carrier",
      "may be animal-derived; source not stated",
      "not vegan",
      "contains milk allergen",
@@ -17518,17 +17590,17 @@
     "allergens": []
    },
    "verdict": {
-    "overall": "주의",
+    "overall": "안전",
     "findings": [
      {
       "raw": "천연향료",
       "path": [],
-      "severity": "주의",
+      "severity": "참고",
       "hits": [
        [
         "alcohol",
-        "possible",
-        "may contain alcohol (fermentation, carrier or preservative)",
+        "note",
+        "flavourings can contain a trace of ethanol as a carrier",
         "천연향료 (exact)"
        ]
       ]
@@ -17621,7 +17693,7 @@
        ],
        [
         2,
-        1,
+        3,
         3,
         0
        ],
@@ -17711,7 +17783,7 @@
      "almost always vegan",
      "flavourings are rarely pork-derived; source not stated",
      "halal status depends on source, slaughter or processing, which the label does not state",
-     "may contain alcohol (fermentation, carrier or preservative)",
+     "flavourings can contain a trace of ethanol as a carrier",
      "may be animal-derived; source not stated",
      "not vegan",
      "contains milk allergen",
@@ -17844,7 +17916,7 @@
        ],
        [
         2,
-        1,
+        3,
         3,
         0
        ],
@@ -17934,7 +18006,7 @@
      "almost always vegan",
      "flavourings are rarely pork-derived; source not stated",
      "halal status depends on source, slaughter or processing, which the label does not state",
-     "may contain alcohol (fermentation, carrier or preservative)",
+     "flavourings can contain a trace of ethanol as a carrier",
      "may be animal-derived; source not stated",
      "not vegan",
      "contains milk allergen",
@@ -18105,7 +18177,7 @@
        ],
        [
         2,
-        1,
+        3,
         3,
         0
        ],
@@ -18195,7 +18267,7 @@
      "almost always vegan",
      "flavourings are rarely pork-derived; source not stated",
      "halal status depends on source, slaughter or processing, which the label does not state",
-     "may contain alcohol (fermentation, carrier or preservative)",
+     "flavourings can contain a trace of ethanol as a carrier",
      "may be animal-derived; source not stated",
      "not vegan",
      "contains milk allergen",
@@ -18317,7 +18389,7 @@
        ],
        [
         2,
-        1,
+        3,
         3,
         0
        ],
@@ -18407,7 +18479,7 @@
      "almost always vegan",
      "flavourings are rarely pork-derived; source not stated",
      "halal status depends on source, slaughter or processing, which the label does not state",
-     "may contain alcohol (fermentation, carrier or preservative)",
+     "flavourings can contain a trace of ethanol as a carrier",
      "may be animal-derived; source not stated",
      "not vegan",
      "contains milk allergen",
@@ -18552,7 +18624,7 @@
        ],
        [
         2,
-        1,
+        3,
         3,
         0
        ],
@@ -18642,7 +18714,7 @@
      "almost always vegan",
      "flavourings are rarely pork-derived; source not stated",
      "halal status depends on source, slaughter or processing, which the label does not state",
-     "may contain alcohol (fermentation, carrier or preservative)",
+     "flavourings can contain a trace of ethanol as a carrier",
      "may be animal-derived; source not stated",
      "not vegan",
      "contains milk allergen",
@@ -18702,12 +18774,6 @@
       "severity": "주의",
       "hits": [
        [
-        "alcohol",
-        "possible",
-        "may contain alcohol (fermentation, carrier or preservative)",
-        "천연향료 (exact)"
-       ],
-       [
         "vegan",
         "possible",
         "may be animal-derived; source not stated",
@@ -18717,6 +18783,12 @@
         "vegetarian",
         "possible",
         "may be animal-derived; source not stated",
+        "천연향료 (exact)"
+       ],
+       [
+        "alcohol",
+        "note",
+        "flavourings can contain a trace of ethanol as a carrier",
         "천연향료 (exact)"
        ]
       ]
@@ -18822,7 +18894,7 @@
        ],
        [
         2,
-        1,
+        3,
         3,
         0
        ],
@@ -18912,7 +18984,7 @@
      "almost always vegan",
      "flavourings are rarely pork-derived; source not stated",
      "halal status depends on source, slaughter or processing, which the label does not state",
-     "may contain alcohol (fermentation, carrier or preservative)",
+     "flavourings can contain a trace of ethanol as a carrier",
      "may be animal-derived; source not stated",
      "not vegan",
      "contains milk allergen",
