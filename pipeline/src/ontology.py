@@ -21,7 +21,7 @@ ROOTS_PATH = Path(__file__).parent.parent / "ontology" / "roots_v1.csv"
 # confidence is still capped because the match is inferred, not listed.
 PREFIXES = ("냉동", "냉장", "건조", "볶은", "볶음", "다진", "깐", "생", "살균", "분리", "농축",
             "유기농", "국산", "수입", "청양", "구운", "압착")
-SUFFIXES = ("분말", "가루", "농축액", "추출물", "추출액", "엑기스", "페이스트", "퓨레",
+SUFFIXES = ("분말", "가루", "농축액", "추출물", "추출액", "엑기스", "페이스트", "퓨레", "농축", "추출",
             "분태", "농축과즙", "과즙", "즙", "액", "슬라이스", "견과")
 AFFIX_MAX_STRIPS = 4
 AFFIX_CONFIDENCE_CAP = "medium"
