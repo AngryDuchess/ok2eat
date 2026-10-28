@@ -115,3 +115,19 @@ export interface LabelResult {
   /** Each printed report number and the records it reaches (added by app/api/assess). */
   reports: { no: string; products: SearchHit[] }[];
 }
+
+/** What the vision model transcribed from label photos (pipeline/src/label_vision.py). */
+export interface ReadFields {
+  product_name: string;
+  ingredients: string;
+  allergen_box: string;
+  facility_sentences: string[];
+  report_numbers: string[];
+  unreadable: string[]; // parts the model couldn't read: cut off, glare, out of frame
+}
+
+/** Label photos read and assessed (app/api/read): `text` is the label text that was checked. */
+export interface PhotoResult extends LabelResult {
+  read: { fields: ReadFields; seconds: number; cached: boolean };
+  text: string;
+}
