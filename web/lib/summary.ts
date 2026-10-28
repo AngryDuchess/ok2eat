@@ -115,6 +115,20 @@ export function listNames(names: string[], max = 3, conj = "and"): string {
   return `${names.slice(0, -1).join(", ")} ${conj} ${names[names.length - 1]}`;
 }
 
+/** What the shopper asked us to look for: "pork or alcohol", "non-halal ingredients or egg". */
+function concerns(p: Profile): string {
+  const out: string[] = [];
+  if (p.halal) out.push("pork or other non-halal items");
+  else if (p.avoidPork) out.push("pork");
+  if (p.avoidAlcohol) out.push("alcohol");
+  if (p.vegan) out.push("animal ingredients");
+  else if (p.vegetarian) out.push("meat or fish");
+  for (const a of p.allergens) out.push(ALLERGENS.find((x) => x.key === a)?.en.toLowerCase() ?? a);
+  return out.length ? listNames(out, out.length, "or") : "conflicting ingredients";
+}
+
+const unchecked = (n: number) => `${n} ingredient${n === 1 ? " isn't" : "s aren't"} in our list yet`;
+
 export function summarise(product: Product, verdict: Verdict, profile: Profile, meta: Meta): Summary {
   const { overall, findings, completeness: c } = verdict;
 
@@ -153,16 +167,35 @@ export function summarise(product: Product, verdict: Verdict, profile: Profile, 
     const decisive = findings.find((f) => f.severity === "회피")!;
     explanation = `${avoidSentence(decisive.hits[0].rule)} Other ingredients don't change this.`.trim();
   } else if (overall === "주의") {
+    // answer first: what is fine, then the one thing the label leaves open
     const n = evidence.filter((g) => g.severity === "주의").reduce((s, g) => s + g.items.length, 0);
     headline = `${names("주의")}: source not stated`;
-    explanation = n === 1
-      ? "The label doesn't say where it comes from, so it may or may not fit your profile."
-      : "The label doesn't say where they come from, so they may or may not fit your profile.";
+    const rest = gapFindings.length
+      ? `Nothing else conflicts; ${unchecked(gapFindings.length)}.`
+      : "Everything else fits your profile.";
+    explanation = `${rest} The label doesn't say where ${n === 1 ? "it comes" : "they come"} from, ` +
+      `so ${n === 1 ? "it" : "they"} may or may not fit.`;
   } else if (overall === "확인 불가") {
-    headline = "Ingredient information is incomplete";
-    explanation = `No conflicts found, but ${c.unassessed} of ${c.items} ingredients couldn't be checked.`;
+    // A bare category (복합조미식품) can hide what the shopper avoids (얼큰한너구리: pork),
+    // so the headline only claims what was actually read.
+    const named = (kinds: GapKind[]) => gaps.filter((g) => kinds.includes(g.kind)).flatMap((g) => g.items);
+    const category = named(["category"]);
+    const unknown = named(["unknown", "partial"]);
+    headline = category.length
+      ? `No ${concerns(profile)} among the named ingredients`
+      : `No ${concerns(profile)} found`;
+    const parts = ["Everything we could check fits your profile."];
+    if (category.length) {
+      parts.push(`${listNames(category.map(culpritLabel))} ${category.length === 1 ? "is" : "are"} listed only ` +
+        "as a category, so what's inside isn't stated.");
+    }
+    if (unknown.length) {
+      parts.push(`${listNames(unknown.map(culpritLabel))} ${unknown.length === 1 ? "isn't" : "aren't"} ` +
+        "in our ingredient list yet, so we can't confirm " + (unknown.length === 1 ? "it." : "them."));
+    }
+    explanation = parts.join(" ");
   } else {
-    headline = "No conflicting ingredients found";
+    headline = `No ${concerns(profile)} found`;
     explanation = `All ${c.items} listed ingredients were checked and none conflicts with your profile.`;
   }
 
@@ -186,7 +219,10 @@ function nextAction(product: Product, overall: Overall, gaps: GapGroup[], profil
     if (overall === "주의") parts.push("The label doesn't name the source; the maker can tell you.");
     else if (gaps.some((g) => g.kind === "category")) {
       parts.push("The label lists some ingredients only by category; the maker can tell you what they contain.");
-    } else parts.push("Check the spelling of the ingredients we couldn't recognise.");
+    } else {
+      parts.push("We can't tell yet whether the ingredients not in our list fit your profile. " +
+        "If one of them was misread, correct the text and check again.");
+    }
     if (terms.length && !product.items.some((it) => it.d)) {
       parts.push("If the package has an allergen box (…함유), add it to the text: " +
         `it would show ${listNames(terms, terms.length, "or")}.`);
