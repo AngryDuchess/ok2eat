@@ -17,8 +17,10 @@ POST /read    {"images": ["<base64 JPEG>", …]}   (all shots of one package)
     Gemini transcribes the photos (src.label_vision, the benchmarked prompt);
     the transcription is rebuilt as label text and assessed exactly like
     /assess, so the rules decide, never the model. Answers are kept in memory
-    by photo hash, so the same photo isn't sent twice. 502 when the model
-    can't be reached or no key is set (pipeline/.env GEMINI_API_KEY).
+    by photo hash, so the same photo isn't sent twice. 502 {"error": "busy"}
+    when the model is overloaded or doesn't answer within READ_BUDGET seconds;
+    502 {"error": "model"} when it can't be reached, refuses the photos, or no
+    key is set (pipeline/.env GEMINI_API_KEY).
 GET /health → {"ok": true}
 
 Label text exists only at scan time, which is why this runs live (the rest of
@@ -47,6 +49,7 @@ MAX_READ_BODY = 24 * 1024 * 1024  # a few phone photos, already scaled down in t
 MAX_IMAGES = 6
 LONG_SIDE = 2400                  # as in the benchmark (label_vision --long-side)
 MODEL = "gemini-3.8-flash"        # benchmarked 2026-10-23: 22/22 products right
+READ_BUDGET = 120                 # seconds per /read, retries included; web/app/api/read waits longer
 ONTO = Ontology()
 READS: OrderedDict[str, dict] = OrderedDict()  # photo hash → read, newest last
 READS_LOCK = threading.Lock()
@@ -90,7 +93,7 @@ def read_photos(images: list[bytes], model: str) -> dict:
             READS.move_to_end(key)
             return {**READS[key], "cached": True}
     jpegs = [jpeg_b64(io.BytesIO(b), LONG_SIDE) for b in images]  # re-encode: checks they are images
-    r = read_images(jpegs, model, api_key())
+    r = read_images(jpegs, model, api_key(), budget=READ_BUDGET)
     out = {"fields": r["fields"], "seconds": r["seconds"]}
     with READS_LOCK:
         READS[key] = out
@@ -121,7 +124,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
-        self.wfile.write(data)
+        try:
+            self.wfile.write(data)
+        except ConnectionError:  # the web server stopped waiting
+            print(f"{self.address_string()} left before the answer ({status})", flush=True)
 
     def do_GET(self):
         if self.path == "/health":
@@ -159,7 +165,7 @@ class Handler(BaseHTTPRequestHandler):
             read = read_photos(images, self.model)
         except ReadError as e:
             print(f"read failed: {e}", flush=True)
-            return self._send(502, {"error": "model", "detail": str(e)[:300]})
+            return self._send(502, {"error": "busy" if e.busy else "model", "detail": str(e)[:300]})
         except OSError:  # PIL: not an image
             return self._send(400, {"error": "images must be JPEG or PNG photos"})
         text = as_label_text(read["fields"])
