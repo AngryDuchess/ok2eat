@@ -79,13 +79,14 @@ export async function assessLabel(text: string): Promise<LabelResult | "service"
 }
 
 /** Reads label photos (base64 JPEGs, all of one package): "service" when the Python
- *  service isn't running, "model" when the vision model can't be reached. */
-export async function readLabelPhotos(images: string[]): Promise<PhotoResult | "service" | "model"> {
+ *  service isn't running, "busy" when the vision model is overloaded or too slow,
+ *  "model" when it can't be reached or refuses the photos. */
+export async function readLabelPhotos(images: string[]): Promise<PhotoResult | "service" | "busy" | "model"> {
   const r = await fetch("/api/read", {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ images }),
   });
   if (r.status === 503) return "service";
-  if (r.status === 502) return "model";
+  if (r.status === 502) return ((await r.json()) as { error?: string }).error === "busy" ? "busy" : "model";
   if (!r.ok) throw new Error(`read: HTTP ${r.status}`);
   return r.json();
 }
