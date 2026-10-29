@@ -5,9 +5,12 @@ import type { PhotoResult } from "@/lib/types";
 // (pipeline/src/serve.py POST /read). The browser scales photos down first.
 const MAX_IMAGES = 6;
 const MAX_CHARS = 20 * 1024 * 1024;
-export const maxDuration = 300; // Gemini took up to ~200 s per package on a busy day
+// The service gives up after READ_BUDGET (120 s, pipeline/src/serve.py); wait a little
+// longer so its answer (or its "busy") arrives instead of a dropped connection.
+export const maxDuration = 150;
 
-/** POST {images: [base64 JPEG]} → PhotoResult; 503 service down, 502 model unreachable. */
+/** POST {images: [base64 JPEG]} → PhotoResult; 503 service down,
+ *  502 {error: "busy"} model overloaded or too slow, 502 {error: "model"} model unreachable. */
 export async function POST(request: Request) {
   let images: unknown;
   try {
@@ -24,8 +27,12 @@ export async function POST(request: Request) {
   }
 
   const r = await callService("/read", { images }, maxDuration * 1000);
+  if (r === "timeout") return Response.json({ error: "busy" }, { status: 502 });
   if (!r) return Response.json({ error: "service" }, { status: 503 });
-  if (r.status === 502) return Response.json({ error: "model" }, { status: 502 });
+  if (r.status === 502) {
+    const busy = ((await r.json()) as { error?: string }).error === "busy";
+    return Response.json({ error: busy ? "busy" : "model" }, { status: 502 });
+  }
   if (r.status === 400) return Response.json(await r.json(), { status: 400 }); // e.g. not a photo
   if (!r.ok) return Response.json({ error: `service: HTTP ${r.status}` }, { status: 502 });
   const result = (await r.json()) as Omit<PhotoResult, "reports">;
