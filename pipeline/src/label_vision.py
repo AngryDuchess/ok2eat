@@ -27,6 +27,7 @@ PHOTOS = ROOT / "label_photos"
 TRUTH = PHOTOS / "truth.json"
 ENV = Path(__file__).resolve().parents[1] / ".env"
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+MIN_TRY = 20  # seconds: less than this left in the budget isn't worth another request
 
 PROMPT = """These photos show one Korean food package (several shots of the same package when there is more than one).
 Transcribe the label text exactly as printed. Do not correct spelling, translate, summarise or add anything that is not printed.
@@ -55,7 +56,12 @@ SCHEMA = {
 
 
 class ReadError(Exception):
-    """The model couldn't be reached or refused the request (message is safe to log)."""
+    """The model couldn't be reached or refused the request (message is safe to log).
+    `busy`: overloaded or too slow (503, 429, a timeout), so trying later may work."""
+
+    def __init__(self, message, busy=False):
+        super().__init__(message)
+        self.busy = busy
 
 
 def api_key():
@@ -78,8 +84,10 @@ def read_product(photos, model, key, long_side):
     return read_images([jpeg_b64(PHOTOS / f, long_side) for f in photos], model, key)
 
 
-def read_images(jpegs, model, key):
-    """All shots of one package (base64 JPEGs) in one request → transcribed fields."""
+def read_images(jpegs, model, key, budget=None):
+    """All shots of one package (base64 JPEGs) in one request → transcribed fields.
+    budget: seconds for the whole read, retries included (None: the benchmark's
+    patient retries). A retry is only tried while at least MIN_TRY seconds are left."""
     parts = [{"inline_data": {"mime_type": "image/jpeg", "data": b}} for b in jpegs]
     body = {
         "contents": [{"role": "user", "parts": parts + [{"text": PROMPT}]}],
@@ -87,20 +95,25 @@ def read_images(jpegs, model, key):
     }
     req = urllib.request.Request(URL.format(model=model), data=json.dumps(body).encode(),
                                  headers={"x-goog-api-key": key, "Content-Type": "application/json"})
+    end = None if budget is None else time.monotonic() + budget
     for attempt in range(4):
+        left = 300 if end is None else min(300, end - time.monotonic())
         try:
             t = time.time()
-            d = json.load(urllib.request.urlopen(req, timeout=300))
+            d = json.load(urllib.request.urlopen(req, timeout=left))
             break
         except urllib.error.HTTPError as e:
             msg = e.read().decode("utf-8", "replace")[:300]
-            if e.code in (429, 500, 503) and attempt < 3:
+            busy = e.code in (429, 500, 503)
+            wait = 20 * (attempt + 1) if end is None else 3
+            if busy and attempt < 3 and (end is None or end - time.monotonic() > wait + MIN_TRY):
                 print(f"  {e.code}, retrying: {msg[:120]}", flush=True)
-                time.sleep(20 * (attempt + 1))
+                time.sleep(wait)
                 continue
-            raise ReadError(f"HTTP {e.code}: {msg}")
+            raise ReadError(f"HTTP {e.code}: {msg}", busy=busy)
         except (urllib.error.URLError, TimeoutError) as e:
-            raise ReadError(f"model not reachable: {getattr(e, 'reason', e)}")
+            reason = getattr(e, "reason", e)
+            raise ReadError(f"model not reachable: {reason}", busy=isinstance(reason, TimeoutError))
     try:
         text = "".join(p.get("text", "") for p in d["candidates"][0]["content"]["parts"] if not p.get("thought"))
         fields = json.loads(text)
