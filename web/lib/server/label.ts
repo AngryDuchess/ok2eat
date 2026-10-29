@@ -5,15 +5,18 @@ import type { LabelRead, LabelResult } from "../types";
 
 export const SERVICE = process.env.ASSESS_URL ?? "http://127.0.0.1:8765";
 
-/** POSTs JSON to the service; undefined when it isn't running. */
-export async function callService(path: string, body: unknown, timeoutMs: number): Promise<Response | undefined> {
+/** POSTs JSON to the service; undefined when it isn't running, "timeout" when it
+ *  didn't answer within timeoutMs (it's running but slow). */
+export async function callService(
+  path: string, body: unknown, timeoutMs: number,
+): Promise<Response | "timeout" | undefined> {
   try {
     return await fetch(`${SERVICE}${path}`, {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs),
     });
-  } catch {
-    return undefined;
+  } catch (e) {
+    return e instanceof DOMException && e.name === "TimeoutError" ? "timeout" : undefined;
   }
 }
 
