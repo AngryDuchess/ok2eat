@@ -16,6 +16,7 @@ type State =
   | { status: "reading"; since: number }
   | { status: "checking" }
   | { status: "service" }
+  | { status: "busy" }
   | { status: "model" }
   | { status: "error" }
   | { status: "ready"; result: LabelResult; photo?: PhotoResult };
@@ -41,7 +42,7 @@ export default function LabelView() {
     if (id) loadProduct(id).then((p) => setKnown(p ?? null), () => setKnown(null));
   }, [id]);
 
-  const failed = (r: "service" | "model") => setState({ status: r });
+  const failed = (r: "service" | "busy" | "model") => setState({ status: r });
 
   const read = () => {
     setState({ status: "reading", since: Date.now() });
@@ -148,10 +149,16 @@ export default function LabelView() {
           <code className="text-xs">cd pipeline &amp;&amp; python -m src.serve</code> and try again.
         </p>
       )}
+      {state.status === "busy" && (
+        <p className="rounded-lg border border-caution px-3 py-2 text-sm text-ink">
+          The photo reader is overloaded right now and didn&apos;t answer in time. Your photos are kept: try again in a
+          minute, or type the label text instead.
+        </p>
+      )}
       {state.status === "model" && (
         <p className="rounded-lg border border-caution px-3 py-2 text-sm text-ink">
-          The photos couldn&apos;t be read right now (the reading service is busy or offline). Try again in a minute,
-          or type the label text instead.
+          The photos couldn&apos;t be read (the photo reader is offline or refused them). Try again, or type the label
+          text instead.
         </p>
       )}
       {state.status === "error" && <p className="text-sm text-avoid">Something went wrong. Try again.</p>}
@@ -179,7 +186,7 @@ function Reading({ since, shots }: { since: number; shots: number }) {
       <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-line border-t-accent" />
       <p className="font-semibold text-ink">Reading {shots === 1 ? "the photo" : `${shots} photos`}… {s} s</p>
       <p className="text-sm text-muted">
-        Small print takes a while: usually under a minute, longer when the service is busy.
+        Small print takes a while: usually under a minute. If the reader is busy, this stops after 2 minutes.
       </p>
     </div>
   );
