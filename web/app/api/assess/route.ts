@@ -18,6 +18,7 @@ export async function POST(request: Request) {
 
   const r = await callService("/assess", { text }, 10_000);
   if (!r) return Response.json({ error: "service" }, { status: 503 });
+  if (r === "timeout") return Response.json({ error: "service: no answer" }, { status: 502 });
   if (!r.ok) return Response.json({ error: `service: HTTP ${r.status}` }, { status: 502 });
   const result = (await r.json()) as Omit<LabelResult, "reports">;
   return Response.json({ ...result, reports: reportsFor(result.label) } satisfies LabelResult);
