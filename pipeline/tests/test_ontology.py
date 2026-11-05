@@ -158,6 +158,12 @@ class OntologyV1Additions(unittest.TestCase):
         for raw in ("레몬", "레몬농축액", "레몬즙", "레몬주스", "레몬착즙액"):
             self.assertEqual(entry(raw).key, "레몬", raw)
 
+    def test_juice_and_drink_bases_resolve(self):
+        # 모구모구 망고맛 (phone test 2026-10-29)
+        self.assertEqual(entry("망고주스").key, "망고")
+        self.assertEqual(entry("코코넛워터").key, "코코넛")
+        self.assertEqual(entry("겔란검").key, "아라비아검")
+
     def test_preparations_stay_opaque(self):
         for raw in ("비타민D3혼합제제", "아미노산혼합분말", "타르색소제제"):
             r = resolution(raw)
