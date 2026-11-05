@@ -1,5 +1,5 @@
 // Client-side access to the API routes (app/api/*), which read data/app.db.
-import type { Meta, Product, SearchHit } from "./types";
+import type { LabelResult, Meta, PhotoResult, Product, SearchHit } from "./types";
 
 async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   const r = await fetch(url, { signal });
@@ -64,4 +64,29 @@ export async function linkBarcode(code: string, productId: string, method: "repo
   if (!r.ok) throw new Error(`link: HTTP ${r.status}`);
   lookups.delete(code);
   return (await r.json()).status;
+}
+
+// --- label text (app/label) ---
+
+/** Assesses pasted label text; "service" when the Python assess service isn't running. */
+export async function assessLabel(text: string): Promise<LabelResult | "service"> {
+  const r = await fetch("/api/assess", {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }),
+  });
+  if (r.status === 503) return "service";
+  if (!r.ok) throw new Error(`assess: HTTP ${r.status}`);
+  return r.json();
+}
+
+/** Reads label photos (base64 JPEGs, all of one package): "service" when the Python
+ *  service isn't running, "busy" when the vision model is overloaded or too slow,
+ *  "model" when it can't be reached or refuses the photos. */
+export async function readLabelPhotos(images: string[]): Promise<PhotoResult | "service" | "busy" | "model"> {
+  const r = await fetch("/api/read", {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ images }),
+  });
+  if (r.status === 503) return "service";
+  if (r.status === 502) return ((await r.json()) as { error?: string }).error === "busy" ? "busy" : "model";
+  if (!r.ok) throw new Error(`read: HTTP ${r.status}`);
+  return r.json();
 }

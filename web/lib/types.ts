@@ -16,11 +16,13 @@ export interface RawItem {
   k?: 1; // recognised (matched other than by a risk root alone)
   m?: Match[];
   h: EncodedHit[];
+  d?: 1; // label text only: from the allergen declaration (…함유), not the ingredient list
 }
 
 /** Where the ingredient list comes from: the manufacturer's report to MFDS
- *  (C002 food, C006 meat/dairy) or the product's current 푸드QR label. */
-export type Source = "c002" | "c006" | "foodqr";
+ *  (C002 food, C006 meat/dairy), the product's current 푸드QR label, or label
+ *  text the shopper entered (pipeline/src/serve.py). */
+export type Source = "c002" | "c006" | "foodqr" | "label";
 
 export interface Product {
   id: string; // 품목제조보고번호, or "qr:<barcode>" for a 푸드QR label
@@ -81,6 +83,7 @@ export interface Finding {
   severity: Severity;
   hits: Hit[];
   matches: Match[];
+  declared?: boolean; // named in the label's allergen declaration (…함유)
 }
 
 export interface Completeness {
@@ -95,4 +98,39 @@ export interface Verdict {
   findings: Finding[];
   completeness: Completeness;
   caveats: string[];
+}
+
+/** What pipeline/src/serve.py read from label text, besides the assessed product. */
+export interface LabelRead {
+  ingredients: string; // the 원재료명 part
+  declared: string[]; // allergen names from the …함유 declaration
+  declaredRaw: string;
+  crossContact: string[]; // shared-facility statements, verbatim; never assessed
+  reportNumbers: string[]; // printed 품목(제조)보고번호, digits only
+}
+
+export interface LabelResult {
+  label: LabelRead;
+  product: Product;
+  /** Each printed report number and the records it reaches (added by app/api/assess). */
+  reports: { no: string; products: SearchHit[] }[];
+  /** Ingredients the service learned at runtime (pipeline/src/learn.py): key -> [English name, note],
+   *  as in Meta.entries, which doesn't have them. */
+  entries?: Record<string, [string, string]>;
+}
+
+/** What the vision model transcribed from label photos (pipeline/src/label_vision.py). */
+export interface ReadFields {
+  product_name: string;
+  ingredients: string;
+  allergen_box: string;
+  facility_sentences: string[];
+  report_numbers: string[];
+  unreadable: string[]; // parts the model couldn't read: cut off, glare, out of frame
+}
+
+/** Label photos read and assessed (app/api/read): `text` is the label text that was checked. */
+export interface PhotoResult extends LabelResult {
+  read: { fields: ReadFields; seconds: number; cached: boolean };
+  text: string;
 }

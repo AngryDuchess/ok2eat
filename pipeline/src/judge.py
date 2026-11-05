@@ -58,6 +58,9 @@ REASONS = {
 # pork rule a flavouring is a note, not 주의. Halal still gives 주의 through its
 # own rule (ethanol carriers, meat flavours).
 FLAVOUR_PORK_NOTE = "flavourings are rarely pork-derived; source not stated"
+# Policy (2026-10-23, user decision): a flavouring may be carried in ethanol, but what
+# reaches the food is a trace, so for avoid_alcohol it is a note too. Halal keeps 주의.
+FLAVOUR_ALCOHOL_NOTE = "flavourings can contain a trace of ethanol as a carrier"
 GAP_UNRECOGNISED = "ingredient not recognised"
 GAP_OPAQUE = "category or mixture name; its components are not reported"
 GAP_PARTIAL = "only partly recognised (contains '{root}'); the rest is unknown"
@@ -161,6 +164,8 @@ def _check(rule: str, r: Resolution, onto: Ontology) -> Optional[Tuple[str, str]
             return GAP, partial
         if rule == "pork" and e.kind == "flavor":
             return NOTE, FLAVOUR_PORK_NOTE
+        if rule == "alcohol" and e.kind == "flavor":
+            return NOTE, FLAVOUR_ALCOHOL_NOTE
         if v in note:
             return NOTE, REASONS[(rule, NOTE)]
         return (GAP, GAP_OPAQUE) if opaque else (POSSIBLE, REASONS[(rule, POSSIBLE)])
@@ -177,10 +182,15 @@ def _deferring(item: Item, found: List[Resolution], onto) -> set:
     """
     if not item.inner:
         return set()
-    declared = all(any(r.match_type != "root" for r in onto.resolve(i)) for i in item.inner)
+    declared = _listed(item, onto)
     return {r.entry.key for r in found
             if r.entry.key in FUNCTION_CLASSES
             or (declared and r.entry.animal == "source_dependent")}
+
+
+def _listed(item: Item, onto) -> bool:
+    """The item's bracket names its components and every one is recognised."""
+    return bool(item.inner) and all(any(r.match_type != "root" for r in onto.resolve(i)) for i in item.inner)
 
 
 @dataclass(frozen=True)
@@ -204,10 +214,16 @@ def _evaluate(item: Item, resolved: List[Resolution], path: Tuple[str, ...], rul
              # 폴리소르베이트[유화제]: a bracketed function class labels the substance
              if not (r.match_type == "note" and r.entry.key in FUNCTION_CLASSES)]
     defer = _deferring(item, found, onto)
+    # Policy (2026-10-23): a mixture or category whose components are listed —
+    # 달콤조청[물엿, 설탕, …], 복합조미식품[정제소금] — is judged by those components
+    # (each is its own item, and an unknown one is its own gap); its name alone is
+    # no longer a gap. Conflicts the name itself states still count.
+    listed = bool(item.inner)
     hits = []
     for rule in rules:
         if not found:
-            hits.append(Hit(rule, GAP, GAP_UNRECOGNISED, ""))
+            if not listed:
+                hits.append(Hit(rule, GAP, GAP_UNRECOGNISED, ""))
             continue
         best = None
         for r in found:
@@ -215,6 +231,8 @@ def _evaluate(item: Item, resolved: List[Resolution], path: Tuple[str, ...], rul
             if out is None:
                 continue
             if r.entry.key in defer and out[0] != VIOLATION:
+                continue
+            if listed and out == (GAP, GAP_OPAQUE):
                 continue
             if best is None or _RANK[out[0]] > _RANK[best.level]:
                 best = Hit(rule, out[0], out[1], f"{r.entry.key} ({r.match_type})")

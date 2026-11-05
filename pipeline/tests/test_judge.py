@@ -170,6 +170,39 @@ class MissingData(unittest.TestCase):
         self.assertEqual(overall(PORK, "소고기맛조미베이스분말"), UNVERIFIED)
 
 
+class ListedContents(unittest.TestCase):
+    """Policy 2026-10-23: a mixture or category that lists its components is judged by them."""
+
+    def test_unknown_name_with_known_contents_is_safe(self):
+        self.assertEqual(overall(PORK, f"{UNKNOWN}[물엿, 설탕, 쌀조청]"), SAFE)
+        self.assertEqual(overall(PORK, "복합조미식품[정제소금]"), SAFE)
+
+    def test_a_bare_category_is_still_a_gap(self):
+        self.assertEqual(overall(PORK, "복합조미식품"), UNVERIFIED)
+
+    def test_unknown_component_is_its_own_gap(self):
+        v = judge_text(PORK, f"{UNKNOWN}[설탕, 존재하지않는성분]")
+        self.assertEqual(v.overall, UNVERIFIED)
+        self.assertEqual([f.raw for f in v.findings], ["존재하지않는성분"])
+
+    def test_contents_still_decide_conflicts(self):
+        self.assertEqual(overall(PORK, f"{UNKNOWN}[설탕, 돼지고기]"), AVOID)
+
+
+class FlavourPolicy(unittest.TestCase):
+    def test_flavouring_is_a_note_for_alcohol(self):
+        v = judge_text(ALCOHOL, "정제수, 향료")
+        self.assertEqual(v.overall, SAFE)
+        self.assertEqual(finding(v, "향료").severity, INFO)
+
+    def test_flavouring_stays_caution_for_halal(self):
+        self.assertEqual(overall(HALAL, "정제수, 향료"), CAUTION)
+
+    def test_ethanol_itself_is_still_avoid(self):
+        self.assertEqual(overall(ALCOHOL, "정제수, 주정"), AVOID)
+        self.assertEqual(overall(ALCOHOL, "식초(옥수수주정, 정제수)"), AVOID)
+
+
 class Traceability(unittest.TestCase):
     def test_finding_cites_label_text_and_match(self):
         v = judge_text(PORK, "정제수, 돼지고기(국산)")

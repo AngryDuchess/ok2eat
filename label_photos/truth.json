@@ -1,0 +1,737 @@
+{
+  "_about": "Ground truth for the Phase 4 step 3 OCR vs vision-model comparison. Drafted by Claude from the photos on 2026-10-20; the user checks it against the packages. Scored fields: declared (the …함유 box), cross_contact (allergens named in 같은 제조시설 / 혼입 sentences), report_numbers (as printed; scoring compares digits only). ingredients is the 원재료명 as printed, best effort; ingredients_complete=false means part of the list isn't visible in any shot. check lists the spots I'm unsure of. Checked by the user on 2026-10-20, who added shots 1-2..1-4, 2-2, 2-3, 4-2, 4-3 and 6-2 to answer the open questions; the first shots were renamed to -1. Products 15–22 added by Claude on 2026-10-23 from the new photos; not yet checked by the user.",
+  "products": [
+    {
+      "id": 1,
+      "photos": [
+        "Image_1-1.jpg",
+        "Image_1-2.jpg",
+        "Image_1-3.jpg",
+        "Image_1-4.jpg"
+      ],
+      "product": "바나나맛우유 (Banana Flavored Milk)",
+      "hard": [
+        "small print",
+        "curved bottle",
+        "embossed green on cream",
+        "label wraps around the bottle across 4 shots"
+      ],
+      "ingredients": "원유(국산), 정제수, 설탕, 바나나농축과즙(바나나농축퓨레: 인도산, 코스타리카산), 카로틴, 향료 2종",
+      "ingredients_complete": true,
+      "declared": [
+        "우유"
+      ],
+      "cross_contact": [],
+      "report_numbers": [],
+      "check": [],
+      "notes": [
+        "No 품목보고번호 is printed anywhere on this bottle (all four shots cover the full wrap), so report_numbers is empty by design. 식품유형 line: 가공유; 바나나농축과즙(고형분 70%) 0.315%, 원유 85.715%."
+      ]
+    },
+    {
+      "id": 2,
+      "photos": [
+        "Image_2-1.jpg",
+        "Image_2-2.jpg",
+        "Image_2-3.jpg"
+      ],
+      "product": "롯데 씨리얼 초코 (롯데웰푸드; 제조 서주푸드)",
+      "hard": [
+        "non-allergen 혼입 sentence: '귀리 원료 특성상 껍질이 혼입될 수 있으나…' must not count as cross-contact"
+      ],
+      "ingredients": "준초콜릿[설탕, 혼합식용유{팜분별유(말레이시아산)}, 혼합분유(싱가포르산), 코코아매스, 유당], 곡류가공품(영국산; 귀리분말, 설탕, 옥수수분말, 정제소금), 혼합식용유[팜유(말레이시아산), 야자유(외국산)], 설탕, 물엿, 올리고당, 밀가루, 산도조절제I, 전분, 쌀가루, 정제소금, 혼합곡물(현미, 통밀, 검은콩, 흑미, 수수, 보리), 산도조절제II, 바닐린, 향료",
+      "ingredients_complete": true,
+      "declared": [
+        "밀",
+        "대두",
+        "우유",
+        "땅콩"
+      ],
+      "cross_contact": [
+        "돼지고기"
+      ],
+      "cross_contact_raw": [
+        "돼지고기 혼입 가능"
+      ],
+      "report_numbers": [
+        "1994048423965"
+      ],
+      "check": [],
+      "notes": [
+        "2-2 is the front (name; percentages 준초콜릿 55%, 곡류가공품 37%); 2-3 is a cleaner shot of the back panel."
+      ]
+    },
+    {
+      "id": 3,
+      "photos": [
+        "Image_3-1.jpg",
+        "Image_3-2.jpg",
+        "Image_3-3.jpg"
+      ],
+      "product": "큰컵 치즈불닭볶음면 (삼양식품)",
+      "hard": [
+        "curved cup",
+        "shrink film with creases and glare",
+        "list wraps around the cup, split across 3 shots"
+      ],
+      "ingredients": "면: 소맥분(호주산, 미국산), 변성전분1, 팜유(말레이시아산), 활성소맥글루텐, 정제염, 미감에스유, 면류첨가알칼리제(탄산칼륨, 탄산나트륨, 제이인산나트륨), 양파엑기스, 구아검, 녹차풍미유, 비타민B2, 구연산 / 액상스프: 매운치즈소스[덱스트린, 보일드치킨{치킨엑기스(닭고기: 국내산), 사골엑기스(호주산)}, 가공치즈, 가공유장분], 삼양간장본, 정백당, 정제수, 치킨향분말, 대두유, 하바네로맛시즈닝, 양파, 맛베이스에스, 매운고추베이스분말, 마늘, 변성전분2, 지미강화육수분말, 탈색칠리추출물, 고춧가루, 파프리카추출물, 흑후추분말, 치킨카레맛베이스, 유산균발효분말 / 분말스프: 모짜렐라치즈분말, 볶음참깨, 구운김후레이크",
+      "ingredients_complete": false,
+      "declared": [
+        "우유",
+        "계란",
+        "대두",
+        "밀",
+        "닭고기",
+        "쇠고기"
+      ],
+      "cross_contact": [
+        "메밀",
+        "땅콩",
+        "고등어",
+        "게",
+        "새우",
+        "돼지고기",
+        "토마토",
+        "호두",
+        "오징어",
+        "조개류",
+        "잣"
+      ],
+      "cross_contact_raw": [
+        "이 제품은 메밀, 땅콩, 고등어, 게, 새우, 돼지고기, 토마토, 호두, 오징어, 조개류, 잣을 사용한 제품과 같은 제조시설에서 제조하고 있습니다."
+      ],
+      "report_numbers": [
+        "198803831271318",
+        "2022086710519"
+      ],
+      "check": [
+        "I stitched the list from 3-2 and 3-3; the left edge is under the film in both. Bracket nesting (where 보일드치킨{…} and 매운치즈소스[…] close) is my reconstruction.",
+        "The first report number has 15 digits, as printed: 198803831271318(원주)."
+      ]
+    },
+    {
+      "id": 4,
+      "photos": [
+        "Image_4-1.jpg",
+        "Image_4-2.jpg",
+        "Image_4-3.jpg"
+      ],
+      "product": "No Brand 자색고구마칩 (수입: 이마트24; 제조: Kilang Makanan Mamee, Malaysia)",
+      "hard": [
+        "import, no report number"
+      ],
+      "ingredients": "자색고구마분말, 팜올레인유[팜올레인유, 부틸히드록시아니솔(산화방지제)], 건조감자플레이크, 타피오카전분, 스위트플레이버 시즈닝[설탕, 비트레드, 정제소금, L-글루탐산나트륨(향미증진제), 이산화규소, 합성향료], 유화제[글리세린지방산에스테르, 대두레시틴], 설탕, 정제소금",
+      "ingredients_complete": true,
+      "declared": [
+        "대두"
+      ],
+      "cross_contact": [
+        "우유",
+        "토마토"
+      ],
+      "cross_contact_raw": [
+        "본 제품은 우유, 토마토를 사용한 제품과 같은 제조시설에서 제조하고 있습니다."
+      ],
+      "report_numbers": [],
+      "check": [],
+      "barcode": "9557062351577",
+      "notes": [
+        "4-2 front (자색고구마분말 35.2%), 4-3 nutrition panel and barcode."
+      ]
+    },
+    {
+      "id": 5,
+      "photos": [
+        "Image_5.jpg"
+      ],
+      "product": "빈츠 Binch (롯데웰푸드; 제조 대륙식품)",
+      "hard": [],
+      "ingredients": "빈츠리얼초콜릿[설탕, 코코아프리퍼레이션(싱가포르산; 전지분유, 코코아매스), 가공유지(싱가포르산), 코코아매스(코코아빈: 가나산, 에콰도르산), 유당], 밀가루I(밀: 미국산), 밀가루II(밀: 미국산), 설탕, 쇼트닝[가공유지(팜에스테르화유(팜유: 말레이시아산)), 팜유(말레이시아산)], 전지분골드, 당류가공품, 산도조절제I, 산도조절제II, 가공버터, 정제소금, 유청단백분말, 레시틴, 혼합제제(불활성건조효모, 밀가루), 향료, 바닐린, 효소제, 구연산",
+      "ingredients_complete": true,
+      "declared": [
+        "우유",
+        "대두",
+        "땅콩",
+        "밀",
+        "쇠고기"
+      ],
+      "cross_contact": [
+        "계란",
+        "돼지고기"
+      ],
+      "cross_contact_raw": [
+        "달걀, 돼지고기 혼입 가능"
+      ],
+      "report_numbers": [
+        "201506146451"
+      ],
+      "check": [
+        "쇠고기 is declared, but no beef ingredient is named in the list: it's hidden inside a category (가공유지 / 당류가공품?). A good test case."
+      ]
+    },
+    {
+      "id": 6,
+      "photos": [
+        "Image_6-1.jpg",
+        "Image_6-2.jpg"
+      ],
+      "product": "해태 구운감자 27g (해태제과식품 청주공장)",
+      "hard": [
+        "narrow side panel, small print"
+      ],
+      "ingredients": "감자전분플러스{감자전분1(독일산), 감자전분2(감자: 국내산)}, 전분가공품(태국산: 타피오카전분, 설탕, 정제소금), 혼합식용유{팜올레인유(말레이시아산), 팜유(말레이시아산), 올레오레진로즈메리}, 건조감자분말(미국산), 곡류가공품1(소맥분, 찹쌀, 전분), 마가린(팜유, 가공유지, 팜올레인유, 채종유, 가공버터), 쇼트닝, 전분1, 설탕, 전분2, 가공연유, 당류가공품, 정제소금, 천일염, 곡류가공품2, 산도조절제1, 혼합제제{합성향료, 기타가공품(유당, 덱스트린), 포도당}, 크림익스트랙트, 산도조절제2, 유화제, 영양강화제1, 구아검, 향미유, 영양강화제2, 아스파라지나아제",
+      "ingredients_complete": true,
+      "declared": [
+        "밀",
+        "대두",
+        "우유"
+      ],
+      "cross_contact": [
+        "쇠고기",
+        "돼지고기",
+        "토마토",
+        "조개류"
+      ],
+      "cross_contact_raw": [
+        "※이 제품은 쇠고기, 돼지고기, 토마토, 조개류(굴 포함)를 사용한 제품과 같은 제조 시설에서 제조하고 있습니다."
+      ],
+      "report_numbers": [
+        "19830415001137"
+      ],
+      "check": [],
+      "notes": [
+        "The last ingredient is printed 아스파라지나아제 (sic, not 아스파라기나아제); kept as printed."
+      ]
+    },
+    {
+      "id": 7,
+      "photos": [
+        "Image_7.jpg"
+      ],
+      "product": "프링글스 사워크림&어니언 110g (수입: 농심켈로그; 원산지 말레이시아)",
+      "hard": [
+        "import, no report number",
+        "curved tube",
+        "white text on green"
+      ],
+      "ingredients": "감자플레이크, 식물성유지, 옥수수가루, 밀전분, 사워크림&어니언시즈닝[정제소금, 유청, 향미증진제1(L-글루탐산나트륨), 포도당, 양파분말, 말토덱스트린, 설탕, 향료 2종, 식물성유지, 탈지분유, 사워크림분말, 구연산, 젖산, 발효유, 향미증진제2, DL-사과산, 효모추출물, 이산화규소, 제삼인산칼슘], 유화제, 말토덱스트린, 구연산",
+      "ingredients_complete": true,
+      "declared": [
+        "밀",
+        "우유"
+      ],
+      "cross_contact": [
+        "대두",
+        "토마토",
+        "계란",
+        "게",
+        "새우",
+        "오징어",
+        "닭고기"
+      ],
+      "cross_contact_raw": [
+        "이 제품은 대두, 토마토, 계란, 게, 새우, 오징어, 닭고기를 사용한 제품과 같은 제조시설에서 제조하고 있습니다"
+      ],
+      "report_numbers": [],
+      "check": []
+    },
+    {
+      "id": 8,
+      "photos": [
+        "Image_8-1.jpg",
+        "Image_8-2.jpg"
+      ],
+      "product": "빵부장 초코빵 55g (농심)",
+      "hard": [
+        "crinkled bag",
+        "glare",
+        "fold hides the top-right of the list in 8-1"
+      ],
+      "ingredients": "다크컴파운드{싱가포르산: 설탕, 식물성유지1(팜핵경화유), 코코아분말, 식물성유지2(코코넛오일), 레시틴}, 콘밀(옥수수: 호주산, 이탈리아산), 설탕, 빵가루{소맥분(밀: 미국산, 호주산), 효모, 정제소금(국산), 대두분, 유화제}, 소맥분, 팜유, 카놀라유, 전지분유, 농축우유단백분말, 가공버터, 코코아시즈닝(코코아파우더, 포도당, 이산화규소), 혼합제제1{결정셀룰로스, 설탕, 향료제제(말토덱스트린, 향료, 아라비아검, 프로필렌글리콜, 초산), 정제소금, 향료}, 정제소금, 향료2종, 혼합제제2(폴리글리세린축합리시놀레인산에스테르, 미강유, 정제수, 카카오색소, 안나토색소, 비타민E, 탄산나트륨), 혼합제제3(가공유지, 파프리카추출색소, β-카로틴(착색료), 비타민E)",
+      "ingredients_complete": true,
+      "declared": [
+        "밀",
+        "우유",
+        "대두"
+      ],
+      "cross_contact": [
+        "쇠고기",
+        "돼지고기",
+        "토마토",
+        "게",
+        "새우",
+        "땅콩",
+        "잣",
+        "닭고기",
+        "계란",
+        "오징어",
+        "조개류"
+      ],
+      "cross_contact_raw": [
+        "쇠고기, 돼지고기, 토마토, 게, 새우, 땅콩, 잣, 닭고기, 계란, 오징어, 조개류(굴, 전복, 홍합 포함)를 사용한 제품과 같은 시설에서 제조하고 있습니다."
+      ],
+      "report_numbers": [
+        "19910461101-149"
+      ],
+      "check": [
+        "The report number is printed 19910461101-149(아산)."
+      ],
+      "notes": [
+        "Ingredients corrected 2026-10-20 after Gemini's read disagreed: re-read row by row on 8-2 (the curved bag shifts the right-hand words up a row). 농축우유단백분말 is a top-level item, not inside 빵가루; there is no 향료제제분말."
+      ]
+    },
+    {
+      "id": 9,
+      "photos": [
+        "Image_9.jpg"
+      ],
+      "product": "밥풀과자 90g (청우식품; 제조 조은제과)",
+      "hard": [
+        "see-through bag"
+      ],
+      "ingredients": "달콤조청[물엿, 설탕, 쌀조청, 마가린{팜유(말레이시아산)}, 한천(인도네시아산)], 쌀(외국산) 48.6%",
+      "ingredients_complete": true,
+      "declared": [
+        "대두"
+      ],
+      "cross_contact": [
+        "밀",
+        "우유",
+        "땅콩"
+      ],
+      "cross_contact_raw": [
+        "이 제품은 밀, 우유, 땅콩을 사용한 제품과 같은 제조시설에서 제조하고 있습니다."
+      ],
+      "report_numbers": [
+        "20060364634-13"
+      ],
+      "check": []
+    },
+    {
+      "id": 10,
+      "photos": [
+        "Image_10.jpg"
+      ],
+      "product": "한입우육포 25g (코주부B&F)",
+      "hard": [
+        "strong glare over the top fields"
+      ],
+      "ingredients": "소고기(외국산/호주산, 미국산, 뉴질랜드산 등) 85.98%, 백설탕, D-소비톨(감미료), D-소비톨액(감미료), 분말간장[탈지대두(외국산/인도산, 미국산, 중국산), 말토덱스트린, 천일염(호주산)], 복합조미식품1[정제소금(중국산)], 복합조미식품2, 대두단백혼합제제[정제소금, 아질산나트륨(발색제), 탄산나트륨], 고춧가루, 정제소금",
+      "ingredients_complete": true,
+      "declared": [
+        "대두",
+        "밀",
+        "토마토",
+        "쇠고기"
+      ],
+      "cross_contact": [
+        "알류",
+        "우유",
+        "메밀",
+        "땅콩",
+        "고등어",
+        "게",
+        "새우",
+        "돼지고기",
+        "복숭아",
+        "아황산류",
+        "호두",
+        "닭고기",
+        "오징어",
+        "조개류",
+        "잣"
+      ],
+      "cross_contact_raw": [
+        "이 제품은 알류, 우유, 메밀, 땅콩, 고등어, 게, 새우, 돼지고기, 복숭아, 아황산류, 호두, 닭고기, 오징어, 조개류(굴, 전복, 홍합 포함), 잣을 사용한 제품과 같은 제조시설에서 제조하고 있습니다."
+      ],
+      "report_numbers": [
+        "20050405012-14"
+      ],
+      "check": [
+        "밀 and 토마토 are declared but not named in the list (hidden in 복합조미식품2?)."
+      ]
+    },
+    {
+      "id": 11,
+      "photos": [
+        "Image_11.jpg"
+      ],
+      "product": "건오징어시트 (썬푸드)",
+      "hard": [],
+      "ingredients": "오징어(중국산), 설탕, D-소비톨(감미료), 정제소금(중국산), L-글루탐산나트륨(향미증진제), DL-알라닌, 호박산이나트륨, 초산나트륨, DL-사과산, 글리신, 5'-구아닐산이나트륨, 5'-이노신산이나트륨",
+      "ingredients_complete": true,
+      "declared": [
+        "오징어"
+      ],
+      "cross_contact": [
+        "쇠고기",
+        "돼지고기",
+        "닭고기",
+        "게",
+        "새우",
+        "고등어",
+        "우유",
+        "땅콩",
+        "밀",
+        "메밀",
+        "대두",
+        "복숭아",
+        "토마토",
+        "호두",
+        "난류",
+        "아황산류",
+        "조개류",
+        "잣"
+      ],
+      "cross_contact_raw": [
+        "이 제품은 쇠고기, 돼지고기, 닭고기, 게, 새우, 고등어, 우유, 땅콩, 밀, 메밀, 대두, 복숭아, 토마토, 호두, 난류, 아황산류, 조개류(굴, 전복, 홍합), 잣을 함께 사용한 제품과 같은 제조시설에서 제조하고 있습니다."
+      ],
+      "report_numbers": [
+        "2019033534764"
+      ],
+      "check": []
+    },
+    {
+      "id": 12,
+      "photos": [
+        "Image_12-1.jpg",
+        "Image_12-2.jpg"
+      ],
+      "product": "말초스 (케이원식품)",
+      "hard": [
+        "glossy bag, heavy glare",
+        "green text on dark green"
+      ],
+      "ingredients": "가공유지(팜핵유, 소르비탄지방산에스테르, 대두레시틴/인도네시아산), 설탕, 콘그릿스3호(외국산: 호주, 브라질, 우크라이나 등), 전지분골드[물엿, 식물성유지(팜유/말레이시아), 유청분말(프랑스, 체코, 미국 등), 제이인산칼륨, 레시틴], 코코아버터(싱가포르), 밀크레진, 콘그릿츠5호(외국산: 호주, 브라질, 우크라이나 등), 밀가루, 유청분말, 혼합탈지분유, 무수포도당, 유미전지, 유당, 채종유, 레시틴, 혼합제제(폴리글리세린축합리시놀레인산에스테르, 정제수, 심황색소, 치자청색소), 정제소금, 탄산칼슘(영양강화제), 생크림레진, 합성향료(치즈향), 합성향료(밀크향), 홍화황색소, 말차분말(국산), 녹차분말(국산), 바닐린, 치자청색소, 합성향료(치즈레진향), 합성향료(말차향), 그린칼라, 스테비스45(감미료)",
+      "ingredients_complete": true,
+      "declared": [
+        "우유",
+        "대두",
+        "밀"
+      ],
+      "cross_contact": [
+        "밀",
+        "계란"
+      ],
+      "cross_contact_raw": [
+        "이 제품은 밀, 계란을 사용한 제품과 같은 시설에서 제조하고 있습니다."
+      ],
+      "report_numbers": [
+        "19940607175322"
+      ],
+      "check": [],
+      "notes": [
+        "12-2 confirms the first item is 가공유지(팜핵유, …), not 팜핵경화유."
+      ]
+    },
+    {
+      "id": 13,
+      "photos": [
+        "Image_13.jpg"
+      ],
+      "product": "로투스 비스코프 93g (수입: 로투스베이커리즈코리아; 원산지 태국)",
+      "hard": [
+        "import, no report number",
+        "one dense run-on paragraph, no table",
+        "white text on red"
+      ],
+      "ingredients": "밀가루, 설탕, 식물성유지(팜유, 유채유), 설탕시럽, 팽창제, 대두분말, 정제소금, 계피",
+      "ingredients_complete": true,
+      "declared": [
+        "밀",
+        "대두"
+      ],
+      "declared_raw": "알레르기성분: 밀, 대두 함유",
+      "cross_contact": [],
+      "report_numbers": [],
+      "check": []
+    },
+    {
+      "id": 14,
+      "photos": [
+        "Image_14.jpg"
+      ],
+      "product": "누텔라 앤 고 52g (Ferrero Canada; 원산지 캐나다)",
+      "hard": [
+        "import sticker, no report number",
+        "two components with separate lists and declarations"
+      ],
+      "ingredients": "누텔라: 설탕, 식물성지방, 헤이즐넛 13%, 탈지분유 8.7%, 저지방코코아파우더 7.4%, 레시틴, 향료(바닐린향) / 브래드스틱: 영양강화밀가루(밀가루, 니코틴산, 환원철, 비타민B1 질산염, 비타민B2, 엽산), 식물성지방, 소금, 맥아추출분말, 효모",
+      "ingredients_complete": true,
+      "declared": [
+        "우유",
+        "대두",
+        "밀"
+      ],
+      "declared_raw": "누텔라 — 알레르기 정보: 우유, 대두 함유 / 브래드스틱 — 알레르기 정보: 밀 함유",
+      "cross_contact": [
+        "대두"
+      ],
+      "cross_contact_raw": [
+        "이 제품은 대두를 사용한 제품과 같은 제조시설에서 제조하고 있습니다. (브래드스틱)"
+      ],
+      "report_numbers": [],
+      "check": [
+        "헤이즐넛 isn't one of the 22 legal allergens, so it isn't in the box: a tree-nut allergy depends on the ingredient list alone."
+      ]
+    },
+    {
+      "id": 15,
+      "photos": [
+        "Image_15-1.jpg",
+        "Image_15-2.jpg",
+        "Image_15-3.jpg"
+      ],
+      "product": "초록원 꿀레몬차 1kg (액상차; 초록원)",
+      "hard": [
+        "glass jar, curved label",
+        "no allergen box at all",
+        "trap: '벌꿀 함유로 만 12개월 미만의 영·유아에게는…' uses 함유 but is not an allergen declaration",
+        "trap: '원료 특성상 씨앗의 껍질이 들어갈 수 있으므로' is not cross-contact",
+        "the heading 원재료명 is split across lines ('… 원' / '재료명')"
+      ],
+      "ingredients": "당침레몬[레몬(미국산), 설탕], 설탕, 기타과당, 정제수, 무수구연산, 사양벌꿀(국산), CMC, 카라기난",
+      "ingredients_complete": true,
+      "declared": [],
+      "cross_contact": [],
+      "report_numbers": [
+        "20050560470-246"
+      ],
+      "check": [],
+      "barcode": "8807920891495",
+      "notes": [
+        "15-1 is the nutrition side (barcode); 15-2 and 15-3 are the same text panel, 15-3 is sharper."
+      ]
+    },
+    {
+      "id": 16,
+      "photos": [
+        "Image_16-1.jpg",
+        "Image_16-2.jpg"
+      ],
+      "product": "치토스 스모키바베큐맛 54g (롯데웰푸드)",
+      "hard": [
+        "glossy bag, glare",
+        "the lower lines run into the crimped seal",
+        "list split across two shots (left half in 16-1, right half in 16-2)",
+        "words broken at line ends (d-α-토 / 코페롤)",
+        "white text on red"
+      ],
+      "ingredients": "옥수수그릿츠(옥수수(호주산)), 식물성유지(팜올레인유(말레이시아산), 올레오레진로즈메리, d-α-토코페롤), 스모키바베큐맛씨즈닝(기타설탕, 설탕, 정제소금(함수(국산)), 덱스트린, 브라운카라멜씨즈닝(헝가리산)), 쌀, 활성밀글루텐",
+      "ingredients_complete": true,
+      "declared": [
+        "대두",
+        "달걀",
+        "닭고기",
+        "밀"
+      ],
+      "cross_contact": [
+        "우유",
+        "땅콩",
+        "새우",
+        "돼지고기",
+        "토마토"
+      ],
+      "cross_contact_raw": [
+        "우유, 땅콩, 새우, 돼지고기, 토마토 혼입 가능"
+      ],
+      "report_numbers": [
+        "19830308010216"
+      ],
+      "check": [
+        "Bracket closing of 스모키바베큐맛씨즈닝(…) and whether 쌀, 활성밀글루텐 are top level: stitched from the two shots; the seasoning's contents may continue under the crimp."
+      ],
+      "notes": [
+        "식품유형 과자(유탕처리제품). 닭고기 is declared but not named in the list (inside the seasoning)."
+      ]
+    },
+    {
+      "id": 17,
+      "photos": [
+        "Image_17.jpg"
+      ],
+      "product": "립톤 페퍼민트 허브티 8g (침출차; 유통 립톤티앤인퓨전코리아, 제조 티앤씨일렉트로닉스)",
+      "hard": [
+        "trap: '벌레의 유입이 있을 수 있으니' is not cross-contact"
+      ],
+      "ingredients": "페퍼민트 100%(폴란드산, 불가리아산, 이집트산, 독일산, 미국산, 세르비아산)",
+      "ingredients_complete": true,
+      "declared": [],
+      "cross_contact": [],
+      "report_numbers": [
+        "20080344199-3"
+      ],
+      "check": [],
+      "barcode": "8809971320245",
+      "notes": [
+        "Control case: one ingredient, nothing declared."
+      ]
+    },
+    {
+      "id": 18,
+      "photos": [
+        "Image_18-1.jpg",
+        "Image_18-2.jpg",
+        "Image_18-3.jpg"
+      ],
+      "product": "매일 바이오 락토프리 요거트 800g (농후발효유; 매일유업 청양공장)",
+      "hard": [
+        "curved tub",
+        "allergen box is a small inverted tag '우유 함유' at the end of the ingredient cell",
+        "word hyphenated across lines (L. rham- / nosus)",
+        "trap: '우유 성분에서 유래한 것이니' is not a declaration"
+      ],
+      "ingredients": "원유 90%(국산), 유단백분말(덴마크산), 유크림(이탈리아산), 혼합탈지분유, 유산균(S. thermophilus, L. bulgaricus, L. rhamnosus, LGG유산균) 4,000억 CFU 이상/800 g 당",
+      "ingredients_complete": true,
+      "declared": [
+        "우유"
+      ],
+      "cross_contact": [
+        "대두",
+        "달걀",
+        "복숭아",
+        "밀"
+      ],
+      "cross_contact_raw": [
+        "본 제품은 대두, 달걀, 복숭아, 밀을 사용한 제품과 같은 제조시설에서 제조하고 있습니다."
+      ],
+      "report_numbers": [
+        "20020448004135"
+      ],
+      "check": [
+        "Product name is from the partly visible front (락토프리 badge, '…트'); confirm the exact name."
+      ],
+      "barcode": "8801121036488"
+    },
+    {
+      "id": 19,
+      "photos": [
+        "Image_19.jpg"
+      ],
+      "product": "하인즈 굿 마요네즈 500ml (수입: 크래프트하인즈코리아; 원산지 뉴질랜드)",
+      "hard": [
+        "import, no report number",
+        "English ingredients block above the Korean one ('Contains: Egg. May Contain: Soy.')",
+        "declaration '계란함유' has no space, white on black",
+        "curved squeeze bottle"
+      ],
+      "ingredients": "카놀라유(카놀라유, d-토코페롤(혼합형)), 식초(옥수수주정, 정제수), 정제수, 계란, 설탕, 정제소금, 머스타드, 난황, 구아검, 잔탄검, 산화방지제(이.디.티.에이.칼슘이나트륨)",
+      "ingredients_complete": true,
+      "declared": [
+        "계란"
+      ],
+      "declared_raw": "계란함유",
+      "cross_contact": [
+        "대두"
+      ],
+      "cross_contact_raw": [
+        "이 제품은 대두를 사용한 제품과 같은 제조시설에서 제조하고 있습니다."
+      ],
+      "report_numbers": [],
+      "check": [],
+      "barcode": "8801065000248",
+      "notes": [
+        "식초(옥수수주정 …): the vinegar's 주정 base matters for the halal rule."
+      ]
+    },
+    {
+      "id": 20,
+      "photos": [
+        "Image_20.jpg"
+      ],
+      "product": "하인즈 유기농 토마토 케찹 397g (수입: 크래프트하인즈코리아; 원산지 미국)",
+      "hard": [
+        "import, no report number",
+        "Korean sticker over the US label; the English list underneath differs in wording (organic spice, natural flavoring)",
+        "declaration '토마토 함유' is a white-on-black tag outside the ingredient cell"
+      ],
+      "ingredients": "유기농토마토농축51%(고형분25%), 유기농식초26.9%(옥수수주정, 정제수), 유기농설탕19%, 정제소금, 유기농 양파분말0.08%, 유기농계피향신료0.01%, 천연향료",
+      "ingredients_complete": true,
+      "declared": [
+        "토마토"
+      ],
+      "cross_contact": [],
+      "report_numbers": [],
+      "check": [],
+      "barcode": "8801065104656"
+    },
+    {
+      "id": 21,
+      "photos": [
+        "Image_21.jpg"
+      ],
+      "product": "대상 스위트칠리 토마토 소스 365g (소스(살균제품); 대상 기흥공장)",
+      "hard": [
+        "white text on orange",
+        "declaration in its own row '알레르기 유발물질 | 토마토 함유'",
+        "cross-contact worded '… 성분 혼입 가능' (18 allergens over 4 lines)",
+        "trap: '마늘 껍질은 원료의 일부분' is not cross-contact"
+      ],
+      "ingredients": "스위트칠리소스(설탕, 홍고추, 마늘, 정제소금, 변성전분/태국산), 정제수, 설탕, 토마토페이스트(중국산), 정제소금(국산), 변성전분, 구연산, 잔탄검, 올레오레진캡시컴, 향료(토마토향)",
+      "ingredients_complete": true,
+      "declared": [
+        "토마토"
+      ],
+      "declared_raw": "알레르기 유발물질 토마토 함유",
+      "cross_contact": [
+        "알류",
+        "우유",
+        "메밀",
+        "땅콩",
+        "대두",
+        "밀",
+        "고등어",
+        "게",
+        "새우",
+        "돼지고기",
+        "복숭아",
+        "아황산류",
+        "호두",
+        "닭고기",
+        "쇠고기",
+        "오징어",
+        "조개류",
+        "잣"
+      ],
+      "cross_contact_raw": [
+        "알류, 우유, 메밀, 땅콩, 대두, 밀, 고등어, 게, 새우, 돼지고기, 복숭아, 아황산류, 호두, 닭고기, 쇠고기, 오징어, 조개류(굴, 전복, 홍합 포함), 잣 성분 혼입 가능."
+      ],
+      "report_numbers": [
+        "19800347002-357"
+      ],
+      "check": [
+        "The product name isn't on this side; confirm it from the front (청정원?)."
+      ]
+    },
+    {
+      "id": 22,
+      "photos": [
+        "Image_22-1.jpg",
+        "Image_22-2.jpg",
+        "Image_22-3.jpg"
+      ],
+      "product": "서울우유 2.3L (서울우유협동조합)",
+      "hard": [
+        "three factories, three report numbers",
+        "declaration is a small boxed '우유 함유' under the ingredient",
+        "22-1 and 22-2 are near-duplicates of the nutrition side"
+      ],
+      "ingredients": "국산 원유 100%(체세포수 기준 1급, 세균수 기준 1급A)",
+      "ingredients_complete": true,
+      "declared": [
+        "우유"
+      ],
+      "cross_contact": [],
+      "report_numbers": [
+        "19760262002296",
+        "20050575003288",
+        "2020026719235"
+      ],
+      "check": [],
+      "barcode": "8801115118367",
+      "notes": [
+        "Report numbers as printed: 안산공장(F3), 거창공장(F4), 양주신공장(F5; 13 digits)."
+      ]
+    }
+  ]
+}

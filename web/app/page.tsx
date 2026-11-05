@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import MissRecovery from "@/components/MissRecovery";
 import ProfileBar from "@/components/ProfileBar";
+import ScanModes from "@/components/ScanModes";
 import Scanner from "@/components/Scanner";
 import { lookupBarcode, searchProducts } from "@/lib/data";
 import type { SearchHit } from "@/lib/types";
@@ -15,12 +16,27 @@ type Scan =
   | { state: "none"; code: string }
   | { state: "error"; code: string };
 
-export default function SearchPage() {
+export default function Home() {
+  return (
+    <Suspense>
+      <SearchPage />
+    </Suspense>
+  );
+}
+
+/** /?scan=1 opens the barcode camera (the Barcode tab of the scan modes). */
+function SearchPage() {
   const router = useRouter();
+  const scanParam = useSearchParams().get("scan");
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchHit[] | null>(null);
   const [error, setError] = useState(false);
-  const [scan, setScan] = useState<Scan>({ state: "idle" });
+  const [scan, setScan] = useState<Scan>({ state: scanParam ? "open" : "idle" });
+  const [seenParam, setSeenParam] = useState(scanParam);
+  if (scanParam !== seenParam) { // the Barcode tab was chosen while this page was open
+    setSeenParam(scanParam);
+    if (scanParam) setScan({ state: "open" });
+  }
 
   useEffect(() => {
     const q = query.trim();
@@ -57,6 +73,7 @@ export default function SearchPage() {
 
       <section className="space-y-3">
         <h1 className="text-2xl font-bold text-navy">Check a product</h1>
+        <ScanModes mode="barcode" />
         {scan.state === "open" ? (
           <Scanner onCode={onCode} onClose={closeScanner} />
         ) : (
@@ -69,6 +86,11 @@ export default function SearchPage() {
           </button>
         )}
         <ScanResult scan={scan} onRetry={() => setScan({ state: "open" })} />
+        <p className="text-sm text-muted">
+          No barcode, or an imported product?{" "}
+          <Link href="/label" className="text-accent hover:underline">Read the ingredient label</Link>{" "}
+          — the allergen box can show what the maker&apos;s report leaves out.
+        </p>
       </section>
 
       <section className="space-y-2">

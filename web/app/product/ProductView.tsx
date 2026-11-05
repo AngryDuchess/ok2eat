@@ -7,7 +7,7 @@ import ProfileBar from "@/components/ProfileBar";
 import { loadMeta, loadProduct, lookupBarcode } from "@/lib/data";
 import { isEmpty, useProfile } from "@/lib/profile";
 import { resolveBarcode, type Candidate, type Resolution } from "@/lib/resolve";
-import { MATCH_TYPE, ruleLabel, SEVERITY, VERDICT } from "@/lib/strings";
+import { declaredName, displayed, MATCH_TYPE, ruleLabel, SEVERITY, VERDICT } from "@/lib/strings";
 import { culpritLabel, summarise, type Culprit, type GapKind } from "@/lib/summary";
 import type { Finding, Meta, Overall, Product, Profile, Severity, Verdict } from "@/lib/types";
 import { judgeProduct } from "@/lib/verdict";
@@ -72,7 +72,11 @@ export default function ProductView() {
   const { products, meta } = state;
   if (!code) {
     const product = products[0];
-    return <Result product={product} verdict={judgeProduct(product, profile, meta)} profile={profile} meta={meta} />;
+    const verdict = judgeProduct(product, profile, meta);
+    return (
+      <Result product={product} verdict={verdict} profile={profile} meta={meta}
+        records={<ScanLabel product={product} code="" overall={verdict.overall} />} />
+    );
   }
 
   const res = resolveBarcode(products, profile, meta)!;
@@ -81,14 +85,40 @@ export default function ProductView() {
   const shown = chosen ?? res.shown;
   return (
     <Result product={shown.product} verdict={shown.verdict} profile={profile} meta={meta}
-      records={<Records code={code} res={res} shown={shown} chosen={!!chosen} />} />
+      records={
+        <>
+          <ScanLabel product={shown.product} code={code} overall={shown.verdict.overall} />
+          <Records code={code} res={res} shown={shown} chosen={!!chosen} />
+        </>
+      } />
   );
 }
 
-function Result({ product, verdict, profile, meta, records }: {
+/** A report-based result that isn't a clear 안전: the package label may settle it (allergen box, sub-ingredients). */
+function ScanLabel({ product, code, overall }: { product: Product; code: string; overall: Overall }) {
+  if (overall === "안전" || product.source === "label") return null;
+  const href = `/label?id=${encodeURIComponent(product.id)}${code ? `&code=${encodeURIComponent(code)}` : ""}`;
+  return (
+    <Link href={href}
+      className="flex items-center justify-between gap-3 rounded-lg border border-accent bg-card px-4 py-3 hover:bg-white">
+      <span>
+        <span className="block font-semibold text-navy">Scan the ingredient label</span>
+        <span className="block text-sm text-muted">
+          The package&apos;s allergen box (…함유) and full ingredient list can settle what the maker&apos;s report
+          leaves open.
+        </span>
+      </span>
+      <span aria-hidden="true" className="text-xl text-accent">›</span>
+    </Link>
+  );
+}
+
+export function Result({ product, verdict, profile, meta, records, crossContact }: {
   product: Product; verdict: Verdict; profile: Profile; meta: Meta; records?: ReactNode;
+  crossContact?: string[]; // the label's shared-facility sentences
 }) {
-  const s = summarise(product, verdict, profile, meta);
+  const s = summarise(product, verdict, profile, meta, crossContact);
+  const shown = displayed(verdict.overall);
   const { completeness: c } = verdict;
   // the "N could not be assessed" caveat is already shown as the checked-count line
   const incomplete = meta.caveats.incomplete.replace("{n}", String(c.unassessed));
@@ -100,7 +130,7 @@ function Result({ product, verdict, profile, meta, records }: {
 
       <section className="space-y-1">
         <p className="text-xs text-muted">{product.maker}{product.category && ` · ${product.category}`}</p>
-        <h1 className="text-2xl font-bold text-navy">{product.name}</h1>
+        {product.name && <h1 className="text-2xl font-bold text-navy">{product.name}</h1>}
         <p className="text-xs text-muted">{sourceLine(product)}</p>
       </section>
 
@@ -113,16 +143,23 @@ function Result({ product, verdict, profile, meta, records }: {
       ) : null}
       {isEmpty(profile) ? records : (
         <>
-          <section className={`rounded-lg border-2 ${TONE[verdict.overall]} p-5`}>
+          <section className={`rounded-lg border-2 ${TONE[shown]} p-5`}>
             <div className="flex items-baseline gap-3">
-              <span className={`rounded-md px-2.5 py-1 text-xl font-bold text-white ${FILL[verdict.overall]}`}>
-                {verdict.overall}
+              <span className={`rounded-md px-2.5 py-1 text-xl font-bold text-white ${FILL[shown]}`}>
+                {shown}
               </span>
-              <span className="text-xl font-bold">{VERDICT[verdict.overall].en}</span>
+              <span className="text-xl font-bold">
+                {shown === "안전" && s.notes.length ? "Safe, with a note" : VERDICT[shown].en}
+              </span>
             </div>
             <p className="mt-3 text-lg font-bold leading-snug text-ink">{s.headline}</p>
             <p className="mt-1 text-ink">{s.explanation}</p>
-            {verdict.overall !== "확인 불가" && (
+            {s.notes.length > 0 && (
+              <ul className="mt-3 space-y-1 rounded-md border border-caution bg-white px-3 py-2 text-sm text-ink">
+                {s.notes.map((n) => <li key={n}><span className="font-semibold text-caution">참고 Note</span> {n}</li>)}
+              </ul>
+            )}
+            {product.items.length > 0 && (
               <p className="mt-2 text-sm text-muted">
                 {c.items - c.unassessed} of {c.items} ingredients checked
               </p>
@@ -216,7 +253,7 @@ function Result({ product, verdict, profile, meta, records }: {
         <p className="mt-2 text-xs text-faint">
           {product.reportNo && <>품목제조보고번호 {product.reportNo} · </>}
           {product.barcodes?.length ? <>barcode {product.barcodes.join(", ")} · </> : null}
-          data generated {meta.generated}
+          {product.source === "label" ? "read from the package label" : <>data generated {meta.generated}</>}
         </p>
       </details>
     </div>
@@ -248,8 +285,9 @@ function Chip({ item }: { item: Culprit }) {
 }
 
 function VerdictChip({ overall }: { overall: Overall }) {
+  const shown = displayed(overall);
   return (
-    <span className={`shrink-0 rounded px-1.5 py-0.5 text-xs font-bold text-white ${FILL[overall]}`}>{overall}</span>
+    <span className={`shrink-0 rounded px-1.5 py-0.5 text-xs font-bold text-white ${FILL[shown]}`}>{shown}</span>
   );
 }
 
@@ -330,8 +368,8 @@ function Chooser({ code, res }: { code: string; res: Resolution }) {
 }
 
 function FindingCard({ finding: f, meta }: { finding: Finding; meta: Meta }) {
-  const names = [...new Set(f.matches.map((m) => (m[1] === "root" ? meta.roots : meta.entries)[m[0]]?.[0])
-    .filter(Boolean))];
+  const names = f.declared ? [declaredName(f.raw)].filter(Boolean)
+    : [...new Set(f.matches.map((m) => (m[1] === "root" ? meta.roots : meta.entries)[m[0]]?.[0]).filter(Boolean))];
   const notes = [...new Set(f.matches.map((m) => (m[1] === "root" ? meta.roots : meta.entries)[m[0]]?.[1])
     .filter(Boolean))];
   const vias = [...new Set(f.hits.map((h) => h.via).filter(Boolean))];
@@ -344,6 +382,7 @@ function FindingCard({ finding: f, meta }: { finding: Finding; meta: Meta }) {
         </span>
         <span className="font-bold text-ink">{f.raw}</span>
         {names.length > 0 && <span className="text-sm text-muted">{names.join(", ")}</span>}
+        {f.declared && <span className="text-xs text-muted">from the allergen box (…함유)</span>}
       </div>
       {f.path.length > 0 && <p className="mt-1 text-xs text-faint">inside {f.path.join(" › ")}</p>}
       <ul className="mt-2 space-y-0.5 text-sm">
@@ -371,6 +410,9 @@ function FindingCard({ finding: f, meta }: { finding: Finding; meta: Meta }) {
 function sourceLine(p: Product): string {
   const date = p.updated && p.updated.length >= 8
     ? `${p.updated.slice(0, 4)}-${p.updated.slice(4, 6)}-${p.updated.slice(6, 8)}` : "";
+  if (p.source === "label") {
+    return "Ingredients from the package label you photographed or typed. Check that it matches the package.";
+  }
   if (p.source === "foodqr") {
     return `Ingredients from the product's label via MFDS 푸드QR${date && `, label valid from ${date}`}`;
   }

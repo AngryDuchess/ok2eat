@@ -128,7 +128,10 @@ describe("summarise", () => {
 
   it("points to the allergen box when the report has only categories (Buldak)", () => {
     const s = summary(BULDAK, halal);
-    expect(s.headline).toBe("Ingredient information is incomplete");
+    // shown as 주의: name what couldn't be checked; a category can hide pork (얼큰한너구리)
+    expect(s.headline).toBe("복합조미식품 (compound seasoning), 소스 (sauce) and 유탕면 (fried noodles): contents not stated");
+    expect(s.explanation).toMatch(/^No pork or other non-halal items in the rest of the list\./);
+    expect(s.explanation).toMatch(/listed only as a category, so what's inside isn't stated/);
     expect(s.gaps).toEqual([expect.objectContaining({ kind: "category" })]);
     expect(s.nextAction).toContain("돼지고기 (pork)");
     expect(summary(BULDAK, milk).nextAction).toContain("우유 (milk)");
