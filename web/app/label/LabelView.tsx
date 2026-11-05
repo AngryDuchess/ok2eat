@@ -68,6 +68,7 @@ export default function LabelView() {
   if (state.status === "ready" && meta && ready) {
     const { result, photo } = state;
     const product = withIdentity(result.product, known, photo);
+    const full = result.entries ? { ...meta, entries: { ...meta.entries, ...result.entries } } : meta;
     return (
       <div className="space-y-4">
         <button
@@ -81,7 +82,8 @@ export default function LabelView() {
           ← {photo ? "Take new photos" : "Edit the text"}
         </button>
         {photo && photo.read.fields.unreadable.length > 0 && <Unreadable notes={photo.read.fields.unreadable} />}
-        <Result product={product} verdict={judgeProduct(product, profile, meta)} profile={profile} meta={meta}
+        <Result product={product} verdict={judgeProduct(product, profile, full)} profile={profile} meta={full}
+          crossContact={result.label.crossContact}
           records={
             <>
               {known && <RefineNote known={known} code={code} />}
@@ -186,7 +188,7 @@ function Reading({ since, shots }: { since: number; shots: number }) {
       <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-line border-t-accent" />
       <p className="font-semibold text-ink">Reading {shots === 1 ? "the photo" : `${shots} photos`}… {s} s</p>
       <p className="text-sm text-muted">
-        Small print takes a while: usually under a minute. If the reader is busy, this stops after 2 minutes.
+        Small print takes a while: usually under a minute. If the reader is busy, this stops after about 3 minutes.
       </p>
     </div>
   );
