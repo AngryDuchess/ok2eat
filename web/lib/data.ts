@@ -42,30 +42,6 @@ export function lookupBarcode(code: string): Promise<Product[]> {
   return p;
 }
 
-// --- barcode-miss flow (components/MissRecovery.tsx) ---
-
-export const lookupReport = (no: string) =>
-  getJson<Product[]>(`/api/report?no=${encodeURIComponent(no)}`);
-
-export const makerHint = (code: string) =>
-  getJson<{ maker: string; prefix: string; makers: string[] } | null>(`/api/miss?hint=${encodeURIComponent(code)}`);
-
-/** `code`: only the makers under that barcode's company prefix ("" for everyone). */
-export const searchAll = (q: string, code: string, signal?: AbortSignal) =>
-  getJson<SearchHit[]>(`/api/miss?q=${encodeURIComponent(q)}&code=${encodeURIComponent(code)}`, signal);
-
-/** Saves barcode → product (unconfirmed until reviewed) and drops the cached lookup. */
-export async function linkBarcode(code: string, productId: string, method: "report_no" | "pick"):
-  Promise<"unconfirmed" | "confirmed" | "rejected"> {
-  const r = await fetch("/api/link", {
-    method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ code, productId, method }),
-  });
-  if (!r.ok) throw new Error(`link: HTTP ${r.status}`);
-  lookups.delete(code);
-  return (await r.json()).status;
-}
-
 // --- label text (app/label) ---
 
 /** Assesses pasted label text; "service" when the Python assess service isn't running. */
@@ -81,9 +57,11 @@ export async function assessLabel(text: string): Promise<LabelResult | "service"
 /** Reads label photos (base64 JPEGs, all of one package): "service" when the Python
  *  service isn't running, "busy" when the vision model is overloaded or too slow,
  *  "model" when it can't be reached or refuses the photos. */
-export async function readLabelPhotos(images: string[]): Promise<PhotoResult | "service" | "busy" | "model"> {
+/** `code`: the barcode the shopper scanned, when it wasn't in our data. */
+export async function readLabelPhotos(images: string[], code = ""):
+  Promise<PhotoResult | "service" | "busy" | "model"> {
   const r = await fetch("/api/read", {
-    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ images }),
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ images, code }),
   });
   if (r.status === 503) return "service";
   if (r.status === 502) return ((await r.json()) as { error?: string }).error === "busy" ? "busy" : "model";
