@@ -39,7 +39,7 @@ Return JSON with:
 - allergen_box: the allergen declaration exactly as printed, usually ending in 함유 (e.g. "밀, 대두, 우유 함유" or "알레르기성분: 밀, 대두 함유"). If there are several, join them with " / ". "" if none is printed.
 - facility_sentences: every sentence about shared manufacturing facilities or possible mixing (같은 제조시설, 혼입), each verbatim.
 - report_numbers: every 품목보고번호 as printed, including hyphens and the factory name in brackets if printed (e.g. "19760342001153(안양)").
-- unreadable: short notes on any part of the label that is cut off, covered by glare or out of frame."""
+- unreadable: short notes on any part of the 원재료명 list, the allergen box or the facility sentences that is cut off, covered by glare or out of frame. Leave it empty when those are fully readable; don't mention other panels (nutrition facts, report number, address, the front)."""
 
 SCHEMA = {
     "type": "OBJECT",
@@ -89,10 +89,20 @@ def read_images(jpegs, model, key, budget=None):
     budget: seconds for the whole read, retries included (None: the benchmark's
     patient retries). A retry is only tried while at least MIN_TRY seconds are left."""
     parts = [{"inline_data": {"mime_type": "image/jpeg", "data": b}} for b in jpegs]
-    body = {
-        "contents": [{"role": "user", "parts": parts + [{"text": PROMPT}]}],
-        "generationConfig": {"responseMimeType": "application/json", "responseSchema": SCHEMA, "temperature": 0},
-    }
+    return generate(parts + [{"text": PROMPT}], SCHEMA, model, key, budget)
+
+
+def generate(parts, schema, model, key, budget=None, search=False):
+    """One Gemini request → {"fields", "text", "usage", "seconds", "sources"}; ReadError on failure.
+    With a schema, `fields` is the JSON answer; without one the answer is prose (`text`).
+    search: let the model use Google Search; `sources` lists the pages it grounded on.
+    Don't combine the two: with a schema the model skipped searching (2026-10-30)."""
+    config = {"temperature": 0}
+    if schema:
+        config.update(responseMimeType="application/json", responseSchema=schema)
+    body = {"contents": [{"role": "user", "parts": parts}], "generationConfig": config}
+    if search:
+        body["tools"] = [{"google_search": {}}]
     req = urllib.request.Request(URL.format(model=model), data=json.dumps(body).encode(),
                                  headers={"x-goog-api-key": key, "Content-Type": "application/json"})
     end = None if budget is None else time.monotonic() + budget
@@ -115,11 +125,15 @@ def read_images(jpegs, model, key, budget=None):
             reason = getattr(e, "reason", e)
             raise ReadError(f"model not reachable: {reason}", busy=isinstance(reason, TimeoutError))
     try:
-        text = "".join(p.get("text", "") for p in d["candidates"][0]["content"]["parts"] if not p.get("thought"))
-        fields = json.loads(text)
+        cand = d["candidates"][0]
+        text = "".join(p.get("text", "") for p in cand["content"]["parts"] if not p.get("thought"))
+        fields = json.loads(text) if schema else None
     except (KeyError, IndexError, ValueError):
         raise ReadError(f"no usable answer: {json.dumps(d.get('promptFeedback') or d)[:200]}")
-    return {"fields": fields, "usage": d.get("usageMetadata", {}), "seconds": round(time.time() - t, 1)}
+    chunks = cand.get("groundingMetadata", {}).get("groundingChunks", [])
+    sources = [{"title": c["web"].get("title", ""), "uri": c["web"].get("uri", "")} for c in chunks if "web" in c]
+    return {"fields": fields, "text": text, "usage": d.get("usageMetadata", {}), "seconds": round(time.time() - t, 1),
+            "sources": sources}
 
 
 def as_label_text(f):
