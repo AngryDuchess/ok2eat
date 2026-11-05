@@ -114,6 +114,9 @@ export interface LabelResult {
   product: Product;
   /** Each printed report number and the records it reaches (added by app/api/assess). */
   reports: { no: string; products: SearchHit[] }[];
+  /** Ingredients the service learned at runtime (pipeline/src/learn.py): key -> [English name, note],
+   *  as in Meta.entries, which doesn't have them. */
+  entries?: Record<string, [string, string]>;
 }
 
 /** What the vision model transcribed from label photos (pipeline/src/label_vision.py). */
