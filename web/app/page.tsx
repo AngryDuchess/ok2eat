@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
-import MissRecovery from "@/components/MissRecovery";
 import ProfileBar from "@/components/ProfileBar";
 import ScanModes from "@/components/ScanModes";
 import Scanner from "@/components/Scanner";
@@ -13,7 +12,6 @@ type Scan =
   | { state: "idle" }
   | { state: "open" }
   | { state: "looking"; code: string }
-  | { state: "none"; code: string }
   | { state: "error"; code: string };
 
 export default function Home() {
@@ -57,11 +55,9 @@ function SearchPage() {
   const onCode = useCallback((code: string) => {
     setScan({ state: "looking", code });
     lookupBarcode(code).then(
-      // the product page resolves several records to one product (lib/resolve.ts)
-      (products) => {
-        if (products.length) router.push(`/product?code=${encodeURIComponent(code)}`);
-        else setScan({ state: "none", code });
-      },
+      // the product page resolves several records to one product (lib/resolve.ts);
+      // a code we don't have goes straight to reading the ingredient label
+      (products) => router.push(`/${products.length ? "product" : "label"}?code=${encodeURIComponent(code)}`),
       () => setScan({ state: "error", code }),
     );
   }, [router]);
@@ -85,7 +81,7 @@ function SearchPage() {
             <BarcodeIcon /> Scan barcode
           </button>
         )}
-        <ScanResult scan={scan} onRetry={() => setScan({ state: "open" })} />
+        <ScanResult scan={scan} />
         <p className="text-sm text-muted">
           No barcode, or an imported product?{" "}
           <Link href="/label" className="text-accent hover:underline">Read the ingredient label</Link>{" "}
@@ -115,12 +111,11 @@ function SearchPage() {
   );
 }
 
-function ScanResult({ scan, onRetry }: { scan: Scan; onRetry: () => void }) {
+function ScanResult({ scan }: { scan: Scan }) {
   if (scan.state === "looking") return <p className="text-sm text-muted">Looking up {scan.code}…</p>;
   if (scan.state === "error") {
     return <p className="text-sm text-avoid">Couldn&apos;t look up {scan.code}. Try again.</p>;
   }
-  if (scan.state === "none") return <MissRecovery code={scan.code} onRetry={onRetry} />;
   return null;
 }
 
