@@ -1,8 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import MissRecovery from "@/components/MissRecovery";
 import ProfileBar from "@/components/ProfileBar";
 import { loadMeta, loadProduct, lookupBarcode } from "@/lib/data";
 import { isEmpty, useProfile } from "@/lib/profile";
@@ -45,9 +44,9 @@ export default function ProductView() {
   const params = useSearchParams();
   const id = params.get("id") ?? "";
   const code = params.get("code") ?? "";
+  const router = useRouter();
   const [profile, , ready] = useProfile();
   const [state, setState] = useState<State>({ status: "loading" });
-  const [reload, setReload] = useState(0); // bumped when a barcode link was just saved
 
   useEffect(() => {
     let live = true;
@@ -59,13 +58,16 @@ export default function ProductView() {
     return () => {
       live = false;
     };
-  }, [id, code, reload]);
+  }, [id, code]);
+  // a barcode we don't have: read the ingredient label instead
+  const missed = state.status === "missing" && !!code;
+  useEffect(() => {
+    if (missed) router.replace(`/label?code=${encodeURIComponent(code)}`);
+  }, [missed, code, router]);
 
   if (state.status === "loading" || !ready) return <p className="text-sm text-faint">Loading…</p>;
   if (state.status === "missing") {
-    return code
-      ? <MissRecovery code={code} onLinked={() => setReload((n) => n + 1)} />
-      : <Back message="This product isn't in the data." />;
+    return code ? <p className="text-sm text-faint">Loading…</p> : <Back message="This product isn't in the data." />;
   }
   if (state.status === "error") return <Back message="Couldn't load the product data. Reload to try again." />;
 
@@ -260,7 +262,7 @@ export function Result({ product, verdict, profile, meta, records, crossContact 
   );
 }
 
-/** The barcode reached this product through a match a shopper made (components/MissRecovery). */
+/** The barcode reached this product through a match a shopper made (the former miss flow; links.db). */
 function LinkNote({ status, safe }: { status: "unconfirmed" | "confirmed"; safe: boolean }) {
   if (status === "confirmed") {
     return <p className="text-xs text-muted">This barcode was matched to this product by a shopper and confirmed by our team.</p>;
