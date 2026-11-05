@@ -14,8 +14,12 @@ export const VERDICT: Record<Overall, { en: string; summary: string }> = {
 };
 
 export const SEVERITY: Record<Severity, string> = {
-  회피: "Avoid", 주의: "Caution", "확인 불가": "Can't verify", 참고: "Note",
+  회피: "Avoid", 주의: "Caution", "확인 불가": "Couldn't check", 참고: "Note",
 };
+
+/** The verdict as shoppers see it: 확인 불가 stays a separate state inside the engine
+ *  (parity with judge.py, statistics) but is shown as 주의 (user decision 2026-10-30). */
+export const displayed = (o: Overall): Exclude<Overall, "확인 불가"> => (o === "확인 불가" ? "주의" : o);
 
 export const DIETS: { key: keyof Omit<Profile, "allergens">; ko: string; en: string; hint: string }[] = [
   { key: "halal", ko: "할랄", en: "Halal", hint: "Includes avoiding pork. Ingredient check only, not certification." },
@@ -49,6 +53,19 @@ export const ALLERGENS: { key: string; ko: string; en: string; mandatory: boolea
   { key: "sesame", ko: "참깨", en: "Sesame", mandatory: false },
   { key: "tree_nut", ko: "견과류", en: "Tree nuts", mandatory: false },
 ];
+
+/** Names printed in the allergen box (…함유) that aren't ALLERGENS' Korean name (pipeline/src/label.py DECLARED). */
+const DECLARED_ALIASES: Record<string, string> = {
+  알류: "egg", "알류(가금류)": "egg", 가금류: "egg", 계란: "egg", 달걀: "egg",
+  아황산염: "sulfite", 이산화황: "sulfite", 소고기: "beef", 굴: "shellfish", 전복: "shellfish", 홍합: "shellfish",
+};
+
+/** English name of an allergen as the box names it: 토마토 → "tomato", whatever form the list has it in. */
+export function declaredName(raw: string): string {
+  const key = DECLARED_ALIASES[raw];
+  const a = ALLERGENS.find((x) => (key ? x.key === key : x.ko === raw));
+  return a ? a.en.toLowerCase() : "";
+}
 
 export function ruleLabel(rule: string): string {
   if (rule.startsWith("allergen:")) {
