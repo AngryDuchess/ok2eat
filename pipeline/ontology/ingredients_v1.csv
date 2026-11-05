@@ -203,7 +203,7 @@ L-시스테인,L-시스테인염산염|L-시스틴|시스틴|시스테인,L-cyst
 영양강화제,비타민B6염산염|비타민B1염산염|비타민B1라우릴황산염|니코틴산아미드|판토텐산칼슘|산화아연|탄산칼슘|제삼인산칼슘|제이인산칼슘|비타민E|dl-α-토코페롤|토코페롤|엽산|비오틴|황산제일철|구연산철|산화마그네슘|비타민A|비타민B12|니코틴산|환원철|비타민B1질산염|티아민질산염|d-α-토코페롤|d-토코페롤|혼합토코페롤,vitamins and minerals (grouped),additive,,no,no,no,yes,yes,none_known,medium,grouped synthetic fortificants; B12 and D3 sources vary
 아미노산,L-아르지닌|L-라이신|L-류신|L-발린|L-이소류신|L-글루타민|L-알라닌|L-메티오닌|DL-알라닌|알라닌,amino acids (grouped),additive,,no,no,no,yes,yes,none_known,medium,mostly fermentation-derived
 셀룰로스,히드록시프로필메틸셀룰로스|결정셀룰로스|미결정셀룰로스|카복시메틸셀룰로스나트륨|카르복시메틸셀룰로스나트륨|셀룰로스분말|카복시메틸셀룰로스칼슘|카복시메틸셀룰로스|CMC,cellulose derivatives,additive,,no,no,no,yes,yes,none_known,high,
-아라비아검,검아라빅|로커스트콩검|타라검|젤란검|알긴산나트륨|알긴산,plant gums,additive,,no,no,no,yes,yes,none_known,high,
+아라비아검,검아라빅|로커스트콩검|타라검|젤란검|겔란검|알긴산나트륨|알긴산,plant gums,additive,,no,no,no,yes,yes,none_known,high,
 알룰로오스,알룰로스|D-자일로오스|자일로오스|트레할로스|이소말트|락티톨,rare sugars / polyols,additive,,no,no,no,yes,yes,none_known,medium,
 바닐린,에틸바닐린|Vanillin,vanillin,flavor,,no,no,no,yes,yes,none_known,medium,synthetic flavour compound sold as dry crystals; vanilla extract and liquid vanilla flavour are listed separately
 글루코노-δ-락톤,글루코노델타락톤|GDL,glucono delta-lactone,additive,,no,no,no,yes,yes,none_known,high,
@@ -214,6 +214,7 @@ L-시스테인,L-시스테인염산염|L-시스틴|시스틴|시스테인,L-cyst
 석류,,pomegranate,ingredient,,no,no,no,yes,yes,none_known,high,
 블루베리,,blueberry,ingredient,,no,no,no,yes,yes,none_known,high,
 망고,,mango,ingredient,,no,no,no,yes,yes,none_known,high,
+코코넛,코코넛워터|코코넛수|코코넛과육,coconut,ingredient,,no,no,no,yes,yes,none_known,high,
 포도,건포도|포도과즙,grape,ingredient,,no,no,no,yes,yes,none_known,high,
 오렌지,,orange,ingredient,,no,no,no,yes,yes,none_known,high,
 자몽,,grapefruit,ingredient,,no,no,no,yes,yes,none_known,high,
