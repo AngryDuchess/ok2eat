@@ -1,6 +1,6 @@
 import unittest
 
-from src.judge import ALL_RULES, AVOID, CAUTION, SAFE, Profile, aggregate
+from src.judge import ALL_RULES, AVOID, CAUTION, SAFE, UNVERIFIED, Profile, aggregate
 from src.label import assess_label, read_label
 
 # The allergen line and the four report numbers are as printed on the 얼큰한너구리
@@ -125,6 +125,26 @@ class AssessLabelTest(unittest.TestCase):
     def test_declared_beef_is_caution_for_halal(self):
         v, _ = verdict("정제수, 설탕\n쇠고기 함유", Profile(halal=True))
         self.assertEqual(v.overall, CAUTION)
+
+    def test_unknown_item_leaves_no_undeclared_mandatory_allergen_open(self):
+        text = "정제수, 설탕, 크림익스트랙트\n대두 함유"
+        v, _ = verdict(text, Profile(allergens={"milk"}))
+        self.assertEqual(v.overall, SAFE)
+        self.assertEqual([f.severity for f in v.findings], ["참고"])
+        # sesame isn't a mandatory allergen: the box says nothing about it
+        self.assertEqual(verdict(text, Profile(allergens={"sesame"}))[0].overall, UNVERIFIED)
+        # other rules still need the ingredient itself
+        self.assertEqual(verdict(text, Profile(vegetarian=True))[0].overall, UNVERIFIED)
+        # 돼지고기 is a mandatory allergen too, so the pork rule follows the box; halal doesn't
+        self.assertEqual(verdict(text, Profile(avoid_pork=True))[0].overall, SAFE)
+        self.assertEqual(verdict(text, Profile(halal=True))[0].overall, UNVERIFIED)
+
+    def test_undeclared_pork_settles_may_be_pork(self):
+        # pork gelatin must be declared as 돼지고기; halal still depends on slaughter
+        self.assertEqual(verdict("정제수, 설탕, 젤라틴\n대두 함유", Profile(avoid_pork=True))[0].overall, SAFE)
+        self.assertEqual(verdict("정제수, 설탕, 젤라틴\n돼지고기 함유", Profile(avoid_pork=True))[0].overall, AVOID)
+        self.assertEqual(verdict("정제수, 설탕, 젤라틴", Profile(halal=True))[0].overall, CAUTION)
+        self.assertEqual(verdict("정제수, 설탕, 젤라틴", Profile(vegetarian=True))[0].overall, AVOID)
 
 
 # Gemini's reads of real labels (label_photos, products 1, 13 and 22); before the
