@@ -7,7 +7,7 @@ import ProfileBar from "@/components/ProfileBar";
 import { loadMeta, loadProduct, lookupBarcode } from "@/lib/data";
 import { isEmpty, useProfile } from "@/lib/profile";
 import { resolveBarcode, type Candidate, type Resolution } from "@/lib/resolve";
-import { MATCH_TYPE, ruleLabel, SEVERITY, VERDICT } from "@/lib/strings";
+import { declaredName, displayed, MATCH_TYPE, ruleLabel, SEVERITY, VERDICT } from "@/lib/strings";
 import { culpritLabel, summarise, type Culprit, type GapKind } from "@/lib/summary";
 import type { Finding, Meta, Overall, Product, Profile, Severity, Verdict } from "@/lib/types";
 import { judgeProduct } from "@/lib/verdict";
@@ -113,10 +113,12 @@ function ScanLabel({ product, code, overall }: { product: Product; code: string;
   );
 }
 
-export function Result({ product, verdict, profile, meta, records }: {
+export function Result({ product, verdict, profile, meta, records, crossContact }: {
   product: Product; verdict: Verdict; profile: Profile; meta: Meta; records?: ReactNode;
+  crossContact?: string[]; // the label's shared-facility sentences
 }) {
-  const s = summarise(product, verdict, profile, meta);
+  const s = summarise(product, verdict, profile, meta, crossContact);
+  const shown = displayed(verdict.overall);
   const { completeness: c } = verdict;
   // the "N could not be assessed" caveat is already shown as the checked-count line
   const incomplete = meta.caveats.incomplete.replace("{n}", String(c.unassessed));
@@ -141,16 +143,23 @@ export function Result({ product, verdict, profile, meta, records }: {
       ) : null}
       {isEmpty(profile) ? records : (
         <>
-          <section className={`rounded-lg border-2 ${TONE[verdict.overall]} p-5`}>
+          <section className={`rounded-lg border-2 ${TONE[shown]} p-5`}>
             <div className="flex items-baseline gap-3">
-              <span className={`rounded-md px-2.5 py-1 text-xl font-bold text-white ${FILL[verdict.overall]}`}>
-                {verdict.overall}
+              <span className={`rounded-md px-2.5 py-1 text-xl font-bold text-white ${FILL[shown]}`}>
+                {shown}
               </span>
-              <span className="text-xl font-bold">{VERDICT[verdict.overall].en}</span>
+              <span className="text-xl font-bold">
+                {shown === "안전" && s.notes.length ? "Safe, with a note" : VERDICT[shown].en}
+              </span>
             </div>
             <p className="mt-3 text-lg font-bold leading-snug text-ink">{s.headline}</p>
             <p className="mt-1 text-ink">{s.explanation}</p>
-            {verdict.overall !== "확인 불가" && (
+            {s.notes.length > 0 && (
+              <ul className="mt-3 space-y-1 rounded-md border border-caution bg-white px-3 py-2 text-sm text-ink">
+                {s.notes.map((n) => <li key={n}><span className="font-semibold text-caution">참고 Note</span> {n}</li>)}
+              </ul>
+            )}
+            {product.items.length > 0 && (
               <p className="mt-2 text-sm text-muted">
                 {c.items - c.unassessed} of {c.items} ingredients checked
               </p>
@@ -276,8 +285,9 @@ function Chip({ item }: { item: Culprit }) {
 }
 
 function VerdictChip({ overall }: { overall: Overall }) {
+  const shown = displayed(overall);
   return (
-    <span className={`shrink-0 rounded px-1.5 py-0.5 text-xs font-bold text-white ${FILL[overall]}`}>{overall}</span>
+    <span className={`shrink-0 rounded px-1.5 py-0.5 text-xs font-bold text-white ${FILL[shown]}`}>{shown}</span>
   );
 }
 
@@ -358,8 +368,8 @@ function Chooser({ code, res }: { code: string; res: Resolution }) {
 }
 
 function FindingCard({ finding: f, meta }: { finding: Finding; meta: Meta }) {
-  const names = [...new Set(f.matches.map((m) => (m[1] === "root" ? meta.roots : meta.entries)[m[0]]?.[0])
-    .filter(Boolean))];
+  const names = f.declared ? [declaredName(f.raw)].filter(Boolean)
+    : [...new Set(f.matches.map((m) => (m[1] === "root" ? meta.roots : meta.entries)[m[0]]?.[0]).filter(Boolean))];
   const notes = [...new Set(f.matches.map((m) => (m[1] === "root" ? meta.roots : meta.entries)[m[0]]?.[1])
     .filter(Boolean))];
   const vias = [...new Set(f.hits.map((h) => h.via).filter(Boolean))];
