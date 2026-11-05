@@ -6,7 +6,8 @@
 
 POST /assess  {"text": "<label text or ingredient list>"}
     → {"label":   {"ingredients", "declared", "declaredRaw", "crossContact", "reportNumbers"},
-       "product": {"id": "label", "source": "label", "ingredients", "items", "reasons", …}}
+       "product": {"id": "label", "source": "label", "ingredients", "items", "reasons", …},
+       "entries": {key: [English name, note]}}   ingredients learned at runtime (below)
 
 The product is encoded like reports.db's (export.product_json with its own
 reason list), so web/lib/verdict.ts judges it unchanged: Python stays the only
@@ -21,6 +22,10 @@ POST /read    {"images": ["<base64 JPEG>", …]}   (all shots of one package)
     when the model is overloaded or doesn't answer within READ_BUDGET seconds;
     502 {"error": "model"} when it can't be reached, refuses the photos, or no
     key is set (pipeline/.env GEMINI_API_KEY).
+Ingredients the ontology doesn't know are described by the model and learned
+(src.learn, web/data/learned.db) before the verdict, within LEARN_BUDGET seconds;
+if that fails they stay gaps. `entries` gives the web their names and notes, which
+the app's meta doesn't have.
 GET /health → {"ok": true}
 
 Label text exists only at scan time, which is why this runs live (the rest of
@@ -40,8 +45,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from src.export import (FIXTURE_PROFILES, FIXTURES, Tables, meta, product_json, profile_json,
                         verdict_json)
 from src.judge import ALL_RULES, aggregate
-from src.label import assess_label, read_label
+from src.label import assess_label, read_label, unknown_items
 from src.label_vision import ReadError, api_key, as_label_text, jpeg_b64, read_images
+from src.learn import Learned
 from src.ontology import Ontology
 
 MAX_BODY = 64 * 1024
@@ -50,9 +56,11 @@ MAX_IMAGES = 6
 LONG_SIDE = 2400                  # as in the benchmark (label_vision --long-side)
 MODEL = "gemini-3.8-flash"        # benchmarked 2026-10-23: 22/22 products right
 READ_BUDGET = 120                 # seconds per /read, retries included; web/app/api/read waits longer
+LEARN_BUDGET = 40                 # seconds to describe unknown ingredients; web/app/api/assess waits longer
 ONTO = Ontology()
 READS: OrderedDict[str, dict] = OrderedDict()  # photo hash → read, newest last
 READS_LOCK = threading.Lock()
+LEARNED: Learned | None = None    # set when serving; fixtures use the ontology alone
 # Parity cases for web/tests/label.test.ts. The first is 얼큰한너구리: its allergen
 # line and report numbers as printed on the package, the ingredient list shortened.
 FIXTURE_TEXTS = [
@@ -68,8 +76,21 @@ FIXTURE_TEXTS = [
 ]
 
 
+def learn_unknowns(read) -> bool:
+    """Has the model describe the ingredients the ontology can't resolve; True if any were learned."""
+    unknown = unknown_items(read, ONTO)
+    if not unknown or LEARNED is None:
+        return False
+    try:
+        return bool(LEARNED.describe(unknown, read.ingredients, ONTO, api_key(), LEARN_BUDGET))
+    except ReadError as e:
+        print(f"describing unknown ingredients failed: {e}", flush=True)
+        return False
+
+
 def assess_text(text: str) -> dict:
     read = read_label(text)
+    learn_unknowns(read)
     la = assess_label(read, ALL_RULES, ONTO)
     tables = Tables()
     product = product_json("label", "", "", "", read.ingredients, la.items, tables)
@@ -82,6 +103,8 @@ def assess_text(text: str) -> dict:
                   "declaredRaw": read.declared_raw, "crossContact": read.cross_contact,
                   "reportNumbers": read.report_numbers},
         "product": product,
+        "entries": LEARNED.entries(ONTO, {m[0] for it in product["items"] for m in it.get("m", [])})
+        if LEARNED else {},
     }
 
 
@@ -199,6 +222,9 @@ def main():
         return write_fixtures()
     port = args.port
     Handler.model = args.model
+    global LEARNED
+    LEARNED = Learned()
+    print(f"{LEARNED.load_into(ONTO)} learned ingredient(s) loaded", flush=True)
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     print(f"assess service on http://127.0.0.1:{port}", flush=True)
     server.serve_forever()
