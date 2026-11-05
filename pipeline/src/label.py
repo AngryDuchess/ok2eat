@@ -15,10 +15,11 @@ and never assessed.
 """
 import re
 import unicodedata
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import List, Optional, Tuple
 
-from src.judge import Assessed, assess
+from src.judge import GAP, NOTE, POSSIBLE, VIOLATION, Assessed, assess
+from src.ontology import MANDATORY_ALLERGENS
 from src.parser import CLOSE, OPEN, Item, _is_origin, normalize_key, parse, split_top
 
 # Legal allergen names as printed in the …함유 box → an ontology key that
@@ -251,7 +252,50 @@ def _components(ingredients: str) -> str:
     return ", ".join(heading_off(p) for p in split_top(ingredients.replace(" / ", "\x1f"), "\x1f"))
 
 
+# Policy (2026-10-30, user decision): a Korean label must declare the mandatory
+# allergens it contains (…함유), so an ingredient we can't check doesn't leave a
+# mandatory allergen open: if the label doesn't declare it, that gap is a note. 돼지고기 is
+# one of them, so the pork rule follows it too (user decision 2026-10-30); halal doesn't.
+# The same goes for "may contain" (젤라틴, 치킨향분말 for pork): pork gelatin must be
+# declared as 돼지고기, so an undeclared one isn't pork (user decision 2026-10-30).
+# A model's description (src.learn) is outranked by the box too: if it says "contains
+# milk" and the box doesn't declare milk, the box wins. Our own entries still decide:
+# 우유 in the list is milk whatever the box says (it may have been misread).
+UNDECLARED_NOTE = "not in our ingredient list; the label's allergen box doesn't declare this allergen"
+UNDECLARED_POSSIBLE_NOTE = "source not stated, but the label's allergen box doesn't declare this allergen"
+UNDECLARED_LEARNED_NOTE = "the label's allergen box doesn't declare this allergen"
+_UNDECLARED_RULES = {f"allergen:{a}" for a in MANDATORY_ALLERGENS} | {"pork"}
+_UNDECLARED = {GAP: UNDECLARED_NOTE, POSSIBLE: UNDECLARED_POSSIBLE_NOTE, VIOLATION: UNDECLARED_LEARNED_NOTE}
+
+
+def _undeclared(a: Assessed, learned) -> Assessed:
+    def softened(h):
+        if h.rule not in _UNDECLARED_RULES or h.level not in _UNDECLARED:
+            return False
+        return h.level != VIOLATION or h.via.split(" (")[0] in learned
+    hits = tuple(replace(h, level=NOTE, reason=_UNDECLARED[h.level]) if softened(h) else h for h in a.hits)
+    return replace(a, hits=hits) if hits != a.hits else a
+
+
+def unknown_items(read: LabelRead, onto) -> List[Tuple[str, str]]:
+    """원재료명 items the ontology can't resolve at all (not even a risk root), as (key, raw).
+    An item with a bracket list is judged by its components, so it isn't one."""
+    out = {}
+
+    def walk(item):
+        k = normalize_key(item.key)
+        if k and not item.inner and not onto.resolve(item):
+            out.setdefault(k, item.raw)
+        for child in item.inner:
+            walk(child)
+
+    for top in parse(_components(read.ingredients)):
+        walk(top)
+    return list(out.items())
+
+
 def assess_label(read: LabelRead, rules, onto=None) -> LabelAssessed:
-    items = assess(parse(_components(read.ingredients)), rules, onto)
+    learned = getattr(onto, "learned", set())
+    items = [_undeclared(a, learned) for a in assess(parse(_components(read.ingredients)), rules, onto)]
     declared = [Item(raw=n, name=n, key=DECLARED[n]) for n in read.declared]
     return LabelAssessed(items + assess(declared, rules, onto), len(items))
