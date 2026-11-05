@@ -5,9 +5,10 @@ import type { PhotoResult } from "@/lib/types";
 // (pipeline/src/serve.py POST /read). The browser scales photos down first.
 const MAX_IMAGES = 6;
 const MAX_CHARS = 20 * 1024 * 1024;
-// The service gives up after READ_BUDGET (120 s, pipeline/src/serve.py); wait a little
-// longer so its answer (or its "busy") arrives instead of a dropped connection.
-export const maxDuration = 150;
+// The service gives up after READ_BUDGET (120 s, pipeline/src/serve.py), then may spend
+// LEARN_BUDGET (40 s) on unknown ingredients; wait a little longer so its answer (or its
+// "busy") arrives instead of a dropped connection.
+export const maxDuration = 180;
 
 /** POST {images: [base64 JPEG]} → PhotoResult; 503 service down,
  *  502 {error: "busy"} model overloaded or too slow, 502 {error: "model"} model unreachable. */
