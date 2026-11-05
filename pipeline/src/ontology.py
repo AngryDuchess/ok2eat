@@ -22,7 +22,7 @@ ROOTS_PATH = Path(__file__).parent.parent / "ontology" / "roots_v1.csv"
 PREFIXES = ("냉동", "냉장", "건조", "볶은", "볶음", "다진", "깐", "생", "살균", "분리", "농축",
             "유기농", "국산", "수입", "청양", "구운", "압착")
 SUFFIXES = ("분말", "가루", "농축액", "추출물", "추출액", "엑기스", "페이스트", "퓨레", "농축", "추출",
-            "분태", "농축과즙", "과즙", "즙", "액", "슬라이스", "견과")
+            "분태", "농축과즙", "과즙", "주스", "즙", "액", "슬라이스", "견과")
 AFFIX_MAX_STRIPS = 4
 AFFIX_CONFIDENCE_CAP = "medium"
 _CONF_RANK = {"low": 0, "medium": 1, "high": 2}
@@ -62,6 +62,7 @@ ALLERGENS = {
     "shellfish", "pine_nut",                     # 식품 등의 표시기준 알레르기 유발물질
     "sesame", "tree_nut",                        # not mandatory in Korea
 }
+MANDATORY_ALLERGENS = ALLERGENS - {"sesame", "tree_nut"}
 
 
 @dataclass(frozen=True)
@@ -105,6 +106,7 @@ class Ontology:
     def __init__(self, path: Path = CSV_PATH, roots_path: Path = ROOTS_PATH):
         self.entries: List[Entry] = []
         self.index: Dict[str, Entry] = {}
+        self.learned: set = set()             # keys added by learn(), not from the CSV
         with open(path, encoding="utf-8", newline="") as f:
             for line_no, row in enumerate(csv.DictReader(f), start=2):
                 self._add(row, line_no)
@@ -150,6 +152,17 @@ class Ontology:
                 raise ValueError(f"line {line_no}: key {k!r} already maps to {self.index[k].key!r}")
             self.index[k] = e
         self.entries.append(e)
+
+    def learn(self, row: dict) -> Optional[Entry]:
+        """Adds an entry outside the CSV (src.learn: described by the model, stored in
+        learned.db). A key the ontology already knows is left alone: its own entry wins."""
+        e = self._entry({**row, "aliases": ""}, f"learned {row.get('key')!r}")
+        if e.key in self.index:
+            return None
+        self.index[e.key] = e
+        self.entries.append(e)
+        self.learned.add(e.key)
+        return e
 
     def asserted(self, r: Resolution) -> Optional[frozenset]:
         """Columns a root match actually states (the rest are ROOT_DEFAULTS
