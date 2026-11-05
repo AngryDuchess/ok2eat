@@ -35,6 +35,8 @@ If a word is unreadable, write [?] in its place. Combine the shots: when a list 
 
 Return JSON with:
 - product_name: the product name as printed, or "" if not visible.
+- maker: the manufacturer's company name as printed after 제조원 or 제조사, without the address. If no manufacturer is printed, the 수입원 or 판매원 company instead. "" if none is visible.
+- barcode: the digits printed under the barcode, with no spaces, if a barcode is visible. "" if there is no barcode or any of its digits is unreadable; never guess a digit.
 - ingredients: the full 원재료명 list as printed, keeping every bracket ( [ { and percentage. If the package has several components with their own lists (e.g. noodles and soup, or two items), give each as "component name: list" separated by " / ".
 - allergen_box: the allergen declaration exactly as printed, usually ending in 함유 (e.g. "밀, 대두, 우유 함유" or "알레르기성분: 밀, 대두 함유"). If there are several, join them with " / ". "" if none is printed.
 - facility_sentences: every sentence about shared manufacturing facilities or possible mixing (같은 제조시설, 혼입), each verbatim.
@@ -45,13 +47,15 @@ SCHEMA = {
     "type": "OBJECT",
     "properties": {
         "product_name": {"type": "STRING"},
+        "maker": {"type": "STRING"},
+        "barcode": {"type": "STRING"},
         "ingredients": {"type": "STRING"},
         "allergen_box": {"type": "STRING"},
         "facility_sentences": {"type": "ARRAY", "items": {"type": "STRING"}},
         "report_numbers": {"type": "ARRAY", "items": {"type": "STRING"}},
         "unreadable": {"type": "ARRAY", "items": {"type": "STRING"}},
     },
-    "required": ["product_name", "ingredients", "allergen_box", "facility_sentences", "report_numbers", "unreadable"],
+    "required": ["product_name", "maker", "barcode", "ingredients", "allergen_box", "facility_sentences", "report_numbers", "unreadable"],
 }
 
 
