@@ -1,9 +1,9 @@
-// The app's only writable data: data/links.db (gitignored, created on first use).
-// When a scanned barcode isn't in our data, the shopper can still find the product
-// (by its 품목보고번호 or by name); the barcode → product link is kept so the next
-// scan finds it. Nothing about the person is stored: only the barcode, the product,
-// how it was matched and when. Links stay "unconfirmed" until the reviewer confirms
-// or rejects them on /review. app.db is rebuilt by the export, so links live here.
+// Barcode → product links made in the former miss flow: data/links.db (gitignored).
+// The shopper found the product by its 품목보고번호 or by name, and the link was kept so
+// the next scan finds it. Nothing about the person is stored: only the barcode, the
+// product, how it was matched and when. Links stay "unconfirmed" until the reviewer
+// confirms or rejects them on /review. app.db is rebuilt by the export, so links live
+// here. Label scans of products we don't have are kept in scans.db (./scans.ts).
 import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 
@@ -19,22 +19,15 @@ export interface LinkRow {
   reviewed: string | null;
 }
 
-export interface MissRow {
-  code: string;
-  count: number;
-  first_seen: string;
-  last_seen: string;
-}
-
 let db: DatabaseSync | null = null;
 function open(): DatabaseSync {
   if (!db) {
     db = new DatabaseSync(join(process.cwd(), "data", "links.db"));
+    // misses held only a barcode and a count, nothing to review: label scans replace them
     db.exec(`
       CREATE TABLE IF NOT EXISTS links (code TEXT, product_id TEXT, method TEXT, status TEXT,
         created TEXT, reviewed TEXT, PRIMARY KEY (code, product_id));
-      CREATE TABLE IF NOT EXISTS misses (code TEXT PRIMARY KEY, count INTEGER,
-        first_seen TEXT, last_seen TEXT);`);
+      DROP TABLE IF EXISTS misses;`);
   }
   return db;
 }
@@ -45,12 +38,6 @@ const now = () => new Date().toISOString().slice(0, 19).replace("T", " ");
 export function linksFor(code: string): LinkRow[] {
   return open().prepare("SELECT * FROM links WHERE code = ? AND status <> 'rejected' ORDER BY created")
     .all(code) as unknown as LinkRow[];
-}
-
-export function logMiss(code: string): void {
-  const t = now();
-  open().prepare(`INSERT INTO misses VALUES (?, 1, ?, ?)
-    ON CONFLICT (code) DO UPDATE SET count = count + 1, last_seen = excluded.last_seen`).run(code, t, t);
 }
 
 /** Adds an unconfirmed link; an existing one (including a rejected one) is left as it is. */
@@ -66,16 +53,13 @@ export function reviewLink(code: string, productId: string, status: "confirmed" 
     .run(status, now(), code, productId).changes > 0;
 }
 
-/** For /review: links waiting for a decision, recent decisions, and barcodes nobody has linked yet. */
-export function reviewQueue(): { pending: LinkRow[]; reviewed: LinkRow[]; misses: MissRow[] } {
+/** For /review: links waiting for a decision, and recent decisions. */
+export function reviewQueue(): { pending: LinkRow[]; reviewed: LinkRow[] } {
   const d = open();
   return {
     pending: d.prepare("SELECT * FROM links WHERE status = 'unconfirmed' ORDER BY created DESC")
       .all() as unknown as LinkRow[],
     reviewed: d.prepare("SELECT * FROM links WHERE status <> 'unconfirmed' ORDER BY reviewed DESC LIMIT 50")
       .all() as unknown as LinkRow[],
-    misses: d.prepare(`SELECT * FROM misses m WHERE NOT EXISTS
-        (SELECT 1 FROM links l WHERE l.code = m.code AND l.status <> 'rejected')
-      ORDER BY m.count DESC, m.last_seen DESC LIMIT 200`).all() as unknown as MissRow[],
   };
 }

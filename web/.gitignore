@@ -47,9 +47,12 @@ next-env.d.ts
 /data/reports.tmp
 /public/zxing/
 
-# written by the app at runtime: barcode links made in the miss flow, and missed barcodes
+# written by the app at runtime: barcode links made in the miss flow, learned ingredients,
+# and label scans kept for review with their photos
 /data/links.db*
 /data/learned.db*
+/data/scans.db*
+/data/scan-photos/
 
 # dev https certificate (scripts/dev-https.mjs)
 /certificates/

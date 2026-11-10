@@ -98,7 +98,7 @@ export default function ProductView() {
 
 /** A report-based result that isn't a clear 안전: the package label may settle it (allergen box, sub-ingredients). */
 function ScanLabel({ product, code, overall }: { product: Product; code: string; overall: Overall }) {
-  if (overall === "안전" || product.source === "label") return null;
+  if (overall === "안전" || product.source === "label" || product.source === "scan") return null;
   const href = `/label?id=${encodeURIComponent(product.id)}${code ? `&code=${encodeURIComponent(code)}` : ""}`;
   return (
     <Link href={href}
@@ -115,10 +115,12 @@ function ScanLabel({ product, code, overall }: { product: Product; code: string;
   );
 }
 
-export function Result({ product, verdict, profile, meta, records, crossContact }: {
+export function Result({ product, verdict, profile, meta: base, records, crossContact }: {
   product: Product; verdict: Verdict; profile: Profile; meta: Meta; records?: ReactNode;
   crossContact?: string[]; // the label's shared-facility sentences
 }) {
+  // an approved label scan carries the ingredients learned when it was read
+  const meta = product.entries ? { ...base, entries: { ...base.entries, ...product.entries } } : base;
   const s = summarise(product, verdict, profile, meta, crossContact);
   const shown = displayed(verdict.overall);
   const { completeness: c } = verdict;
@@ -255,7 +257,8 @@ export function Result({ product, verdict, profile, meta, records, crossContact 
         <p className="mt-2 text-xs text-faint">
           {product.reportNo && <>품목제조보고번호 {product.reportNo} · </>}
           {product.barcodes?.length ? <>barcode {product.barcodes.join(", ")} · </> : null}
-          {product.source === "label" ? "read from the package label" : <>data generated {meta.generated}</>}
+          {product.source === "label" || product.source === "scan"
+            ? "read from the package label" : <>data generated {meta.generated}</>}
         </p>
       </details>
     </div>
@@ -414,6 +417,9 @@ function sourceLine(p: Product): string {
     ? `${p.updated.slice(0, 4)}-${p.updated.slice(4, 6)}-${p.updated.slice(6, 8)}` : "";
   if (p.source === "label") {
     return "Ingredients from the package label you photographed or typed. Check that it matches the package.";
+  }
+  if (p.source === "scan") {
+    return `Ingredients from the package label, photographed by a shopper and checked by our team${date && ` (${date})`}.`;
   }
   if (p.source === "foodqr") {
     return `Ingredients from the product's label via MFDS 푸드QR${date && `, label valid from ${date}`}`;

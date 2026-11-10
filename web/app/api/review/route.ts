@@ -1,15 +1,10 @@
 import { getProduct } from "@/lib/server/db";
 import { reviewLink, reviewQueue, type LinkRow } from "@/lib/server/links";
+import { reviewer } from "@/lib/server/reviewer";
+import { approveScan, rejectScan, scanQueue } from "@/lib/server/scans";
 
-// The reviewer's page. With REVIEW_TOKEN set (web/.env.local) it needs that token in
-// the x-review-token header; without it, only requests to localhost are allowed, so a
-// phone on the LAN can scan but can't review.
-function allowed(request: Request): boolean {
-  const token = process.env.REVIEW_TOKEN;
-  if (token) return request.headers.get("x-review-token") === token;
-  const host = (request.headers.get("host") ?? "").replace(/:\d+$/, "");
-  return host === "localhost" || host === "127.0.0.1" || host === "[::1]";
-}
+// The reviewer's page (lib/server/reviewer.ts says who may use it): label scans of
+// products we don't have, and barcode links from the former miss flow.
 
 const withProduct = (l: LinkRow) => {
   const p = getProduct(l.product_id);
@@ -17,15 +12,25 @@ const withProduct = (l: LinkRow) => {
 };
 
 export async function GET(request: Request) {
-  if (!allowed(request)) return Response.json({ error: "forbidden" }, { status: 403 });
+  if (!reviewer(request)) return Response.json({ error: "forbidden" }, { status: 403 });
   const q = reviewQueue();
-  return Response.json({ pending: q.pending.map(withProduct), reviewed: q.reviewed.map(withProduct), misses: q.misses });
+  return Response.json({
+    scans: scanQueue(),
+    links: { pending: q.pending.map(withProduct), reviewed: q.reviewed.map(withProduct) },
+  });
 }
 
+/** {scan: id, action: "approve" | "reject"}, or {code, productId, action: "confirm" | "reject"} for a link */
 export async function POST(request: Request) {
-  if (!allowed(request)) return Response.json({ error: "forbidden" }, { status: 403 });
+  if (!reviewer(request)) return Response.json({ error: "forbidden" }, { status: 403 });
   const body = await request.json().catch(() => null) as
-    { code?: unknown; productId?: unknown; action?: unknown } | null;
+    { scan?: unknown; code?: unknown; productId?: unknown; action?: unknown } | null;
+  if (Number.isInteger(body?.scan)) {
+    const id = body!.scan as number;
+    if (body!.action === "approve") return Response.json({ ok: approveScan(id) });
+    if (body!.action === "reject") return Response.json({ ok: rejectScan(id) });
+    return Response.json({ error: "invalid" }, { status: 400 });
+  }
   const status = body?.action === "confirm" ? "confirmed" : body?.action === "reject" ? "rejected" : null;
   if (!status || typeof body?.code !== "string" || typeof body?.productId !== "string") {
     return Response.json({ error: "invalid" }, { status: 400 });

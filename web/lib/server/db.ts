@@ -9,6 +9,7 @@ import { canonicalBarcode } from "../barcode";
 import { makerKey } from "../resolve";
 import type { Meta, Product, RawItem, SearchHit } from "../types";
 import { linksFor } from "./links";
+import { approvedFor, approvedScan } from "./scans";
 
 let db: DatabaseSync | null = null;
 function open(): DatabaseSync {
@@ -50,9 +51,10 @@ function toProduct(r: ProductRow): Product {
   };
 }
 
-/** A product by id: app.db first, then the full report set. */
+/** A product by id: an approved label scan ("scan:<id>"), else app.db first, then the full report set. */
 export function getProduct(id: string): Product | undefined {
-  const r = open().prepare(`SELECT ${PRODUCT_COLUMNS} FROM products WHERE id = ?`).get(id) as
+  if (id.startsWith("scan:")) return approvedScan(id);
+  const r =open().prepare(`SELECT ${PRODUCT_COLUMNS} FROM products WHERE id = ?`).get(id) as
     ProductRow | undefined;
   if (r) return { ...toProduct(r), barcodes: barcodesOf(r.id) };
   const rr = openReports()?.prepare(`SELECT ${PRODUCT_COLUMNS} FROM products WHERE id = ?`).get(id) as
@@ -136,7 +138,8 @@ export function lookupReport(number: string): Product[] {
 
 /** Every product record a scanned code reaches, with its items: one code often reaches
  *  several factory reports, a reformulation or related products (lib/resolve.ts decides
- *  which one the shopper is holding), plus links made in the miss flow. */
+ *  which one the shopper is holding), plus links made in the miss flow and the label
+ *  scan the reviewer approved for it. */
 export function lookupBarcode(code: string): Product[] {
   const c = canonicalBarcode(code);
   const ids = (open().prepare("SELECT DISTINCT product_id FROM barcodes WHERE code = ? ORDER BY product_id")
@@ -147,6 +150,8 @@ export function lookupBarcode(code: string): Product[] {
     const p = getProduct(l.product_id);
     if (p) products.push({ ...p, link: { method: l.method, status: l.status as "unconfirmed" | "confirmed" } });
   }
+  const scan = approvedFor(c);
+  if (scan) products.push(scan);
   return products;
 }
 

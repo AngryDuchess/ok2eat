@@ -44,10 +44,11 @@ export function lookupBarcode(code: string): Promise<Product[]> {
 
 // --- label text (app/label) ---
 
-/** Assesses pasted label text; "service" when the Python assess service isn't running. */
-export async function assessLabel(text: string): Promise<LabelResult | "service"> {
+/** Assesses pasted label text; "service" when the Python assess service isn't running.
+ *  `scanId`: the text corrects a photo read kept for review (PhotoResult.scanId). */
+export async function assessLabel(text: string, scanId?: number): Promise<LabelResult | "service"> {
   const r = await fetch("/api/assess", {
-    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }),
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, scanId }),
   });
   if (r.status === 503) return "service";
   if (!r.ok) throw new Error(`assess: HTTP ${r.status}`);
@@ -57,11 +58,12 @@ export async function assessLabel(text: string): Promise<LabelResult | "service"
 /** Reads label photos (base64 JPEGs, all of one package): "service" when the Python
  *  service isn't running, "busy" when the vision model is overloaded or too slow,
  *  "model" when it can't be reached or refuses the photos. */
-/** `code`: the barcode the shopper scanned, when it wasn't in our data. */
-export async function readLabelPhotos(images: string[], code = ""):
+/** `code`: the barcode the shopper scanned, when it wasn't in our data. `refine`: the label of a
+ *  product we have, so the read isn't kept for review. */
+export async function readLabelPhotos(images: string[], code = "", refine = false):
   Promise<PhotoResult | "service" | "busy" | "model"> {
   const r = await fetch("/api/read", {
-    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ images, code }),
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ images, code, refine }),
   });
   if (r.status === 503) return "service";
   if (r.status === 502) return ((await r.json()) as { error?: string }).error === "busy" ? "busy" : "model";

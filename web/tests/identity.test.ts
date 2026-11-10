@@ -1,7 +1,7 @@
 // Which product a label scan is (lib/identity.ts): barcode, then report number, then
 // Open Food Facts, then the printed name and maker; and the label's list against the record's.
 import { describe, expect, it, vi } from "vitest";
-import { compareLists, identify, type Lookups } from "../lib/identity";
+import { compareLists, identify, keepForReview, type Lookups } from "../lib/identity";
 import type { Product, RawItem, ReadFields } from "../lib/types";
 
 const item = (r: string, key?: string, extra: Partial<RawItem> = {}): RawItem =>
@@ -88,5 +88,16 @@ describe("compareLists", () => {
     expect(compareLists(label, record)).toEqual({
       same: false, added: ["백설탕", "해물페이스트"], missing: ["물엿", "탄산수소나트륨"],
     });
+  });
+});
+
+describe("keepForReview", () => {
+  const rec = product("rec", []);
+  it("keeps scans of products we don't have, and report matches that bring a new barcode", () => {
+    expect(keepForReview({ kind: "unsure", via: "label", name: "", maker: "" })).toBe(true);
+    expect(keepForReview({ kind: "named", via: "openfoodfacts", name: "a", maker: "b", barcode: EAN })).toBe(true);
+    expect(keepForReview({ kind: "matched", via: "report", name: "a", maker: "b", barcode: EAN, record: rec })).toBe(true);
+    expect(keepForReview({ kind: "matched", via: "report", name: "a", maker: "b", record: rec })).toBe(false);
+    expect(keepForReview({ kind: "matched", via: "barcode", name: "a", maker: "b", barcode: EAN, record: rec })).toBe(false);
   });
 });
