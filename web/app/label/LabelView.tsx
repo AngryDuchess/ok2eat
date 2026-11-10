@@ -49,7 +49,7 @@ export default function LabelView() {
 
   const read = () => {
     setState({ status: "reading", since: Date.now() });
-    readLabelPhotos(shots, known ? "" : code).then(
+    readLabelPhotos(shots, known ? "" : code, !!id).then(
       (r) => {
         if (typeof r === "string") return failed(r);
         setText(r.text);
@@ -62,7 +62,7 @@ export default function LabelView() {
   /** Checks typed text, or the photo's text after the shopper corrected it. */
   const check = (t: string, photo?: PhotoResult) => {
     setState({ status: "checking" });
-    assessLabel(t).then(
+    assessLabel(t, photo?.scanId).then(
       (r) => (typeof r === "string" ? failed(r) : setState({ status: "ready", result: r, photo })),
       () => setState({ status: "error" }),
     );
