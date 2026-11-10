@@ -288,10 +288,12 @@ function nextAction(product: Product, overall: Overall, gaps: GapGroup[], profil
     return parts.join(" ");
   }
   if (overall === "주의") {
-    parts.push("The package's ingredient list sometimes names the source (for example 식물성, vegetable); " +
-      "if it doesn't, the maker can tell you.");
+    parts.push(product.source === "scan"
+      ? "The label doesn't name the source; the maker can tell you."
+      : "The package's ingredient list sometimes names the source (for example 식물성, vegetable); " +
+        "if it doesn't, the maker can tell you.");
   } else if (gaps.some((g) => g.kind === "category")) {
-    parts.push(product.source === "foodqr"
+    parts.push(product.source === "foodqr" || product.source === "scan"
       ? "Some ingredients are listed only by category; the package may give their contents."
       : "The maker's report lists some ingredients only by category; the package label is often more detailed.");
   } else {
