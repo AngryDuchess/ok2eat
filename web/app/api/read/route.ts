@@ -1,8 +1,10 @@
+import { after } from "next/server";
 import { canonicalBarcode, validBarcode } from "@/lib/barcode";
 import { identify, keepForReview, type Identity } from "@/lib/identity";
 import { lookupBarcode, lookupReport } from "@/lib/server/db";
 import { callService, reportsFor } from "@/lib/server/label";
 import { openFoodFacts } from "@/lib/server/openfoodfacts";
+import { checkScan } from "@/lib/server/review";
 import { saveScan } from "@/lib/server/scans";
 import type { PhotoResult, ReadFields } from "@/lib/types";
 
@@ -53,6 +55,8 @@ export async function POST(request: Request) {
   const identity = await identify(fields, result.product, result.label.reportNumbers,
     { barcode: lookupBarcode, report: lookupReport, openFoodFacts });
   const scanId = !refine && keepForReview(identity) ? keep(identity, result, fields, images as string[]) : undefined;
+  // the reviewer's second look runs once the shopper has the answer
+  if (scanId !== undefined) after(() => checkScan(scanId));
   return Response.json({ ...result, reports: reportsFor(result.label), identity, scanId } satisfies PhotoResult);
 }
 
