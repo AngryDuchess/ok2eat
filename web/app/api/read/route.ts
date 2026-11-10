@@ -1,9 +1,10 @@
 import { canonicalBarcode, validBarcode } from "@/lib/barcode";
-import { identify } from "@/lib/identity";
+import { identify, keepForReview, type Identity } from "@/lib/identity";
 import { lookupBarcode, lookupReport } from "@/lib/server/db";
 import { callService, reportsFor } from "@/lib/server/label";
 import { openFoodFacts } from "@/lib/server/openfoodfacts";
-import type { PhotoResult } from "@/lib/types";
+import { saveScan } from "@/lib/server/scans";
+import type { PhotoResult, ReadFields } from "@/lib/types";
 
 // Label photos → Gemini transcription → the same parser and rules as /api/assess
 // (pipeline/src/serve.py POST /read). The browser scales photos down first.
@@ -14,14 +15,17 @@ const MAX_CHARS = 20 * 1024 * 1024;
 // "busy") arrives instead of a dropped connection.
 export const maxDuration = 180;
 
-/** POST {images: [base64 JPEG], code?: scanned barcode not in our data} → PhotoResult; 503 service down,
- *  502 {error: "busy"} model overloaded or too slow, 502 {error: "model"} model unreachable. */
+/** POST {images: [base64 JPEG], code?: scanned barcode not in our data, refine?: true when checking the
+ *  label of a product we have} → PhotoResult; 503 service down, 502 {error: "busy"} model overloaded or
+ *  too slow, 502 {error: "model"} model unreachable. A product we don't have is kept for review. */
 export async function POST(request: Request) {
   let images: unknown;
   let code = "";
+  let refine = false;
   try {
     const body = await request.json();
     images = body.images;
+    refine = body.refine === true;
     if (typeof body.code === "string" && validBarcode(canonicalBarcode(body.code))) code = canonicalBarcode(body.code);
   } catch {
     return Response.json({ error: "expected JSON {images}" }, { status: 400 });
@@ -48,5 +52,17 @@ export async function POST(request: Request) {
   const fields = code ? { ...result.read.fields, barcode: code } : result.read.fields;
   const identity = await identify(fields, result.product, result.label.reportNumbers,
     { barcode: lookupBarcode, report: lookupReport, openFoodFacts });
-  return Response.json({ ...result, reports: reportsFor(result.label), identity } satisfies PhotoResult);
+  const scanId = !refine && keepForReview(identity) ? keep(identity, result, fields, images as string[]) : undefined;
+  return Response.json({ ...result, reports: reportsFor(result.label), identity, scanId } satisfies PhotoResult);
+}
+
+/** Saves the read for review; the shopper's result never waits on it or fails because of it. */
+function keep(identity: Identity, result: Omit<PhotoResult, "reports" | "identity">, fields: ReadFields,
+  images: string[]): number | undefined {
+  try {
+    return saveScan({ identity, text: result.text, fields, product: result.product, entries: result.entries, images });
+  } catch (e) {
+    console.error("saving the scan for review failed:", e);
+    return undefined;
+  }
 }
