@@ -26,6 +26,13 @@ Ingredients the ontology doesn't know are described by the model and learned
 (src.learn, web/data/learned.db) before the verdict, within LEARN_BUDGET seconds;
 if that fails they stay gaps. `entries` gives the web their names and notes, which
 the app's meta doesn't have.
+POST /check   {"images": [...], "fields": {product_name, maker, barcode, ingredients, allergen_box}}
+    → {"same_package", "flags": [{field, read, printed, problem}], "recommendation", "reason", "seconds"}
+    A second look at a saved read for the reviewer (src.check); 502 as for /read.
+GET  /learned → {"pending": [rows], "reviewed": [rows]}   learned.db, for /review
+POST /learned {"key", "action": "confirm" | "reject", "values"?: {en, kind, allergens: [..], animal,
+    pork, alcohol, vegetarian, vegan, halal, note}} → {"ok": true}; 400 {"error"} for a bad value.
+    Applied to the running ontology at once, so the next scan uses it.
 GET /health → {"ok": true}
 
 Label text exists only at scan time, which is why this runs live (the rest of
@@ -42,6 +49,7 @@ import threading
 from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from src.check import check_read
 from src.export import (FIXTURE_PROFILES, FIXTURES, Tables, meta, product_json, profile_json,
                         verdict_json)
 from src.judge import ALL_RULES, aggregate
@@ -155,12 +163,18 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/health":
             self._send(200, {"ok": True})
+        elif self.path == "/learned" and LEARNED is not None:
+            self._send(200, LEARNED.queue())
         else:
             self._send(404, {"error": "not found"})
 
     def do_POST(self):
         if self.path == "/read":
             return self._read()
+        if self.path == "/check":
+            return self._check()
+        if self.path == "/learned":
+            return self._learned()
         if self.path != "/assess":
             return self._send(404, {"error": "not found"})
         n = int(self.headers.get("Content-Length") or 0)
@@ -193,6 +207,41 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(400, {"error": "images must be JPEG or PNG photos"})
         text = as_label_text(read["fields"])
         self._send(200, {"read": read, "text": text, **assess_text(text)})
+
+    def _check(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        if not 0 < n <= MAX_READ_BODY:
+            return self._send(413 if n else 400, {"error": f"body must be 1 byte to {MAX_READ_BODY >> 20} MB"})
+        try:
+            body = json.loads(self.rfile.read(n))
+        except ValueError:
+            body = None
+        images = decode_images(body)
+        if isinstance(images, str) or not isinstance(body.get("fields"), dict):
+            return self._send(400, {"error": images if isinstance(images, str) else "expected fields"})
+        try:
+            jpegs = [jpeg_b64(io.BytesIO(b), LONG_SIDE) for b in images]
+            out = check_read(jpegs, body["fields"], self.model, api_key(), READ_BUDGET)
+        except ReadError as e:
+            print(f"check failed: {e}", flush=True)
+            return self._send(502, {"error": "busy" if e.busy else "model", "detail": str(e)[:300]})
+        except OSError:
+            return self._send(400, {"error": "images must be JPEG or PNG photos"})
+        self._send(200, out)
+
+    def _learned(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        if not 0 < n <= MAX_BODY or LEARNED is None:
+            return self._send(400, {"error": "body must be 1 byte to 64 KB"})
+        try:
+            body = json.loads(self.rfile.read(n))
+            key, action, values = body["key"], body["action"], body.get("values")
+        except (ValueError, KeyError, TypeError):
+            return self._send(400, {"error": 'expected JSON {"key", "action"}'})
+        if not isinstance(key, str) or (values is not None and not isinstance(values, dict)):
+            return self._send(400, {"error": "bad key or values"})
+        error = LEARNED.review(ONTO, key, action, values)
+        self._send(400 if error else 200, {"error": error} if error else {"ok": True})
 
     def log_message(self, fmt, *args):      # one short line per request
         print(f"{self.address_string()} {fmt % args}", flush=True)
