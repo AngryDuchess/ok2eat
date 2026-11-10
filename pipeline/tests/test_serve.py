@@ -13,6 +13,8 @@ from src.label_vision import ReadError, as_label_text
 # Gemini's fields for 치토스 (label_photos product 16), as the benchmark read them.
 FIELDS = {
     "product_name": "치토스 스모키바베큐맛",
+    "maker": "롯데웰푸드(주)",
+    "barcode": "8801062318179",
     "ingredients": "옥수수그릿츠(옥수수(호주산)), 식물성유지(팜올레인유(말레이시아산)), 쌀, 활성밀글루텐",
     "allergen_box": "대두, 달걀, 닭고기, 밀 함유",
     "facility_sentences": ["우유, 땅콩, 새우, 돼지고기, 토마토 혼입 가능"],

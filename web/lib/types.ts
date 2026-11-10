@@ -1,4 +1,5 @@
 // Shapes of the files written by pipeline/src/export.py.
+import type { Identity } from "./identity";
 
 export type Level = "violation" | "possible" | "gap" | "note";
 export type Overall = "회피" | "주의" | "확인 불가" | "안전";
@@ -122,6 +123,8 @@ export interface LabelResult {
 /** What the vision model transcribed from label photos (pipeline/src/label_vision.py). */
 export interface ReadFields {
   product_name: string;
+  maker?: string; // 제조원 (else 수입원/판매원) as printed; reads cached before M3 don't have it
+  barcode?: string; // the digits under the barcode, "" if none or unreadable; likewise
   ingredients: string;
   allergen_box: string;
   facility_sentences: string[];
@@ -133,4 +136,6 @@ export interface ReadFields {
 export interface PhotoResult extends LabelResult {
   read: { fields: ReadFields; seconds: number; cached: boolean };
   text: string;
+  /** Which product this is (lib/identity.ts) */
+  identity: Identity;
 }

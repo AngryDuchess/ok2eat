@@ -6,6 +6,7 @@ import LabelCamera from "@/components/LabelCamera";
 import ProfileBar from "@/components/ProfileBar";
 import ScanModes from "@/components/ScanModes";
 import { assessLabel, loadMeta, loadProduct, readLabelPhotos } from "@/lib/data";
+import { compareLists } from "@/lib/identity";
 import { useProfile } from "@/lib/profile";
 import type { LabelResult, Meta, PhotoResult, Product } from "@/lib/types";
 import { judgeProduct } from "@/lib/verdict";
@@ -22,7 +23,8 @@ type State =
   | { status: "ready"; result: LabelResult; photo?: PhotoResult };
 
 /** Ingredients mode: photograph the package label (or paste its text) and check it against the profile.
- *  /label?id=<record>[&code=<barcode>] checks the label of a product found by barcode or search. */
+ *  /label?id=<record>[&code=<barcode>] checks the label of a product found by barcode or search;
+ *  /label?code=<barcode> alone: a scanned barcode that isn't in our data. */
 export default function LabelView() {
   const params = useSearchParams();
   const id = params.get("id") ?? "";
@@ -34,6 +36,7 @@ export default function LabelView() {
   const [shots, setShots] = useState<string[]>([]);
   const [text, setText] = useState("");
   const [state, setState] = useState<State>({ status: "idle" });
+  const [front, setFront] = useState(false); // asked for a front photo: the label shots didn't say which product
 
   useEffect(() => {
     loadMeta().then(setMeta, () => setState({ status: "error" }));
@@ -46,7 +49,7 @@ export default function LabelView() {
 
   const read = () => {
     setState({ status: "reading", since: Date.now() });
-    readLabelPhotos(shots).then(
+    readLabelPhotos(shots, known ? "" : code).then(
       (r) => {
         if (typeof r === "string") return failed(r);
         setText(r.text);
@@ -75,6 +78,7 @@ export default function LabelView() {
           type="button"
           onClick={() => {
             if (photo) setShots([]);
+            setFront(false);
             setState({ status: "idle" });
           }}
           className="text-sm text-accent hover:underline"
@@ -87,6 +91,12 @@ export default function LabelView() {
           records={
             <>
               {known && <RefineNote known={known} code={code} />}
+              {!known && photo && (
+                <IdentityNote photo={photo} label={result.product} onFront={() => {
+                  setFront(true);
+                  setState({ status: "idle" });
+                }} />
+              )}
               <WhatWeRead label={result.label} reports={result.reports} />
               {photo && <ReadText text={text} onText={setText} onCheck={() => check(text, photo)} />}
             </>
@@ -101,6 +111,11 @@ export default function LabelView() {
       <ProfileBar />
       <ScanModes mode="ingredients" />
       <h1 className="text-2xl font-bold text-navy">{known ? "Check the label" : "Read an ingredient label"}</h1>
+      {code && !id && (
+        <p className="rounded-lg border border-line bg-card px-4 py-3 text-sm text-ink">
+          Barcode {code} isn&apos;t in our data yet. Photograph the ingredient label and we&apos;ll check it.
+        </p>
+      )}
       {known ? (
         <p className="text-sm text-muted">
           Photograph the back of <span className="font-semibold text-ink">{known.name}</span>: the ingredient list
@@ -111,6 +126,12 @@ export default function LabelView() {
         <p className="text-sm text-muted">
           Photograph the back of the package: the ingredient list (원재료명), the allergen box (…함유) and, if you can,
           the 품목보고번호.
+        </p>
+      )}
+
+      {front && state.status !== "reading" && (
+        <p className="rounded-lg border-2 border-accent px-4 py-3 text-sm text-ink">
+          Add a photo of the front of the package, then read again. Your label photos are kept.
         </p>
       )}
 
@@ -168,12 +189,61 @@ export default function LabelView() {
   );
 }
 
-/** The label's ingredients under the identity of the product being refined, or the name read off the photo. */
+/** The label's ingredients under the identity of the product being refined, or of the product the photos show. */
 function withIdentity(p: Product, known: Product | null, photo?: PhotoResult): Product {
   if (known) {
     return { ...p, name: known.name, maker: known.maker, category: known.category, barcodes: known.barcodes };
   }
-  return photo?.read.fields.product_name ? { ...p, name: photo.read.fields.product_name } : p;
+  if (!photo) return p;
+  const { record } = photo.identity;
+  if (record) {
+    return { ...p, name: photo.identity.name, maker: record.maker, category: record.category, barcodes: record.barcodes };
+  }
+  const { name, maker, barcode } = photo.identity;
+  return { ...p, name: name || p.name, maker: maker || p.maker, barcodes: barcode ? [barcode] : p.barcodes };
+}
+
+/** Which product the photos show: the maker's report it matches, and whether the two ingredient
+ *  lists agree; or a request for the front when the label shots didn't say. */
+function IdentityNote({ photo, label, onFront }: { photo: PhotoResult; label: Product; onFront: () => void }) {
+  const { kind, record } = photo.identity;
+  if (kind === "unsure") {
+    return (
+      <section className="space-y-2 rounded-lg border-2 border-accent px-4 py-3 text-sm">
+        <p className="font-semibold text-ink">Which product is this?</p>
+        <p className="text-ink">
+          The label photos don&apos;t show the product&apos;s name and maker. Add a photo of the front so we can
+          tell which product this is.
+        </p>
+        <button type="button" onClick={onFront}
+          className="rounded-lg bg-accent px-4 py-2 font-semibold text-white hover:bg-navy">
+          Add a front photo
+        </button>
+      </section>
+    );
+  }
+  if (!record) return null;
+  const diff = compareLists(label, record);
+  const u = record.updated;
+  const date = u && u.length >= 8 ? ` (updated ${u.slice(0, 4)}-${u.slice(4, 6)}-${u.slice(6, 8)})` : "";
+  const report = (
+    <Link href={`/product?id=${encodeURIComponent(record.id)}`} className="text-accent hover:underline">
+      the maker&apos;s report{date}
+    </Link>
+  );
+  return (
+    <section className="space-y-1 rounded-lg border border-line bg-card px-4 py-3 text-sm text-ink">
+      {diff.same ? (
+        <p>The ingredient list matches {report}.</p>
+      ) : (
+        <>
+          <p>The ingredient list differs from {report}. The result above is from the package label.</p>
+          {diff.added.length > 0 && <p><span className="text-muted">Only on the label:</span> {diff.added.join(", ")}</p>}
+          {diff.missing.length > 0 && <p><span className="text-muted">Only in the report:</span> {diff.missing.join(", ")}</p>}
+        </>
+      )}
+    </section>
+  );
 }
 
 function Reading({ since, shots }: { since: number; shots: number }) {
