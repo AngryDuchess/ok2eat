@@ -72,4 +72,52 @@ describe("scans", () => {
     expect(photoFiles(id)).toEqual([false, false]);
     expect(scans.approvedFor("8801043014830")).toBeUndefined();
   });
+
+  // M5: the second look, reviewer edits, and two agreeing reads approved without the reviewer
+  const items = (...keys: string[]) => keys.map((k) => ({ r: k, h: [], m: [[k, "exact", k, "high"]] })) as Product["items"];
+  const clean = { same_package: true, flags: [], recommendation: "approve" as const, reason: "matches", seconds: 1 };
+  const read = (barcode: string, its: Product["items"]) => scans.saveScan({
+    identity: identity(barcode), text: "원재료명", fields, product: { ...product, items: its }, images: [photo],
+  });
+
+  it("approves a read automatically when an earlier one agrees and both checked clean", () => {
+    const code = "8801117752804";
+    const a = read(code, items("소맥분", "설탕"));
+    scans.setCheck(a, clean);
+    expect(scans.autoApprove(a)).toBeUndefined(); // one read alone isn't enough
+    const b = read(code, items("설탕", "소맥분"));
+    scans.setCheck(b, clean);
+    expect(scans.autoApprove(b)).toBe(b);
+    const decided = scans.scanQueue().reviewed.find((s) => s.id === b)!;
+    expect(decided).toMatchObject({ status: "approved", decided_by: "auto" });
+    expect(scans.approvedFor(code)?.id).toBe(`scan:${b}`);
+  });
+
+  it("doesn't when the reads differ, a check flagged something, or the read was corrected", () => {
+    const code = "8801019606557";
+    const a = read(code, items("소맥분", "설탕"));
+    scans.setCheck(a, clean);
+    const b = read(code, items("소맥분", "포도당"));
+    scans.setCheck(b, clean);
+    expect(scans.autoApprove(b)).toBeUndefined();
+    const c = read(code, items("소맥분", "설탕"));
+    scans.setCheck(c, { ...clean, recommendation: "fix", flags: [{ field: "ingredients", read: "설탕", printed: "설탕A", problem: "x" }] });
+    expect(scans.autoApprove(c)).toBeUndefined();
+    const d = read(code, items("소맥분", "설탕"));
+    scans.setCheck(d, clean);
+    scans.correctScan(d, "원재료명: 소맥분, 설탕", { ...product, items: items("소맥분", "설탕") });
+    expect(scans.autoApprove(d)).toBeUndefined();
+    scans.setCheck(a, { failed: "no answer in time" });
+    expect(scans.scanQueue().pending.find((s) => s.id === a)?.check).toEqual({ failed: "no answer in time" });
+  });
+
+  it("keeps the reviewer's edit, which approval then uses", () => {
+    const id = read("", items("소맥분"));
+    expect(scans.forCheck(id)?.images).toHaveLength(1);
+    expect(scans.editScan(id, { name: "새우깡 블랙", maker: "농심", text: "원재료명: 소맥분, 새우", product: { ...product, items: items("소맥분", "새우") } })).toBe(true);
+    expect(scans.pendingText(id)).toBe("원재료명: 소맥분, 새우");
+    expect(scans.approveScan(id)).toBe(true);
+    expect(scans.approvedScan(`scan:${id}`)).toMatchObject({ name: "새우깡 블랙", items: items("소맥분", "새우") });
+    expect(scans.forCheck(id)).toBeUndefined(); // decided: no photos, nothing to check
+  });
 });
