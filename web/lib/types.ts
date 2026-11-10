@@ -135,6 +135,16 @@ export interface ReadFields {
   unreadable: string[]; // parts the model couldn't read: cut off, glare, out of frame
 }
 
+/** The second look at a saved read, for the reviewer (pipeline/src/check.py). */
+export interface ReadCheck {
+  same_package: boolean;
+  flags: { field: "product_name" | "maker" | "barcode" | "ingredients" | "allergen_box"; read: string;
+    printed: string; problem: string }[];
+  recommendation: "approve" | "fix" | "reject";
+  reason: string;
+  seconds: number;
+}
+
 /** Label photos read and assessed (app/api/read): `text` is the label text that was checked. */
 export interface PhotoResult extends LabelResult {
   read: { fields: ReadFields; seconds: number; cached: boolean };
