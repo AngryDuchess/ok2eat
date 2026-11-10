@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from src import learn
+from src import check, learn
 from src.judge import ALL_RULES, AVOID, CAUTION, SAFE, UNVERIFIED, Profile, aggregate
 from src.label import assess_label, read_label, unknown_items
 from src.ontology import Ontology
@@ -120,6 +120,71 @@ class LearnTest(unittest.TestCase):
         self.assertEqual(self.describe(), ["크림익스트랙트", "모링가잎"])
         stored = {k for (k,) in self.learned.db.execute("SELECT key FROM ingredients")}
         self.assertNotIn("전지분골드", stored)
+
+    # review (M5): the reviewer's decisions reach the running ontology
+
+    def values(self, **kw):
+        base = {"en": "moringa leaf", "kind": "ingredient", "allergens": [], "animal": "no", "pork": "no",
+                "alcohol": "no", "vegetarian": "yes", "vegan": "yes", "halal": "none_known", "note": ""}
+        return {**base, **kw}
+
+    def test_queue_lists_unreviewed_before_unrecognised(self):
+        self.describe()
+        q = self.learned.queue()
+        self.assertEqual([r["status"] for r in q["pending"]], ["unreviewed", "unreviewed", "unrecognised"])
+        self.assertEqual(q["pending"][0]["sources"], [{"title": "spec sheet", "uri": "u"}])
+
+    def test_confirm_keeps_the_row(self):
+        self.describe()
+        self.assertEqual(self.learned.review(self.onto, "모링가잎", "confirm"), "")
+        self.assertEqual(self.learned.queue()["reviewed"][0]["key"], "모링가잎")
+        self.assertEqual(self.onto.lookup("모링가잎").en, "moringa leaf")
+
+    def test_reject_drops_it_from_the_running_ontology(self):
+        self.describe()
+        self.assertEqual(self.verdict(Profile(vegan=True)).overall, AVOID)          # cream: not vegan
+        self.assertEqual(self.learned.review(self.onto, "크림익스트랙트", "reject"), "")
+        self.assertIsNone(self.onto.lookup("크림익스트랙트"))
+        self.assertEqual(self.verdict(Profile(vegan=True)).overall, UNVERIFIED)     # a gap again
+        onto = Ontology()
+        self.assertEqual(self.learned.load_into(onto), 1)   # not loaded again
+
+    def test_edit_replaces_the_values_at_once(self):
+        self.describe()
+        err = self.learned.review(self.onto, "모링가잎", "confirm", self.values(vegan="uncertain", note="Leaves."))
+        self.assertEqual(err, "")
+        self.assertEqual(self.onto.lookup("모링가잎").vegan, "uncertain")
+        self.assertEqual(self.onto.lookup("모링가잎").note, "Leaves.")
+        stored = self.learned.db.execute("SELECT vegan, status FROM ingredients WHERE key = '모링가잎'").fetchone()
+        self.assertEqual(stored, ("uncertain", "confirmed"))
+
+    def test_a_bad_value_keeps_the_old_entry(self):
+        self.describe()
+        err = self.learned.review(self.onto, "모링가잎", "confirm", self.values(vegan="maybe"))
+        self.assertIn("vegan", err)
+        self.assertEqual(self.onto.lookup("모링가잎").vegan, "yes")
+
+    def test_an_unrecognised_name_is_confirmed_with_values(self):
+        self.describe()
+        self.assertEqual(self.verdict(Profile(vegetarian=True)).overall, UNVERIFIED)
+        self.assertTrue(self.learned.review(self.onto, "전지분골드", "confirm"))
+        err = self.learned.review(self.onto, "전지분골드", "confirm",
+                                  self.values(en="whole milk powder", animal="dairy", vegan="no", allergens=["milk"]))
+        self.assertEqual(err, "")
+        self.assertEqual(self.onto.lookup("전지분골드").allergens, ("milk",))
+        self.assertEqual(self.verdict(Profile(vegetarian=True)).overall, SAFE)      # no gap left
+
+
+class CheckTest(unittest.TestCase):
+    def test_sends_the_photos_and_the_read(self):
+        answer = {"same_package": True, "flags": [], "recommendation": "approve", "reason": "matches"}
+        with mock.patch.object(check, "generate", return_value={"fields": answer, "seconds": 2.0}) as g:
+            out = check.check_read(["b64"], {"product_name": "새우깡", "ingredients": "소맥분"}, "m", "k", 60)
+        self.assertEqual(out, {**answer, "seconds": 2.0})
+        parts = g.call_args.args[0]
+        self.assertEqual(parts[0], {"inline_data": {"mime_type": "image/jpeg", "data": "b64"}})
+        self.assertIn("product name: 새우깡", parts[1]["text"])
+        self.assertIn("maker: (none)", parts[1]["text"])
 
 
 if __name__ == "__main__":

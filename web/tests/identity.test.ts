@@ -1,7 +1,7 @@
 // Which product a label scan is (lib/identity.ts): barcode, then report number, then
 // Open Food Facts, then the printed name and maker; and the label's list against the record's.
 import { describe, expect, it, vi } from "vitest";
-import { compareLists, identify, keepForReview, type Lookups } from "../lib/identity";
+import { compareLists, identify, keepForReview, readsAgree, type Lookups } from "../lib/identity";
 import type { Product, RawItem, ReadFields } from "../lib/types";
 
 const item = (r: string, key?: string, extra: Partial<RawItem> = {}): RawItem =>
@@ -99,5 +99,15 @@ describe("keepForReview", () => {
     expect(keepForReview({ kind: "matched", via: "report", name: "a", maker: "b", barcode: EAN, record: rec })).toBe(true);
     expect(keepForReview({ kind: "matched", via: "report", name: "a", maker: "b", record: rec })).toBe(false);
     expect(keepForReview({ kind: "matched", via: "barcode", name: "a", maker: "b", barcode: EAN, record: rec })).toBe(false);
+  });
+});
+
+describe("readsAgree", () => {
+  it("needs the same ingredients and the same allergen declaration", () => {
+    const a = product("a", [item("소맥분", "밀가루"), item("백설탕", "설탕"), item("우유", "우유", { d: 1 })]);
+    const reordered = product("b", [item("설탕", "설탕"), item("밀가루", "밀가루"), item("우유", "우유", { d: 1 })]);
+    expect(readsAgree(a, reordered)).toBe(true);
+    expect(readsAgree(a, product("c", [item("소맥분", "밀가루"), item("백설탕", "설탕")]))).toBe(false);
+    expect(readsAgree(a, product("d", [item("소맥분", "밀가루"), item("우유", "우유", { d: 1 })]))).toBe(false);
   });
 });

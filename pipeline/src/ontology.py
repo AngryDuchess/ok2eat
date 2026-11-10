@@ -164,6 +164,15 @@ class Ontology:
         self.learned.add(e.key)
         return e
 
+    def forget(self, key: str) -> bool:
+        """Removes a learned entry (rejected or about to be replaced on review); CSV entries stay."""
+        if key not in self.learned:
+            return False
+        e = self.index.pop(key)
+        self.entries.remove(e)
+        self.learned.discard(key)
+        return True
+
     def asserted(self, r: Resolution) -> Optional[frozenset]:
         """Columns a root match actually states (the rest are ROOT_DEFAULTS
         placeholders meaning unknown); None for other matches, where every

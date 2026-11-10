@@ -168,6 +168,69 @@ class Learned:
               f"{len(failed)} failed", flush=True)
         return added
 
+    FIELDS = ("key", "raw", "en", "kind", "allergens", "animal", *COLUMNS[2:], "note", "status", "model",
+              "created", "reviewed", "seen", "sources", "findings")
+
+    def queue(self) -> dict:
+        """For /review: rows waiting for a decision (unreviewed, then the names the model didn't
+        know), most-seen first, and the latest decisions."""
+        def rows(where):
+            out = []
+            for r in self.db.execute(f"SELECT {', '.join(self.FIELDS)} FROM ingredients {where}"):
+                d = dict(zip(self.FIELDS, r))
+                d["sources"] = json.loads(d["sources"] or "[]")
+                out.append(d)
+            return out
+        return {"pending": rows("WHERE status IN ('unreviewed', 'unrecognised') "
+                                "ORDER BY status = 'unrecognised', seen DESC, created DESC"),
+                "reviewed": rows("WHERE status IN ('confirmed', 'rejected') ORDER BY reviewed DESC LIMIT 50")}
+
+    def review(self, onto: Ontology, key: str, action: str, values: Optional[dict] = None) -> str:
+        """The reviewer's decision on one row, applied to the running ontology too.
+        confirm: keeps it (with `values`, the reviewer's corrected en/kind/allergens/columns/note
+        replace the model's; an unrecognised name needs them). reject: never loaded again.
+        Returns "" or an error message."""
+        with self.lock:
+            r = self.db.execute("SELECT status FROM ingredients WHERE key = ?", (key,)).fetchone()
+            if not r:
+                return "no such ingredient"
+            if action == "reject":
+                onto.forget(key)
+                self.keys.discard(key)
+                self._decide(key, "rejected")
+                return ""
+            if action != "confirm":
+                return "action must be confirm or reject"
+            if values is None:
+                if r[0] == "unrecognised":
+                    return "describe it before confirming"
+                self._decide(key, "confirmed")
+                return ""
+            row = {"key": key, **{c: str(values.get(c, "")).strip() for c in ("en", "kind", "animal", *COLUMNS[2:], "note")},
+                   "allergens": "|".join(a for a in values.get("allergens") or [] if isinstance(a, str))}
+            had = onto.index.get(key) if key in onto.learned else None
+            onto.forget(key)
+            try:
+                e = onto.learn({**row, "confidence": "medium"})
+                error = "" if e else f"{key} is already in the ontology"
+            except ValueError as err:   # a value outside the ontology's vocabulary
+                e, error = None, str(err).split(": ", 1)[-1]
+            if not e:
+                if had:   # keep the model's entry
+                    onto.index[key] = had
+                    onto.entries.append(had)
+                    onto.learned.add(key)
+                return error
+            self.keys.add(key)
+            self.db.execute(f"UPDATE ingredients SET {', '.join(f'{c} = ?' for c in row if c != 'key')} WHERE key = ?",
+                            [*(v for c, v in row.items() if c != "key"), key])
+            self._decide(key, "confirmed")
+            return ""
+
+    def _decide(self, key: str, status: str):
+        self.db.execute("UPDATE ingredients SET status = ?, reviewed = ? WHERE key = ?", (status, _now(), key))
+        self.db.commit()
+
     def entries(self, onto: Ontology, keys) -> Dict[str, list]:
         """[English name, note] for the learned keys among `keys` (the web's meta lacks them)."""
         return {k: [onto.index[k].en, onto.index[k].note] for k in keys if k in self.keys}
