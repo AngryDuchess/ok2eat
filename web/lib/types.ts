@@ -21,9 +21,10 @@ export interface RawItem {
 }
 
 /** Where the ingredient list comes from: the manufacturer's report to MFDS
- *  (C002 food, C006 meat/dairy), the product's current 푸드QR label, or label
- *  text the shopper entered (pipeline/src/serve.py). */
-export type Source = "c002" | "c006" | "foodqr" | "label";
+ *  (C002 food, C006 meat/dairy), the product's current 푸드QR label, label
+ *  text the shopper entered (pipeline/src/serve.py), or a shopper's label photos
+ *  that the reviewer approved (lib/server/scans.ts). */
+export type Source = "c002" | "c006" | "foodqr" | "label" | "scan";
 
 export interface Product {
   id: string; // 품목제조보고번호, or "qr:<barcode>" for a 푸드QR label
@@ -40,6 +41,8 @@ export interface Product {
   reasons?: string[];
   /** Set when a scanned barcode reached this product through a link made in the miss flow. */
   link?: { method: "report_no" | "pick"; status: "unconfirmed" | "confirmed" };
+  /** Approved label scans: ingredients learned at runtime, as in LabelResult.entries */
+  entries?: Record<string, [string, string]>;
 }
 
 export interface SearchHit {
@@ -138,4 +141,6 @@ export interface PhotoResult extends LabelResult {
   text: string;
   /** Which product this is (lib/identity.ts) */
   identity: Identity;
+  /** Kept for review (lib/server/scans.ts): a product we don't have. A corrected text is saved to it. */
+  scanId?: number;
 }
