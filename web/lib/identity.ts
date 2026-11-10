@@ -94,6 +94,14 @@ export function compareLists(label: Product, record: Product): ListDiff {
   return { same: !added.length && !missing.length, added, missing };
 }
 
+/** Two reads of one barcode agree: the same ingredients by ontology entry, and the same
+ *  allergen declaration. With clean checks, the newer one is approved without the reviewer. */
+export function readsAgree(a: Product, b: Product): boolean {
+  const declared = (p: Product) =>
+    [...new Set(p.items.filter((it) => it.d).map((it) => it.m?.[0]?.[0] ?? it.r.replace(/\s+/g, "")))].sort().join("|");
+  return compareLists(a, b).same && declared(a) === declared(b);
+}
+
 /** key → the item as shown (first occurrence); the allergen declaration's items aren't part of the list */
 function topLevel(p: Product): Map<string, string> {
   const out = new Map<string, string>();
