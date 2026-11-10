@@ -56,6 +56,14 @@ export async function identify(
   return { kind: name && maker ? "named" : "unsure", via: "label", name, maker, barcode };
 }
 
+/** A scan of a product we don't have, kept for review (lib/server/scans.ts): its barcode isn't
+ *  in our data, or it has none. A report-number match with a barcode is kept too: approving
+ *  it lets the next scan of that barcode find the label. */
+export function keepForReview(identity: Identity): boolean {
+  if (identity.kind !== "matched") return true;
+  return identity.via === "report" && identity.barcode !== undefined;
+}
+
 /** The record whose ingredients are most like the label's: a code or report number often
  *  reaches several factory reports or an older recipe. */
 function closest(label: Product, records: Product[]): Product {
