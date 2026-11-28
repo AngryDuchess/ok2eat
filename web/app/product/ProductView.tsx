@@ -279,12 +279,16 @@ function LinkNote({ status, safe }: { status: "unconfirmed" | "confirmed"; safe:
   );
 }
 
+/** Label and report combined (lib/combine.ts): an ingredient listed in only one of them */
+const SOURCE_TAG = { label: "only on your label", report: "only in the maker's report" };
+
 function Chip({ item }: { item: Culprit }) {
   return (
     <span className="rounded-full border border-line bg-white px-2.5 py-0.5 text-sm text-ink">
       {culpritLabel(item)}
       {item.count > 1 && <span className="text-muted"> ×{item.count}</span>}
       {item.inside.length > 0 && <span className="text-xs text-faint"> in {item.inside.join(" › ")}</span>}
+      {item.source && <span className="text-xs text-faint"> · {SOURCE_TAG[item.source]}</span>}
     </span>
   );
 }
@@ -388,6 +392,7 @@ function FindingCard({ finding: f, meta }: { finding: Finding; meta: Meta }) {
         <span className="font-bold text-ink">{f.raw}</span>
         {names.length > 0 && <span className="text-sm text-muted">{names.join(", ")}</span>}
         {f.declared && <span className="text-xs text-muted">from the allergen box (…함유)</span>}
+        {f.source && <span className="text-xs text-muted">{SOURCE_TAG[f.source]}</span>}
       </div>
       {f.path.length > 0 && <p className="mt-1 text-xs text-faint">inside {f.path.join(" › ")}</p>}
       <ul className="mt-2 space-y-0.5 text-sm">
