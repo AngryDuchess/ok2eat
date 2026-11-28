@@ -11,6 +11,7 @@ export interface Culprit {
   count: number; // times it appears (향료, 향료)
   inside: string[]; // enclosing items, for nested ingredients
   declared: boolean; // from the label's allergen declaration (…함유)
+  source?: "label" | "report"; // label and report combined: where it is listed, when not both
 }
 
 export interface EvidenceGroup {
@@ -118,6 +119,9 @@ function allergenName(rule: string): { en: string; ko: string } {
  *  rennet source is unknown) rather than the rule's general wording. */
 function reasonOf(f: Finding, meta: Meta): string {
   const reason = ingredientReason(f, meta);
+  if (f.source === "report") {
+    return `The maker's report lists it, but your label doesn't, so the recipe may have changed. ${reason}`;
+  }
   return f.declared ? `The package's allergen box (…함유) declares it. ${reason}` : reason;
 }
 
@@ -154,7 +158,10 @@ function culprits(fs: Finding[], meta: Meta): Culprit[] {
   for (const f of fs) {
     const c = by.get(f.raw);
     if (c) c.count++;
-    else by.set(f.raw, { raw: f.raw, en: englishName(f, meta), count: 1, inside: f.path, declared: !!f.declared });
+    else {
+      by.set(f.raw, { raw: f.raw, en: englishName(f, meta), count: 1, inside: f.path, declared: !!f.declared,
+        ...(f.source ? { source: f.source } : {}) });
+    }
   }
   return [...by.values()];
 }
@@ -207,9 +214,16 @@ export function summarise(
     .map((kind) => ({ kind, items: culprits(gapFindings.filter((f) => gapKind(f) === kind), meta) }))
     .filter((g) => g.items.length);
 
-  const names = (sev: "회피" | "주의") =>
-    listNames(evidence.filter((g) => g.severity === sev).flatMap((g) => g.items.map(culpritLabel))
+  const names = (sev: "회피" | "주의", fromReport = false) =>
+    listNames(evidence.filter((g) => g.severity === sev).flatMap((g) => g.items)
+      .filter((it) => (it.source === "report") === fromReport).map(culpritLabel)
       .filter((n, i, a) => a.indexOf(n) === i));
+  // label and report combined: what the report alone says conflicts (lib/combine.ts)
+  const reportOnly = evidence.flatMap((g) => g.items).filter((it) => it.source === "report");
+  const reportSentence = reportOnly.length
+    ? ` The maker's report lists ${names("주의", true)}; your label doesn't, so the recipe may have changed. ` +
+      "Check the package's ingredient list."
+    : "";
 
   let headline: string;
   let explanation: string;
@@ -223,13 +237,19 @@ export function summarise(
     explanation = `${avoidSentence(decisive.hits[0].rule)} Other ingredients don't change this.`.trim();
   } else if (overall === "주의") {
     // answer first: what is fine, then the one thing the label leaves open
-    const n = evidence.filter((g) => g.severity === "주의").reduce((s, g) => s + g.items.length, 0);
-    headline = `${names("주의")}: source not stated`;
+    const n = evidence.filter((g) => g.severity === "주의").flatMap((g) => g.items)
+      .filter((it) => it.source !== "report").length;
     const rest = gapFindings.length
       ? `Nothing else conflicts; ${unchecked(gapFindings.length)}.`
       : "Everything else fits your profile.";
-    explanation = `${rest} The label doesn't say where ${n === 1 ? "it comes" : "they come"} from, ` +
-      `so ${n === 1 ? "it" : "they"} may or may not fit.`;
+    if (!n) {
+      headline = `${names("주의", true)}: in the maker's report, not on your label`;
+      explanation = `Your label lists nothing that conflicts.${reportSentence}`;
+    } else {
+      headline = `${names("주의")}: source not stated`;
+      explanation = `${rest} The label doesn't say where ${n === 1 ? "it comes" : "they come"} from, ` +
+        `so ${n === 1 ? "it" : "they"} may or may not fit.${reportSentence}`;
+    }
   } else if (overall === "확인 불가") {
     // shown as 주의: name what couldn't be checked, then what the rest of the list shows.
     // A bare category (복합조미식품) can hide what the shopper avoids (얼큰한너구리: pork).
@@ -259,7 +279,9 @@ export function summarise(
 
   const notes = overall === "회피" ? [] : [...facilityNotes(crossContact, profile), ...ingredientNotes(findings, meta)];
   return { headline, explanation, evidence, gaps, gapCount: gapFindings.length, notes,
-    nextAction: nextAction(product, overall, gaps, profile) };
+    nextAction: reportOnly.length && overall === "주의" && !evidence.some((g) => g.items.some((it) => it.source !== "report"))
+      ? undefined // the explanation already says to check the package
+      : nextAction(product, overall, gaps, profile) };
 }
 
 /** Something useful to do when the answer isn't final. The package's allergen box
