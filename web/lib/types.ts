@@ -88,6 +88,8 @@ export interface Finding {
   hits: Hit[];
   matches: Match[];
   declared?: boolean; // named in the label's allergen declaration (…함유)
+  /** Label and report combined (lib/combine.ts): only on the label, or only in the maker's report */
+  source?: "label" | "report";
 }
 
 export interface Completeness {
