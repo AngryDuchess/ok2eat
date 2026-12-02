@@ -4,7 +4,7 @@
 // have, then the name and maker as printed. A front photo is asked for only when
 // none of these is enough ("unsure").
 import { canonicalBarcode, validBarcode } from "./barcode";
-import type { Product, ReadFields } from "./types";
+import type { Product, RawItem, ReadFields } from "./types";
 
 /** matched: a record in our data · named: a name and maker, but no record · unsure: neither */
 export type IdentityKind = "matched" | "named" | "unsure";
@@ -102,14 +102,21 @@ export function readsAgree(a: Product, b: Product): boolean {
   return compareLists(a, b).same && declared(a) === declared(b);
 }
 
+/** An item as shown, without origin, brackets or percentage. */
+const shownText = (r: string) => r.normalize("NFKC").replace(/[([{].*$/, "").replace(/\s*\d+(\.\d+)?\s*%/g, "").trim();
+
+/** Which ingredient an item is: its ontology entry (설탕 and 백설탕 are one), else its text as shown. */
+export function ingredientKey(it: Pick<RawItem, "r" | "m">): string {
+  return it.m?.[0]?.[0] ?? shownText(it.r).replace(/\s+/g, "");
+}
+
 /** key → the item as shown (first occurrence); the allergen declaration's items aren't part of the list */
 function topLevel(p: Product): Map<string, string> {
   const out = new Map<string, string>();
   for (const it of p.items) {
     if (it.p !== undefined || it.d) continue;
-    const shown = it.r.normalize("NFKC").replace(/[([{].*$/, "").replace(/\s*\d+(\.\d+)?\s*%/g, "").trim();
-    const key = it.m?.[0]?.[0] ?? shown.replace(/\s+/g, "");
-    if (key && !out.has(key)) out.set(key, shown || it.r);
+    const key = ingredientKey(it);
+    if (key && !out.has(key)) out.set(key, shownText(it.r) || it.r);
   }
   return out;
 }

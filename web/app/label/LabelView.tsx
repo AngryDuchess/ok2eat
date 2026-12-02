@@ -6,6 +6,7 @@ import LabelCamera from "@/components/LabelCamera";
 import ProfileBar from "@/components/ProfileBar";
 import ScanModes from "@/components/ScanModes";
 import { assessLabel, loadMeta, loadProduct, readLabelPhotos } from "@/lib/data";
+import { combine } from "@/lib/combine";
 import { compareLists } from "@/lib/identity";
 import { useProfile } from "@/lib/profile";
 import type { LabelResult, Meta, PhotoResult, Product } from "@/lib/types";
@@ -72,6 +73,10 @@ export default function LabelView() {
     const { result, photo } = state;
     const product = withIdentity(result.product, known, photo);
     const full = result.entries ? { ...meta, entries: { ...meta.entries, ...result.entries } } : meta;
+    // the maker's report for the same product: checked together with the label (lib/combine.ts)
+    const report = known ?? photo?.identity.record ?? null;
+    const labelVerdict = judgeProduct(product, profile, full);
+    const verdict = report ? combine(product, labelVerdict, report, judgeProduct(report, profile, full)) : labelVerdict;
     return (
       <div className="space-y-4">
         <button
@@ -86,13 +91,13 @@ export default function LabelView() {
           ← {photo ? "Take new photos" : "Edit the text"}
         </button>
         {photo && photo.read.fields.unreadable.length > 0 && <Unreadable notes={photo.read.fields.unreadable} />}
-        <Result product={product} verdict={judgeProduct(product, profile, full)} profile={profile} meta={full}
+        <Result product={product} verdict={verdict} profile={profile} meta={full}
           crossContact={result.label.crossContact}
           records={
             <>
-              {known && <RefineNote known={known} code={code} />}
-              {!known && photo && (
-                <IdentityNote photo={photo} label={result.product} onFront={() => {
+              {report && <ReportNote label={result.product} report={report} code={known ? code : ""} />}
+              {!report && photo?.identity.kind === "unsure" && (
+                <FrontNote onFront={() => {
                   setFront(true);
                   setState({ status: "idle" });
                 }} />
@@ -203,42 +208,43 @@ function withIdentity(p: Product, known: Product | null, photo?: PhotoResult): P
   return { ...p, name: name || p.name, maker: maker || p.maker, barcodes: barcode ? [barcode] : p.barcodes };
 }
 
-/** Which product the photos show: the maker's report it matches, and whether the two ingredient
- *  lists agree; or a request for the front when the label shots didn't say. */
-function IdentityNote({ photo, label, onFront }: { photo: PhotoResult; label: Product; onFront: () => void }) {
-  const { kind, record } = photo.identity;
-  if (kind === "unsure") {
-    return (
-      <section className="space-y-2 rounded-lg border-2 border-accent px-4 py-3 text-sm">
-        <p className="font-semibold text-ink">Which product is this?</p>
-        <p className="text-ink">
-          The label photos don&apos;t show the product&apos;s name and maker. Add a photo of the front so we can
-          tell which product this is.
-        </p>
-        <button type="button" onClick={onFront}
-          className="rounded-lg bg-accent px-4 py-2 font-semibold text-white hover:bg-navy">
-          Add a front photo
-        </button>
-      </section>
-    );
-  }
-  if (!record) return null;
-  const diff = compareLists(label, record);
-  const u = record.updated;
-  const date = u && u.length >= 8 ? ` (updated ${u.slice(0, 4)}-${u.slice(4, 6)}-${u.slice(6, 8)})` : "";
-  const report = (
-    <Link href={`/product?id=${encodeURIComponent(record.id)}`} className="text-accent hover:underline">
-      the maker&apos;s report{date}
-    </Link>
+/** The label shots didn't say which product this is: ask for the front. */
+function FrontNote({ onFront }: { onFront: () => void }) {
+  return (
+    <section className="space-y-2 rounded-lg border-2 border-accent px-4 py-3 text-sm">
+      <p className="font-semibold text-ink">Which product is this?</p>
+      <p className="text-ink">
+        The label photos don&apos;t show the product&apos;s name and maker. Add a photo of the front so we can
+        tell which product this is.
+      </p>
+      <button type="button" onClick={onFront}
+        className="rounded-lg bg-accent px-4 py-2 font-semibold text-white hover:bg-navy">
+        Add a front photo
+      </button>
+    </section>
   );
+}
+
+/** The maker's report this label was checked together with, and where the two lists differ. */
+function ReportNote({ label, report, code }: { label: Product; report: Product; code: string }) {
+  const diff = compareLists(label, report);
+  const u = report.updated;
+  const date = u && u.length >= 8 ? ` (updated ${u.slice(0, 4)}-${u.slice(4, 6)}-${u.slice(6, 8)})` : "";
+  const href = code
+    ? `/product?code=${encodeURIComponent(code)}&id=${encodeURIComponent(report.id)}`
+    : `/product?id=${encodeURIComponent(report.id)}`;
+  const link = <Link href={href} className="text-accent hover:underline">the maker&apos;s report{date}</Link>;
   return (
     <section className="space-y-1 rounded-lg border border-line bg-card px-4 py-3 text-sm text-ink">
       {diff.same ? (
-        <p>The ingredient list matches {report}.</p>
+        <p>Checked together with {link}: the two ingredient lists match.</p>
       ) : (
         <>
-          <p>The ingredient list differs from {report}. The result above is from the package label.</p>
-          {diff.added.length > 0 && <p><span className="text-muted">Only on the label:</span> {diff.added.join(", ")}</p>}
+          <p>
+            Checked together with {link}. The two lists differ: the result follows your label, which is newer, and
+            the report can only make it stricter.
+          </p>
+          {diff.added.length > 0 && <p><span className="text-muted">Only on your label:</span> {diff.added.join(", ")}</p>}
           {diff.missing.length > 0 && <p><span className="text-muted">Only in the report:</span> {diff.missing.join(", ")}</p>}
         </>
       )}
@@ -276,20 +282,6 @@ function Unreadable({ notes }: { notes: string[] }) {
         The result below covers only what was read. Retake that part, or check it on the package yourself.
       </p>
     </section>
-  );
-}
-
-/** A barcode or search result whose label is being checked. */
-function RefineNote({ known, code }: { known: Product; code: string }) {
-  const href = code
-    ? `/product?code=${encodeURIComponent(code)}&id=${encodeURIComponent(known.id)}`
-    : `/product?id=${encodeURIComponent(known.id)}`;
-  return (
-    <p className="rounded-lg border border-line bg-card px-4 py-3 text-sm text-ink">
-      This result is from the package label you photographed. The maker&apos;s report for this product gives its
-      own result:{" "}
-      <Link href={href} className="text-accent hover:underline">see the report&apos;s result</Link>.
-    </p>
   );
 }
 
