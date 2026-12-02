@@ -52,7 +52,7 @@ describe("얼큰한너구리 label", () => {
     const pork = v.findings.find((f) => f.raw === "돼지고기")!;
     expect(pork.declared).toBe(true);
     const s = summarise(c.product, v, c.profile, meta);
-    expect(s.headline).toBe("Label declares 돼지고기 (pork)");
+    expect(s.headline).toBe("Label declares pork");
   });
 
   it("keeps shared-facility allergens out of the findings", () => {
@@ -67,7 +67,7 @@ describe("얼큰한너구리 label", () => {
     // the box declares the mandatory allergens, so the unknown items don't block 안전
     expect(v.overall).toBe("안전");
     const s = summarise(c.product, v, profile, meta, c.label.crossContact);
-    expect(s.notes).toEqual(["Made in a facility that also handles peanut (땅콩), so traces are possible."]);
+    expect(s.notes).toEqual(["Made in a facility that also handles peanut, so traces are possible."]);
     expect(s.explanation).toMatch(/allergen box doesn't declare/);
   });
 
