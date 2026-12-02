@@ -7,6 +7,7 @@ import Scanner from "@/components/Scanner";
 import { Back, icon, ModeToggle, Modal, Preferences, primary, Screen, Title } from "@/components/ui";
 import { lookupBarcode, searchProducts } from "@/lib/data";
 import type { SearchHit } from "@/lib/types";
+import { Barcode, Camera, Close, SearchNormal1, TickCircle } from "@/components/icons";
 
 type Scan =
   | { state: "idle" }
@@ -76,7 +77,7 @@ function HomePage() {
             onClose={() => setScan({ state: "open" })}
           >
             <Link href={`/label?code=${encodeURIComponent(scan.code)}`} className={`${primary} h-[47px]`}>
-              <img src={icon("camera-white")} alt="" width={20} height={20} /> Scan the ingredients label
+              <Camera size={20} variant="Bulk" color="#fff" aria-hidden="true" /> Scan the ingredients label
             </Link>
             <button type="button" onClick={() => router.push("/")}
               className="min-h-11 rounded-[30px] border-[0.6px] border-[#dce3dc] bg-white text-xs font-medium text-[#b45309]">
@@ -111,7 +112,7 @@ function HomePage() {
           </div>
           <button type="button" onClick={() => setScan({ state: "open" })}
             className={`${primary} h-10 shadow-[0_4px_4.5px_rgba(72,34,187,0.25)]`}>
-            <img src={icon("barcode-white")} alt="" width={20} height={15} /> Scan barcode
+            <Barcode size={20} /> Scan barcode
           </button>
         </section>
       </div>
@@ -142,7 +143,7 @@ function Search() {
   return (
     <div className="space-y-2">
       <label className="flex h-10 items-center gap-2.5 rounded-lg border-[0.5px] border-line bg-white px-2.5">
-        <img src={icon("search")} alt="" width={16} height={16} />
+        <SearchNormal1 size={16} color="rgba(62,54,56,0.6)" aria-hidden="true" />
         <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
           placeholder="Search a product or maker (신라면, 농심…)"
           className="min-w-0 flex-1 bg-transparent text-xs text-ink outline-none placeholder:text-[rgba(62,54,56,0.6)]" />
@@ -186,7 +187,7 @@ function ScanArt() {
       </div>
       <div className="absolute left-[19px] top-[71.5px] h-px w-[220px] bg-gradient-to-r from-transparent via-[#ef4444] to-transparent" />
       <span className="absolute right-3 top-[114px] flex items-center gap-1 rounded-xl bg-[rgba(194,137,248,0.1)] p-1 text-[9px] font-medium text-[#5b35cf]">
-        <img src={icon("check-badge")} alt="" width={12} height={12} /> Ready to check?
+        <TickCircle size={12} variant="Bold" color="#5b35cf" aria-hidden="true" /> Ready to check?
       </span>
     </div>
   );
@@ -203,9 +204,9 @@ function NoMatchArt() {
         <div className="mt-[7px] h-1 w-full rounded bg-[#c7d8d0]" />
       </div>
       <div className="absolute left-[59px] top-[54px] grid size-[47px] place-items-center rounded-full border-[3.6px] border-[#fbfaf5] bg-[#d08a38] shadow-[0_9px_9px_rgba(129,80,25,0.22)]">
-        <img src={icon("nomatch-search")} alt="" width={25} height={25} />
+        <SearchNormal1 size={25} color="#fff" aria-hidden="true" />
         <span className="absolute left-[25px] top-[23px] grid size-[19px] place-items-center rounded-full border-[1.8px] border-[#fbfaf5] bg-[#b85b4f]">
-          <img src={icon("nomatch-x")} alt="" width={12} height={12} />
+          <Close size={12} color="#fff" />
         </span>
       </div>
     </div>
