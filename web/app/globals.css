@@ -1,24 +1,52 @@
 @import "tailwindcss";
 
-/* Tokens from the project deck (memory: slide-design-style) */
+/* Tokens from the Figma app design (Food-scanner-app, M7). The old token names are kept,
+   so pages that weren't redrawn (profile, review) take the new palette too. */
 @theme {
-  --color-accent: #1a66c2;
-  --color-navy: #242852;
-  --color-ink: #333333;
-  --color-muted: #6b7280;
-  --color-faint: #9aa3af;
-  --color-line: #dde3ea;
-  --color-card: #f7f9fc;
-  --color-avoid: #c0392b;
-  --color-caution: #b8860b;
-  --color-safe: #1e8e5a;
-  --color-unverified: #6b7280;
-  --font-sans: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", system-ui,
+  --color-accent: #5834cf; /* primary purple */
+  --color-accent-soft: #f0ebf5; /* chips, cards, mode toggle tint */
+  --color-accent-line: #c9bbec;
+  --color-navy: #2a2a2a; /* headings */
+  --color-ink: #3e3638; /* black/base */
+  --color-muted: #807789;
+  --color-faint: #a39dab;
+  --color-line: #e1e7df; /* border */
+  --color-card: #f0ebf5;
+  --color-page: #fafafa;
+  --color-toggle: #ededed;
+
+  /* verdicts: tint / strong / text */
+  --color-avoid: #ef4444;
+  --color-avoid-bg: #fee2e2;
+  --color-avoid-ink: #991b1b;
+  --color-caution: #d97706;
+  --color-caution-bg: #fef3c7;
+  --color-caution-ink: #92400e;
+  --color-safe: #16a34a;
+  --color-safe-bg: #dcfce7;
+  --color-safe-ink: #166534;
+  --color-unverified: #807789;
+  --color-finding: #b45309; /* "What we found" heading */
+  --color-finding-body: #75847e;
+
+  --font-sans: var(--font-inter), var(--font-noto-kr), "Apple SD Gothic Neo", "Malgun Gothic", system-ui,
     sans-serif;
+  --font-kr: var(--font-noto-kr), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 
 body {
-  background: #ffffff;
+  background: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
+}
+
+/* Barcode scanner (M8): the line sweeping the frame; faster once a barcode is in view */
+@keyframes scan-line {
+  from { top: 8%; }
+  to { top: 92%; }
+}
+.scan-line { animation: scan-line 1.8s ease-in-out infinite alternate; }
+.scan-line-fast { animation-duration: 0.7s; }
+@media (prefers-reduced-motion: reduce) {
+  .scan-line { animation: none; top: 50%; }
 }
