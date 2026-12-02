@@ -70,3 +70,30 @@ export async function readLabelPhotos(images: string[], code = "", refine = fals
   if (!r.ok) throw new Error(`read: HTTP ${r.status}`);
   return r.json();
 }
+
+// --- English names (app/api/names) ---
+
+export interface English {
+  name: string;
+  maker: string;
+  category: string;
+  terms: Record<string, string>; // Korean ingredient name -> English
+}
+
+const englishCache = new Map<string, Promise<English | undefined>>();
+/** English for a product's name, maker, category and the given ingredient names; undefined
+ *  when it isn't available (service down, model failed). Cached per page load. */
+export function loadEnglish(name: string, maker: string, category: string, terms: string[]):
+  Promise<English | undefined> {
+  const key = JSON.stringify([name, maker, category, terms]);
+  let p = englishCache.get(key);
+  if (!p) {
+    p = fetch("/api/names", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name, maker, category, terms }),
+    }).then((r) => (r.ok ? (r.json() as Promise<English>) : undefined), () => undefined);
+    p.then((v) => v || englishCache.delete(key)); // let a later view try again
+    englishCache.set(key, p);
+  }
+  return p;
+}

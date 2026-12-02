@@ -106,7 +106,7 @@ describe("summarise", () => {
   it("names each 주의 ingredient with its own reason (Oreo, halal)", () => {
     const s = summary(OREO, halal);
     // 바닐린 is no concern since 2026-10-13 (crystalline, no ethanol carrier)
-    expect(s.headline).toBe("유청 (whey) and 향료 (natural flavor): source not stated");
+    expect(s.headline).toBe("Whey and natural flavor: source not stated");
     expect(s.evidence.map((g) => g.items[0].raw)).toEqual(["유청", "향료"]);
     expect(s.evidence.find((g) => g.items[0].raw === "유청")!.reason).toMatch(/rennet/);
     expect(new Set(s.evidence.map((g) => g.reason)).size).toBe(2); // no repeated generic text
@@ -121,7 +121,7 @@ describe("summarise", () => {
 
   it("puts the culprit first for 회피 (milk allergy)", () => {
     const s = summary(OREO, milk);
-    expect(s.headline).toBe("Contains 유당 (lactose) and 유청 (whey)");
+    expect(s.headline).toBe("Contains lactose and whey");
     expect(s.explanation).toBe("You listed milk as an allergen. Other ingredients don't change this.");
     expect(s.nextAction).toBeUndefined();
   });
@@ -129,12 +129,12 @@ describe("summarise", () => {
   it("points to the allergen box when the report has only categories (Buldak)", () => {
     const s = summary(BULDAK, halal);
     // shown as 주의: name what couldn't be checked; a category can hide pork (얼큰한너구리)
-    expect(s.headline).toBe("복합조미식품 (compound seasoning), 소스 (sauce) and 유탕면 (fried noodles): contents not stated");
+    expect(s.headline).toBe("Compound seasoning, sauce and fried noodles: contents not stated");
     expect(s.explanation).toMatch(/^No pork or other non-halal items in the rest of the list\./);
     expect(s.explanation).toMatch(/listed only as a category, so what's inside isn't stated/);
     expect(s.gaps).toEqual([expect.objectContaining({ kind: "category" })]);
-    expect(s.nextAction).toContain("돼지고기 (pork)");
-    expect(summary(BULDAK, milk).nextAction).toContain("우유 (milk)");
+    expect(s.nextAction).toContain("pork");
+    expect(summary(BULDAK, milk).nextAction).toContain("milk");
   });
 
   it("lists names", () => {

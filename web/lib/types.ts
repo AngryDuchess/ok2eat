@@ -135,6 +135,8 @@ export interface ReadFields {
   facility_sentences: string[];
   report_numbers: string[];
   unreadable: string[]; // parts the model couldn't read: cut off, glare, out of frame
+  /** the ingredient list runs past the photos' edge (a curved package); reads before M8 don't have it */
+  list_continues?: boolean;
 }
 
 /** The second look at a saved read, for the reviewer (pipeline/src/check.py). */

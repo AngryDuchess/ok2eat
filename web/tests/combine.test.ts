@@ -33,7 +33,7 @@ describe("combine", () => {
     expect(v.overall).toBe("주의");
     expect(v.findings).toEqual([expect.objectContaining({ raw: "젤라틴", severity: "주의", source: "report" })]);
     const s = summarise(label, v, vegan, meta);
-    expect(s.headline).toBe("젤라틴 (gelatin): in the maker's report, not on your label");
+    expect(s.headline).toBe("Gelatin: in the maker's report, not on your label");
     expect(s.explanation).toContain("the recipe may have changed");
   });
 

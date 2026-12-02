@@ -1,8 +1,6 @@
 // All user-facing text. English UI with Korean label terms; Phase 4 adds VI/ZH here.
 import type { Overall, Profile, Severity } from "./types";
 
-export const APP = { ko: "성분 확인", en: "Ingredient Check" };
-
 export const VERDICT: Record<Overall, { en: string; summary: string }> = {
   회피: { en: "Avoid", summary: "The label lists an ingredient that conflicts with your profile." },
   주의: { en: "Caution", summary: "Some ingredients may conflict, but the label doesn't say their source." },
@@ -24,7 +22,7 @@ export const displayed = (o: Overall): Exclude<Overall, "확인 불가"> => (o =
 export const DIETS: { key: keyof Omit<Profile, "allergens">; ko: string; en: string; hint: string }[] = [
   { key: "halal", ko: "할랄", en: "Halal", hint: "Includes avoiding pork. Ingredient check only, not certification." },
   { key: "avoidPork", ko: "돼지고기 제외", en: "No pork", hint: "Pork and pork-derived ingredients." },
-  { key: "avoidAlcohol", ko: "알코올 제외", en: "No alcohol", hint: "Any listed alcohol, including 주정 (ethanol)." },
+  { key: "avoidAlcohol", ko: "알코올 제외", en: "No alcohol", hint: "Any listed alcohol, including ethanol." },
   { key: "vegetarian", ko: "채식", en: "Vegetarian", hint: "No meat or fish; dairy and egg are fine." },
   { key: "vegan", ko: "비건", en: "Vegan", hint: "No animal-derived ingredients. Includes vegetarian." },
 ];

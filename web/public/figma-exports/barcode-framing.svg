@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="302" height="138" viewBox="0 0 302 138" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Barcode framing" clip-path="url(#clip0_0_60)">
+<rect id="Scan guide" x="12" y="68" width="278" height="1" fill="#5834CF" fill-opacity="0.501961"/>
+<path id="Focus corners" d="M0 28V12C0 4 4 0 12 0H30M272 0H290C298 0 302 4 302 12V28M302 110V126C302 134 298 138 290 138H272M30 138H12C4 138 0 134 0 126V110" stroke-width="3" stroke-linecap="round" stroke="#5834CF"/>
+<rect id="Focus window" width="302" height="138" rx="16" fill="white" fill-opacity="0.0509804"/>
+</g>
+<defs>
+<clipPath id="clip0_0_60">
+<rect width="302" height="138" fill="white"/>
+</clipPath>
+</defs>
+</svg>

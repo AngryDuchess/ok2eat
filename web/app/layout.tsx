@@ -1,37 +1,24 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { APP } from "@/lib/strings";
+import type { Metadata, Viewport } from "next";
+import { Inter, Noto_Sans_KR } from "next/font/google";
+import PhoneOnly from "@/components/PhoneOnly";
 import "./globals.css";
 
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+// Korean glyphs: too many to preload, fetched as the page uses them
+const notoKr = Noto_Sans_KR({ weight: ["400", "700"], variable: "--font-noto-kr", preload: false });
+
 export const metadata: Metadata = {
-  title: `${APP.ko} · ${APP.en}`,
+  title: "OK2Eat",
   description: "Check Korean food labels against your dietary restrictions.",
 };
 
+export const viewport: Viewport = { themeColor: "#fafafa" };
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className={`h-full antialiased ${inter.variable} ${notoKr.variable}`}>
       <body className="flex min-h-full flex-col">
-        <header className="border-b border-line">
-          <nav className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-            <Link href="/" className="leading-tight">
-              <span className="block text-lg font-bold text-navy">{APP.ko}</span>
-              <span className="block text-xs text-muted">{APP.en}</span>
-            </Link>
-            <div className="flex gap-4 text-sm font-semibold">
-              <Link href="/" className="text-ink hover:text-accent">Search</Link>
-              <Link href="/label" className="text-ink hover:text-accent">Label</Link>
-              <Link href="/profile" className="text-ink hover:text-accent">My profile</Link>
-            </div>
-          </nav>
-        </header>
-        <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">{children}</main>
-        <footer className="border-t border-line">
-          <p className="mx-auto max-w-3xl px-4 py-3 text-xs text-faint">
-            Checks the ingredient list against your profile. It never certifies a product as halal,
-            vegan or allergen-free. Data: MFDS 식품(첨가물)품목제조보고(원재료).
-          </p>
-        </footer>
+        <main className="w-full flex-1"><PhoneOnly>{children}</PhoneOnly></main>
       </body>
     </html>
   );

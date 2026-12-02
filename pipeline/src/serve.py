@@ -33,6 +33,9 @@ GET  /learned → {"pending": [rows], "reviewed": [rows]}   learned.db, for /rev
 POST /learned {"key", "action": "confirm" | "reject", "values"?: {en, kind, allergens: [..], animal,
     pork, alcohol, vegetarian, vegan, halal, note}} → {"ok": true}; 400 {"error"} for a bad value.
     Applied to the running ontology at once, so the next scan uses it.
+POST /names   {"name", "maker", "category", "terms": [Korean ingredient names]}
+    → {"name", "maker", "category", "terms": {ko: en}}   English for the results page
+    (src.names: cached in web/data/names.db, the model only for what's new); 502 as for /read.
 GET /health → {"ok": true}
 
 Label text exists only at scan time, which is why this runs live (the rest of
@@ -56,6 +59,7 @@ from src.judge import ALL_RULES, aggregate
 from src.label import assess_label, read_label, unknown_items
 from src.label_vision import ReadError, api_key, as_label_text, jpeg_b64, read_images
 from src.learn import Learned
+from src.names import Names
 from src.ontology import Ontology
 
 MAX_BODY = 64 * 1024
@@ -69,6 +73,8 @@ ONTO = Ontology()
 READS: OrderedDict[str, dict] = OrderedDict()  # photo hash → read, newest last
 READS_LOCK = threading.Lock()
 LEARNED: Learned | None = None    # set when serving; fixtures use the ontology alone
+NAMES: Names | None = None
+NAMES_BUDGET = 20                 # seconds for /names
 # Parity cases for web/tests/label.test.ts. The first is 얼큰한너구리: its allergen
 # line and report numbers as printed on the package, the ingredient list shortened.
 FIXTURE_TEXTS = [
@@ -175,6 +181,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._check()
         if self.path == "/learned":
             return self._learned()
+        if self.path == "/names":
+            return self._names()
         if self.path != "/assess":
             return self._send(404, {"error": "not found"})
         n = int(self.headers.get("Content-Length") or 0)
@@ -243,6 +251,24 @@ class Handler(BaseHTTPRequestHandler):
         error = LEARNED.review(ONTO, key, action, values)
         self._send(400 if error else 200, {"error": error} if error else {"ok": True})
 
+    def _names(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        if not 0 < n <= MAX_BODY or NAMES is None:
+            return self._send(400, {"error": "body must be 1 byte to 64 KB"})
+        try:
+            body = json.loads(self.rfile.read(n))
+            strs = [body.get(k, "") for k in ("name", "maker", "category")]
+            terms = body.get("terms", [])
+        except (ValueError, AttributeError):
+            return self._send(400, {"error": "expected JSON {name, maker, category, terms}"})
+        if not all(isinstance(x, str) for x in strs) or not isinstance(terms, list)                 or not all(isinstance(t, str) for t in terms):
+            return self._send(400, {"error": "name, maker, category must be text; terms a list of text"})
+        try:
+            self._send(200, NAMES.english(*strs, terms, api_key(), NAMES_BUDGET))
+        except ReadError as e:
+            print(f"names failed: {e}", flush=True)
+            self._send(502, {"error": "busy" if e.busy else "model"})
+
     def log_message(self, fmt, *args):      # one short line per request
         print(f"{self.address_string()} {fmt % args}", flush=True)
 
@@ -271,8 +297,9 @@ def main():
         return write_fixtures()
     port = args.port
     Handler.model = args.model
-    global LEARNED
+    global LEARNED, NAMES
     LEARNED = Learned()
+    NAMES = Names()
     print(f"{LEARNED.load_into(ONTO)} learned ingredient(s) loaded", flush=True)
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     print(f"assess service on http://127.0.0.1:{port}", flush=True)

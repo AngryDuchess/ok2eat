@@ -1,0 +1,7 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="60" height="10" viewBox="0 0 60 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="text-lines">
+<line id="Line 1" x1="1" y1="1" x2="59" y2="1" stroke-width="2" stroke-linecap="round" stroke="#270059" stroke-opacity="0.32"/>
+<line id="Line 2" x1="1" y1="5" x2="59" y2="5" stroke-width="2" stroke-linecap="round" stroke="#270059" stroke-opacity="0.32"/>
+<line id="Line 3" x1="1" y1="9" x2="59" y2="9" stroke-width="2" stroke-linecap="round" stroke="#270059" stroke-opacity="0.32"/>
+</g>
+</svg>

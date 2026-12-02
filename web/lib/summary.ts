@@ -7,7 +7,7 @@ import type { Finding, Meta, Overall, Product, Profile, Verdict } from "./types"
 
 export interface Culprit {
   raw: string; // as on the label
-  en: string; // English name from the ontology, "" when unknown or the same
+  en: string; // English name (the ontology's, else a translation for display), "" when unknown
   count: number; // times it appears (향료, 향료)
   inside: string[]; // enclosing items, for nested ingredients
   declared: boolean; // from the label's allergen declaration (…함유)
@@ -73,12 +73,12 @@ function facilityNotes(crossContact: string[], profile: Profile): string[] {
   }
   const found = wanted.filter((w) => crossContact.some((s) => w.terms.some((t) => namesTerm(s, t))));
   if (!found.length) return [];
-  const names = listNames(found.map((w) => `${w.en} (${w.ko})`), found.length);
+  const names = listNames(found.map((w) => w.en), found.length);
   return [`Made in a facility that also handles ${names}, so traces are possible.`];
 }
 
 /** Notes from the ingredients themselves (a flavouring's ethanol carrier, bone-char sugar), one per reason. */
-function ingredientNotes(findings: Finding[], meta: Meta): string[] {
+function ingredientNotes(findings: Finding[], meta: Meta, names: Names): string[] {
   const by = new Map<string, Finding[]>();
   for (const f of findings) {
     if (f.severity !== "참고") continue;
@@ -87,7 +87,7 @@ function ingredientNotes(findings: Finding[], meta: Meta): string[] {
       by.set(h.reason, [...(by.get(h.reason) ?? []), f]);
     }
   }
-  return [...by].map(([reason, fs]) => `${listNames(culprits(fs, meta).map(culpritLabel))}: ${reason}.`);
+  return [...by].map(([reason, fs]) => `${listNames(culprits(fs, meta, names).map(culpritLabel))}: ${reason}.`);
 }
 
 /** Rules a finding's verdict-deciding hits concern: those at its worst level. */
@@ -122,7 +122,7 @@ function reasonOf(f: Finding, meta: Meta): string {
   if (f.source === "report") {
     return `The maker's report lists it, but your label doesn't, so the recipe may have changed. ${reason}`;
   }
-  return f.declared ? `The package's allergen box (…함유) declares it. ${reason}` : reason;
+  return f.declared ? `The package's allergen box declares it. ${reason}` : reason;
 }
 
 function ingredientReason(f: Finding, meta: Meta): string {
@@ -138,7 +138,8 @@ function ingredientReason(f: Finding, meta: Meta): string {
     } as Record<string, string>)[h.rule] ?? capitalise(h.reason) + ".";
   }
   const note = ontologyNote(f, meta);
-  return capitalise(note || h.reason) + ".";
+  const text = capitalise(note || h.reason);
+  return /[.!?]$/.test(text) ? text : text + ".";
 }
 
 /** One sentence on why a 회피 is final, by the rule that decided it. */
@@ -153,20 +154,24 @@ function avoidSentence(rule: string): string {
   } as Record<string, string>)[rule] ?? "";
 }
 
-function culprits(fs: Finding[], meta: Meta): Culprit[] {
+/** Korean ingredient name -> English, for names the ontology doesn't have (lib/data.ts loadEnglish). */
+export type Names = Record<string, string>;
+
+function culprits(fs: Finding[], meta: Meta, names: Names = {}): Culprit[] {
   const by = new Map<string, Culprit>();
   for (const f of fs) {
     const c = by.get(f.raw);
     if (c) c.count++;
     else {
-      by.set(f.raw, { raw: f.raw, en: englishName(f, meta), count: 1, inside: f.path, declared: !!f.declared,
+      by.set(f.raw, { raw: f.raw, en: englishName(f, meta) || names[f.raw] || "", count: 1, inside: f.path, declared: !!f.declared,
         ...(f.source ? { source: f.source } : {}) });
     }
   }
   return [...by.values()];
 }
 
-export const culpritLabel = (c: Culprit) => (c.en ? `${c.raw} (${c.en})` : c.raw);
+/** The name shoppers see: English when we have it (the Korean stays in the original list). */
+export const culpritLabel = (c: Culprit) => c.en || c.raw;
 
 /** "A", "A and B", "A, B and C", "A, B and 3 more". */
 export function listNames(names: string[], max = 3, conj = "and"): string {
@@ -190,7 +195,7 @@ function concerns(p: Profile): string {
 const unchecked = (n: number) => `${n} ingredient${n === 1 ? " isn't" : "s aren't"} in our list yet`;
 
 export function summarise(
-  product: Product, verdict: Verdict, profile: Profile, meta: Meta, crossContact: string[] = [],
+  product: Product, verdict: Verdict, profile: Profile, meta: Meta, crossContact: string[] = [], english: Names = {},
 ): Summary {
   const { overall, findings, completeness: c } = verdict;
 
@@ -205,13 +210,13 @@ export function summarise(
     g.findings.push(f);
     groups.set(key, g);
   }
-  const evidence = [...groups.values()].map(({ group, findings: fs }) => ({ ...group, items: culprits(fs, meta) }));
+  const evidence = [...groups.values()].map(({ group, findings: fs }) => ({ ...group, items: culprits(fs, meta, english) }));
 
   const gapFindings = findings.filter((f) => f.severity === "확인 불가");
   const gapKind = (f: Finding): GapKind =>
     f.hits[0].reason === GAP_CATEGORY ? "category" : f.hits[0].reason === GAP_UNKNOWN ? "unknown" : "partial";
   const gaps = (["category", "partial", "unknown"] as GapKind[])
-    .map((kind) => ({ kind, items: culprits(gapFindings.filter((f) => gapKind(f) === kind), meta) }))
+    .map((kind) => ({ kind, items: culprits(gapFindings.filter((f) => gapKind(f) === kind), meta, english) }))
     .filter((g) => g.items.length);
 
   const names = (sev: "회피" | "주의", fromReport = false) =>
@@ -277,8 +282,11 @@ export function summarise(
       : `All ${c.items} listed ingredients were checked and none conflicts with your profile.`;
   }
 
-  const notes = overall === "회피" ? [] : [...facilityNotes(crossContact, profile), ...ingredientNotes(findings, meta)];
-  return { headline, explanation, evidence, gaps, gapCount: gapFindings.length, notes,
+  const notes = overall === "회피" ? [] : [...facilityNotes(crossContact, profile), ...ingredientNotes(findings, meta, english)];
+  // English names start lower case ("compound seasoning"): start each sentence with a capital
+  const sentences = (t: string) => t.replace(/(^|[.!?] )([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase());
+  return { headline: sentences(headline), explanation: sentences(explanation), evidence, gaps,
+    gapCount: gapFindings.length, notes: notes.map(sentences),
     nextAction: reportOnly.length && overall === "주의" && !evidence.some((g) => g.items.some((it) => it.source !== "report"))
       ? undefined // the explanation already says to check the package
       : nextAction(product, overall, gaps, profile) };
@@ -290,10 +298,10 @@ export function summarise(
 function nextAction(product: Product, overall: Overall, gaps: GapGroup[], profile: Profile): string | undefined {
   if (overall === "회피" || overall === "안전" || !product.items.length) return undefined;
   const terms: string[] = [];
-  if (profile.halal || profile.avoidPork) terms.push("돼지고기 (pork)");
+  if (profile.halal || profile.avoidPork) terms.push("pork");
   for (const a of profile.allergens) {
     const x = ALLERGENS.find((y) => y.key === a);
-    if (x?.mandatory) terms.push(`${x.ko} (${x.en.toLowerCase()})`);
+    if (x?.mandatory) terms.push(x.en.toLowerCase());
   }
   const parts: string[] = [];
   if (product.source === "label") {
@@ -304,7 +312,7 @@ function nextAction(product: Product, overall: Overall, gaps: GapGroup[], profil
       parts.push("If one of the ingredients we couldn't check was misread, correct the text and check again.");
     }
     if (terms.length && !product.items.some((it) => it.d)) {
-      parts.push("If the package has an allergen box (…함유), add it to the text: " +
+      parts.push("If the package has an allergen box, add it to the text: " +
         `it would show ${listNames(terms, terms.length, "or")}.`);
     }
     return parts.join(" ");
@@ -312,7 +320,7 @@ function nextAction(product: Product, overall: Overall, gaps: GapGroup[], profil
   if (overall === "주의") {
     parts.push(product.source === "scan"
       ? "The label doesn't name the source; the maker can tell you."
-      : "The package's ingredient list sometimes names the source (for example 식물성, vegetable); " +
+      : "The package's ingredient list sometimes names the source (for example, vegetable); " +
         "if it doesn't, the maker can tell you.");
   } else if (gaps.some((g) => g.kind === "category")) {
     parts.push(product.source === "foodqr" || product.source === "scan"
@@ -322,7 +330,7 @@ function nextAction(product: Product, overall: Overall, gaps: GapGroup[], profil
     parts.push("Check the ingredient list on the package for the ingredients we couldn't check.");
   }
   if (terms.length) {
-    parts.push(`Look at the allergen box (…함유): if it lists ${listNames(terms, terms.length, "or")}, avoid this product.`);
+    parts.push(`Look at the package's allergen box: if it lists ${listNames(terms, terms.length, "or")}, avoid this product.`);
   }
   return parts.join(" ");
 }
