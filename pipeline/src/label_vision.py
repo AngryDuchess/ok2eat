@@ -41,7 +41,8 @@ Return JSON with:
 - allergen_box: the allergen declaration exactly as printed, usually ending in 함유 (e.g. "밀, 대두, 우유 함유" or "알레르기성분: 밀, 대두 함유"). If there are several, join them with " / ". "" if none is printed.
 - facility_sentences: every sentence about shared manufacturing facilities or possible mixing (같은 제조시설, 혼입), each verbatim.
 - report_numbers: every 품목보고번호 as printed, including hyphens and the factory name in brackets if printed (e.g. "19760342001153(안양)").
-- unreadable: short notes on any part of the 원재료명 list, the allergen box or the facility sentences that is cut off, covered by glare or out of frame. Leave it empty when those are fully readable; don't mention other panels (nutrition facts, report number, address, the front)."""
+- unreadable: short notes on any part of the 원재료명 list, the allergen box or the facility sentences that is cut off, covered by glare or out of frame. Leave it empty when those are fully readable; don't mention other panels (nutrition facts, report number, address, the front).
+- list_continues: true when the 원재료명 list runs past the edge of the photos, so part of it isn't in any shot: it is cut off at a side, wraps around a curved bottle or cup, or its end isn't visible. false when the whole list, start to end, is in the photos."""
 
 SCHEMA = {
     "type": "OBJECT",
@@ -54,8 +55,9 @@ SCHEMA = {
         "facility_sentences": {"type": "ARRAY", "items": {"type": "STRING"}},
         "report_numbers": {"type": "ARRAY", "items": {"type": "STRING"}},
         "unreadable": {"type": "ARRAY", "items": {"type": "STRING"}},
+        "list_continues": {"type": "BOOLEAN"},
     },
-    "required": ["product_name", "maker", "barcode", "ingredients", "allergen_box", "facility_sentences", "report_numbers", "unreadable"],
+    "required": ["product_name", "maker", "barcode", "ingredients", "allergen_box", "facility_sentences", "report_numbers", "unreadable", "list_continues"],
 }
 
 
