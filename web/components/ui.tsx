@@ -3,10 +3,10 @@
 // the Barcode/Ingredients toggle, buttons, the modal card and the full-screen error.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, type CSSProperties, type ReactNode } from "react";
 import { isEmpty, useProfile } from "@/lib/profile";
 import { profileSummary } from "@/lib/strings";
-import { ArrowLeft2, Barcode, Camera, Close, Lock } from "./icons";
+import { ArrowLeft2, Barcode, Camera, Close, Heart, Lock } from "./icons";
 
 export const icon = (name: string) => `/figma/${name}.svg`;
 
@@ -198,13 +198,74 @@ export function FullError({ tone, kicker, title, body, art, actions, foot }: {
   );
 }
 
-/** Loading screen between the shutter and the result (the Figma frame is empty: kept plain). */
-export function Busy({ title, sub }: { title: string; sub?: string }) {
+// The three fruits of the loading screen: where each sits, and its jump (rest → peak → fall).
+const FRUITS = [
+  { box: "left-[52px] bottom-[93px] h-[42px] w-[45px] rounded-[48%_48%_52%_52%] border-[#9e4b41] bg-[#e46c59]",
+    leaf: "-top-[7px] right-1 h-2 w-[15px] -rotate-[20deg] rounded-[12px_0]",
+    jump: ["12px 28px", "-12deg", "-22px -70px", "-23deg", "-13px -46px", "8deg"], delay: "0s" },
+  { box: "right-[51px] bottom-[94px] size-[42px] rounded-full border-[#b97730] bg-[#f2a34a]",
+    leaf: "-top-1 left-5 h-[7px] w-3 rotate-[18deg] rounded-[0_10px]",
+    jump: ["-11px 30px", "10deg", "26px -61px", "28deg", "16px -42px", "-8deg"], delay: ".22s" },
+  { box: "left-[91px] bottom-[86px] h-12 w-[38px] rounded-[50%_42%] border-[#b99735] bg-[#f0d35d]",
+    leaf: "-top-[7px] left-3 h-3 w-2 -rotate-[32deg] rounded-[10px_0]",
+    jump: ["0px 29px", "-8deg", "4px -91px", "18deg", "-3px -55px", "-12deg"], delay: ".42s" },
+];
+const SPARKS = ["left-7 top-[42px]", "right-[37px] top-3.5 [animation-delay:.5s]", "right-[15px] top-[85px] [animation-delay:.9s]"];
+
+/** A grocery bag with fruit jumping out of it (the Figma Make loading screen; keyframes in globals.css). */
+function GroceryBag() {
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center" role="status">
-      <div className="size-12 animate-spin rounded-full border-4 border-accent-soft border-t-accent" />
-      <p className="text-base font-semibold text-navy">{title}</p>
-      {sub && <p className="max-w-xs text-xs text-muted">{sub}</p>}
+    <div className="relative mx-auto h-[210px] w-[220px]" aria-hidden="true">
+      {SPARKS.map((at) => (
+        <span key={at} className={`busy-spark absolute z-[2] size-[7px] rotate-45 border-2 border-[#d89a42] ${at}`} />
+      ))}
+      {FRUITS.map((f) => {
+        const [rest, r0, peak, r1, fall, r2] = f.jump;
+        const vars = { "--rest": rest, "--r0": r0, "--peak": peak, "--r1": r1, "--fall": fall, "--r2": r2,
+          animationDelay: f.delay } as CSSProperties;
+        return (
+          <span key={f.delay} className={`busy-fruit absolute z-[3] border-2 ${f.box}`} style={vars}>
+            <i className={`absolute bg-[#388165] ${f.leaf}`} />
+          </span>
+        );
+      })}
+      <span className="busy-bag absolute bottom-3.5 left-[52px] z-[4] h-28 w-[116px] overflow-hidden rounded-[9px_9px_19px_19px] border-2 border-accent bg-gradient-to-br from-[#f5ce87] to-[#e9b969] shadow-[0_18px_30px_rgba(64,74,53,0.18)]">
+        <i className="absolute inset-x-0 top-3 border-t-2 border-dashed border-accent/40" />
+        <i className="absolute -left-[37px] -top-[30px] h-[120px] w-20 rotate-[25deg] bg-white/15" />
+        <i className="absolute left-[30px] top-[23px] h-[39px] w-[51px] rounded-t-[25px] border-[3px] border-b-0 border-[#7c5fd9]" />
+        <i className="absolute bottom-[19px] left-[35px] z-[3] grid size-[43px] -rotate-3 place-items-center rounded-[14px] bg-accent">
+          <Heart size={22} color="#fff" />
+        </i>
+        <i className="absolute bottom-[21px] left-3 h-0.5 w-3.5 rounded-full bg-accent/30" />
+        <i className="absolute bottom-[21px] right-3 h-0.5 w-3.5 rounded-full bg-accent/30" />
+      </span>
+      <span className="busy-shadow absolute bottom-0.5 left-[57px] h-[17px] w-[105px] rounded-full bg-[rgba(48,81,67,0.12)] blur-[3px]" />
+    </div>
+  );
+}
+
+/** Loading screen between the shutter and the result: fills the phone. `step` is the line under the bar. */
+export function Busy({ title, sub, step }: { title: string; sub?: string; step?: string }) {
+  return (
+    <div className="fixed inset-0 z-40 overflow-hidden text-center" role="status" aria-live="polite"
+      style={{ background: "radial-gradient(circle at 50% 39%, rgba(248,196,105,0.2), transparent 25%), radial-gradient(circle at 5% 90%, rgba(88,52,207,0.1), transparent 26%), var(--color-page)" }}>
+      <span className="absolute left-1/2 top-[18%] size-[290px] -translate-x-1/2 rounded-full border border-accent/10" />
+      <span className="absolute left-[calc(50%-110px)] top-[calc(18%+35px)] size-[220px] animate-spin rounded-full border border-dashed border-accent/10 [animation-duration:22s] motion-reduce:animate-none" />
+      <div className="relative mx-auto max-w-md px-7 pt-[calc(72px+7vh)]">
+        <GroceryBag />
+        <p className="pt-7 text-[9px] font-extrabold uppercase tracking-[1.17px] text-[#a46c29]">A little food detective work</p>
+        <h1 className="pt-2 text-[28px] font-semibold leading-8 tracking-[-1.1px] text-navy">{title}</h1>
+        {sub && <p className="mx-auto max-w-[325px] pt-2.5 text-xs leading-[19px] text-muted">{sub}</p>}
+        <div className="mx-auto mt-7 h-[5px] max-w-[270px] overflow-hidden rounded-full bg-accent-soft">
+          <span className="busy-bar block h-full w-[45%] rounded-full bg-gradient-to-r from-accent to-[#a48bea]" />
+        </div>
+        {step && (
+          <p className="flex items-center justify-center gap-2 pt-3 text-[10px] font-semibold text-muted">
+            <span className="size-[7px] animate-pulse rounded-full bg-accent" />
+            {step}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

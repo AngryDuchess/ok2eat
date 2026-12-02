@@ -141,10 +141,11 @@ export default function LabelView() {
     return (
       <Screen>
         <div className="h-[60px]" />
-        <Busy title={state.status === "reading" ? "Checking your label…" : "Checking…"}
+        <Busy title="Checking every ingredient"
           sub={state.status === "reading"
             ? `Reading ${shots.length === 1 ? "your photo" : `${shots.length} photos`} and comparing every ingredient with your profile.`
-            : undefined} />
+            : undefined}
+          step={state.status === "reading" ? "Reading and translating the label" : "Checking your preferences"} />
       </Screen>
     );
   }

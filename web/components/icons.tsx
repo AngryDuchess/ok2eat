@@ -6,7 +6,7 @@
 import type { CSSProperties } from "react";
 import { Add } from "iconsax-reactjs";
 
-export { ArrowLeft2, Camera, Flash, Gallery, Lock, Refresh, SearchNormal1, TickCircle, Translate, Wifi } from "iconsax-reactjs";
+export { ArrowLeft2, Camera, Flash, Gallery, Heart, Lock, Refresh, SearchNormal1, TickCircle, Translate, Wifi } from "iconsax-reactjs";
 
 /** ×: Iconsax's plus, turned. */
 export function Close({ size = 19, color = "currentColor", className = "" }: { size?: number; color?: string; className?: string }) {
