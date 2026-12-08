@@ -31,8 +31,10 @@ pipeline/
 
 ## Setup
 
+From `pipeline/`, with your virtual environment active, run the following commands.
+
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 cp .env.example .env        # add FOOD_SAFETY_KEY / DATA_GO_KR_KEY
 ```
 
