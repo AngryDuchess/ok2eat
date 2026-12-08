@@ -8,8 +8,6 @@ import { isEmpty, useProfile } from "@/lib/profile";
 import { profileSummary } from "@/lib/strings";
 import { ArrowLeft2, Barcode, Camera, Close, Lock } from "./icons";
 
-export const icon = (name: string) => `/figma/${name}.svg`;
-
 export function Screen({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   return <div className={`mx-auto w-full ${wide ? "max-w-3xl" : "max-w-md"} px-4 pb-10`}>{children}</div>;
 }

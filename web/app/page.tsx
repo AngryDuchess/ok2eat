@@ -1,13 +1,13 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- static SVG icons from public/figma */
+/* eslint-disable @next/next/no-img-element -- static SVG artwork */
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Scanner from "@/components/Scanner";
-import { Back, icon, ModeToggle, Modal, Preferences, primary, Screen, Title } from "@/components/ui";
+import { Back, ModeToggle, Modal, Preferences, primary, Screen, Title } from "@/components/ui";
 import { lookupBarcode, searchProducts } from "@/lib/data";
 import type { SearchHit } from "@/lib/types";
-import { Barcode, Camera, Close, SearchNormal1, TickCircle } from "@/components/icons";
+import { Barcode, Camera, Close, figmaAsset, SearchNormal1, TickCircle } from "@/components/icons";
 
 type Scan =
   | { state: "idle" }
@@ -170,19 +170,19 @@ function Search() {
 function ScanArt() {
   return (
     <div className="relative h-[143px] w-[257px] overflow-hidden rounded-[20px] bg-gradient-to-b from-[#f4eff6] to-[#dbd1ea]">
-      <img src={icon("corner-a")} alt="" className="absolute left-[19px] top-[14px] h-5 w-[21px]" />
-      <img src={icon("corner-b")} alt="" className="absolute left-[218px] top-[14px] h-5 w-[21px] -scale-y-100 rotate-180" />
-      <img src={icon("corner-a")} alt="" className="absolute left-[19px] top-[113px] h-5 w-[21px] -scale-y-100" />
-      <img src={icon("corner-b")} alt="" className="absolute left-[218px] top-[113px] h-5 w-[21px] rotate-180" />
+      <img src={figmaAsset("corner-a")} alt="" className="absolute left-[19px] top-[14px] h-5 w-[21px]" />
+      <img src={figmaAsset("corner-b")} alt="" className="absolute left-[218px] top-[14px] h-5 w-[21px] -scale-y-100 rotate-180" />
+      <img src={figmaAsset("corner-a")} alt="" className="absolute left-[19px] top-[113px] h-5 w-[21px] -scale-y-100" />
+      <img src={figmaAsset("corner-b")} alt="" className="absolute left-[218px] top-[113px] h-5 w-[21px] rotate-180" />
       <div className="absolute left-1/2 top-1/2 size-[100px] -translate-x-1/2 -translate-y-1/2 rotate-[4deg]">
         <div className="h-2 w-[100px] border-b border-dashed border-[#ffeec4] bg-[#5b35cf]" />
         <div className="relative h-[92px] w-[100px] overflow-hidden rounded-b-lg bg-[#fa593b]">
           <div className="absolute left-2.5 top-[9px] h-16 w-[84px] overflow-hidden rounded bg-[#ffeec4]">
             <span className="absolute left-1.5 top-1 text-[9px] text-[#120059]">Korean</span>
             <span className="absolute left-1.5 top-[17px] font-kr text-xl font-medium text-[#120059]">라면</span>
-            <img src={icon("text-lines")} alt="" className="absolute left-1 top-11 h-2 w-[60px]" />
+            <img src={figmaAsset("text-lines")} alt="" className="absolute left-1 top-11 h-2 w-[60px]" />
           </div>
-          <img src={icon("mini-barcode")} alt="" className="absolute left-1/2 top-[77px] h-[11px] w-10 -translate-x-1/2" />
+          <img src={figmaAsset("mini-barcode")} alt="" className="absolute left-1/2 top-[77px] h-[11px] w-10 -translate-x-1/2" />
         </div>
       </div>
       <div className="absolute left-[19px] top-[71.5px] h-px w-[220px] bg-gradient-to-r from-transparent via-[#ef4444] to-transparent" />
