@@ -1,0 +1,17 @@
+.git
+**/node_modules
+**/__pycache__
+web/.next
+web/certificates
+web/public/zxing
+web/public/mediapipe
+# only the read-only product data and the two small caches go into the image
+web/data/*
+!web/data/app.db
+!web/data/learned.db
+!web/data/names.db
+pipeline/data
+pipeline/tests
+label_photos
+**/.env
+**/.env.*
