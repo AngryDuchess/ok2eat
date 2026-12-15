@@ -1,26 +1,17 @@
 # secrets
 .env
-.claudeignore
+
 # python
 __pycache__/
 *.pyc
+.venv/
 
-# generated data (rebuild with pipeline scripts)
+# generated data (rebuild with the pipeline scripts)
 pipeline/data/*.db
 pipeline/data/*.db-journal
 
-# downloaded source datasets
+# downloaded source dataset (data.go.kr 15100066)
 전국통합식품영양성분정보_가공식품_표준데이터.json
 
-# corrupted git metadata backup - temporary
-.git_corrupt/
-
-# office lock files
-~$*
-
-exam_reference
-.exam_tools
-lecture_slides
-archives
-*.pptx
-slide_cleanup
+# benchmark photos (see label_photos/README.md)
+label_photos/*.jpg

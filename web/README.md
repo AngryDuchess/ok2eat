@@ -1,7 +1,8 @@
 # web
 
-The Next.js app for the food ingredient checker: set a dietary profile, scan a
-barcode or search a product, see 회피 / 주의 / 확인 불가 / 안전 with the reasons.
+The Next.js app for OK2Eat: set a dietary profile, scan a barcode or photograph
+an ingredient label, see the verdict with the reasons. Made for phones; a
+desktop browser is asked to open the site on a phone.
 A small Node server: API routes read `data/app.db`, which the Python pipeline builds.
 
 ## Run
@@ -73,8 +74,8 @@ profile turns on and takes the worst, mirroring `judge.aggregate`.
 
 - A scan opens `/product?code=…`; `lib/resolve.ts` groups the records a barcode reaches
   into products and asks the user only when different products give different verdicts.
-  A barcode we don't know opens `components/MissRecovery.tsx` (typed 품목보고번호, or name
-  search narrowed to the makers under the barcode's company prefix).
+  A barcode we don't know goes to `/label?code=…`, where the shopper photographs the
+  label instead; that read is kept for the reviewer (`lib/server/scans.ts`).
 - The scanner uses the browser's BarcodeDetector where available, else `barcode-detector`
   (zxing-wasm). `scripts/copy-zxing.mjs` copies the decoder to `public/zxing` before
   dev and build, so scanning needs no CDN.

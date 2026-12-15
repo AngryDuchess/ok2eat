@@ -3,5 +3,3 @@
 *.md text eol=lf
 *.csv text eol=lf
 *.db binary
-*.pptx binary
-*.pdf binary
