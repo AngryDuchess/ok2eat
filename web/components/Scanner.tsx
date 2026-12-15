@@ -7,8 +7,8 @@ import { useEffect, useRef, useState } from "react";
 import { canonicalBarcode, validBarcode } from "@/lib/barcode";
 import { frameSampler } from "./frames";
 import { useTorch } from "./torch";
-import { FullError, icon } from "./ui";
-import { Barcode, Camera, Flash } from "./icons";
+import { FullError } from "./ui";
+import { Barcode, Camera, figmaAsset, Flash } from "./icons";
 
 const FORMATS = ["ean_13", "ean_8", "upc_a", "upc_e"];
 
@@ -177,7 +177,7 @@ export default function Scanner({ onCode, onClose }: { onCode: (code: string) =>
           </span>
           <div className={`absolute left-1/2 top-[112px] h-[138px] w-[302px] max-w-[85%] -translate-x-1/2 transition-transform duration-300 ${
             found(hint) ? "scale-[1.03]" : ""}`}>
-            <img src={icon("barcode-framing")} alt="" className={`size-full ${found(hint) ? "drop-shadow-[0_0_6px_rgba(88,52,207,0.9)]" : ""}`} />
+            <img src={figmaAsset("barcode-framing")} alt="" className={`size-full ${found(hint) ? "drop-shadow-[0_0_6px_rgba(88,52,207,0.9)]" : ""}`} />
             {status === "scanning" && hint !== "got" && (
               <span aria-hidden="true" className={`scan-line absolute inset-x-3 h-0.5 rounded-full ${
                 hint === "found" ? "scan-line-fast bg-white shadow-[0_0_10px_3px_rgba(255,255,255,0.8)]"

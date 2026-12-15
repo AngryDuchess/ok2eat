@@ -8,8 +8,8 @@ import { fileToJpeg, toJpeg } from "@/lib/image";
 import { useCurved } from "./curved";
 import { frameSampler } from "./frames";
 import { useTorch } from "./torch";
-import { FullError, icon } from "./ui";
-import { Camera, Flash } from "./icons";
+import { FullError } from "./ui";
+import { Camera, figmaAsset, Flash } from "./icons";
 
 export const MAX_SHOTS = 6;
 
@@ -128,7 +128,7 @@ export default function LabelCamera({ shots, onShots, onText, onCurved }: {
         <video ref={video} muted playsInline className="absolute inset-0 size-full object-cover" />
         <div className="absolute inset-0 bg-[rgba(33,19,51,0.09)]" />
         {flash && <div className="absolute inset-0 bg-white/70" />}
-        <img src={icon("focus-corners")} alt=""
+        <img src={figmaAsset("focus-corners")} alt=""
           className="absolute left-1/2 top-[calc(50%+6px)] h-[198px] w-[302px] max-w-[85%] -translate-x-1/2 -translate-y-1/2" />
         <span role="status" aria-live="polite"
           className={`absolute left-1/2 top-5 flex w-max -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-[30px] px-3 py-[7px] text-xs font-medium transition-colors ${
@@ -161,7 +161,7 @@ export default function LabelCamera({ shots, onShots, onText, onCurved }: {
       <div className="flex flex-col items-center gap-1.5">
         <button type="button" onClick={take} disabled={status !== "live" || full} aria-label="Take photo"
           className="size-16 disabled:opacity-40">
-          <img src={icon("shutter")} alt="" width={64} height={64} />
+          <img src={figmaAsset("shutter")} alt="" width={64} height={64} />
         </button>
         <p className="text-[11px] text-muted">The ingredients list and the allergen box</p>
         {pick}
