@@ -1,12 +1,12 @@
 "use client";
 // Icons (M8 clean-up). Library icons come from Iconsax (iconsax-reactjs, MIT), the set the
 // Figma design uses; they take `size` and `color` (default: the text colour). The few glyphs
-// Iconsax doesn't have are SVG exports drawn in the text colour through a CSS
+// Iconsax doesn't have are single SVGs in public/figma-exports drawn in the text colour through a CSS
 // mask, so one file serves every colour. Illustrations (frames, corners, shutter) stay images.
 import type { CSSProperties } from "react";
 import { Add } from "iconsax-reactjs";
 
-export { ArrowLeft2, Camera, Flash, Gallery, Lock, Refresh, SearchNormal1, TickCircle, Translate, Wifi } from "iconsax-reactjs";
+export { ArrowLeft2, Camera, Flash, Gallery, Heart, Lock, Refresh, SearchNormal1, TickCircle, Translate, Wifi } from "iconsax-reactjs";
 
 export function figmaAsset(name: string) {
   return `/figma-exports/${name}.svg`;

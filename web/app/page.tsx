@@ -1,5 +1,5 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- static SVG artwork */
+/* eslint-disable @next/next/no-img-element -- static SVG icons from public/figma-exports */
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";

@@ -50,3 +50,35 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .scan-line { animation: none; top: 50%; }
 }
+
+/* Loading screen (Busy in components/ui.tsx): the grocery bag from the Figma Make prototype.
+   One jump for all three fruits; each sets its own path through --rest/--peak/--fall and --r0..2. */
+@keyframes bag-bob {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-4px) rotate(1deg); }
+}
+@keyframes fruit-jump {
+  0%, 12%, 78%, 100% { translate: var(--rest); rotate: var(--r0); scale: .76; opacity: .2; }
+  38% { translate: var(--peak); rotate: var(--r1); scale: 1; opacity: 1; }
+  57% { translate: var(--fall); rotate: var(--r2); scale: 1; opacity: 1; }
+}
+@keyframes bag-shadow {
+  0%, 100% { transform: scaleX(1); opacity: .7; }
+  50% { transform: scaleX(.82); opacity: .42; }
+}
+@keyframes spark-pop {
+  0%, 20%, 100% { opacity: 0; scale: .3; }
+  45%, 70% { opacity: 1; scale: 1; }
+}
+@keyframes bar-slide {
+  0% { transform: translateX(-105%); }
+  55%, 100% { transform: translateX(225%); }
+}
+.busy-bag { animation: bag-bob 1.8s ease-in-out infinite; }
+.busy-fruit { transform-origin: 50% 100%; animation: fruit-jump 2.4s cubic-bezier(.4, 0, .2, 1) infinite; }
+.busy-shadow { animation: bag-shadow 1.8s ease-in-out infinite; }
+.busy-spark { animation: spark-pop 2.4s ease-in-out infinite; }
+.busy-bar { animation: bar-slide 1.25s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .busy-bag, .busy-fruit, .busy-shadow, .busy-spark, .busy-bar { animation: none; }
+}

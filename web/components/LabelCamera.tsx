@@ -2,7 +2,7 @@
 // Photos of one package's label (Figma "Ingredients capture"): from the live camera or the
 // gallery. No reading happens here: each shot goes to the review step (LabelView), where the
 // shopper proceeds, retakes, or adds another photo when the label wraps around.
-/* eslint-disable @next/next/no-img-element -- static SVG artwork */
+/* eslint-disable @next/next/no-img-element -- static SVG icons from public/figma-exports */
 import { useEffect, useRef, useState } from "react";
 import { fileToJpeg, toJpeg } from "@/lib/image";
 import { useCurved } from "./curved";

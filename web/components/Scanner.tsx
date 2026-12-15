@@ -2,7 +2,7 @@
 // Camera barcode scanner. Uses the browser's BarcodeDetector where it exists
 // (Chrome on Android/macOS) and otherwise the zxing-wasm ponyfill, whose decoder
 // is served from /zxing (scripts/copy-zxing.mjs) so it works offline.
-/* eslint-disable @next/next/no-img-element -- static SVG artwork */
+/* eslint-disable @next/next/no-img-element -- static SVG icons from public/figma-exports */
 import { useEffect, useRef, useState } from "react";
 import { canonicalBarcode, validBarcode } from "@/lib/barcode";
 import { frameSampler } from "./frames";
