@@ -5,6 +5,8 @@ food fits their diet. Set a profile (halal, no pork, no alcohol, vegetarian,
 vegan, allergens), scan a barcode or photograph the Korean ingredient label,
 and get a verdict with the ingredients behind it.
 
+![OK2Eat home screen and an Avoid result](docs/ok2eat.jpg)
+
 Korean labels are hard to read even with a translator app: ingredient lists are
 long, nested and full of category names (혼합제제, 향료, 유화제) that hide what
 is inside. OK2Eat reads the list for you and says which ingredients conflict
@@ -27,6 +29,8 @@ with your profile, which ones might, and which it could not assess.
   | 주의 Caution | A recognised ingredient may conflict, but its source is not stated (젤라틴, 쇼트닝). |
   | 확인 불가 Unable to verify | No conflict found, but at least one ingredient could not be assessed. |
   | 안전 Safe | Every ingredient was assessed and none conflicts. |
+
+  ![Avoid, Caution and Safe results](docs/verdicts.jpg)
 
 - **It states what is in the product; it does not certify.** "Safe" for a halal
   profile means no conflicting ingredient was found in the listed ingredients.
@@ -114,6 +118,23 @@ cd pipeline
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -t .
 ```
+
+## Deploying
+
+The `Dockerfile` builds one container that runs the Next.js server and the
+label service together. `web/data/app.db` must exist locally, because it is
+copied into the image. Everything the app writes (kept scans, barcode links,
+caches) goes to `/data`, which should be a persistent volume. `fly.toml` is a
+ready configuration for Fly.io:
+
+```bash
+fly launch --copy-config --no-deploy      # pick an app name
+fly secrets set GEMINI_API_KEY=... REVIEW_TOKEN=...
+fly deploy
+```
+
+`RATE_LIMIT=1` (set in `fly.toml`) caps the routes that call the model, per
+address and per day (`web/lib/server/limit.ts`).
 
 ## Status
 

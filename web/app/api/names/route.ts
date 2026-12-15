@@ -1,4 +1,5 @@
 import { callService } from "@/lib/server/label";
+import { allowed } from "@/lib/server/limit";
 
 // English for the results page (pipeline/src/names.py): the product's name, maker and
 // category and the ingredient names our list doesn't know. Cached by the service in
@@ -18,6 +19,7 @@ export async function POST(request: Request) {
   const text = (v: unknown) => (typeof v === "string" ? v.slice(0, MAX_LEN) : "");
   const terms = Array.isArray(body.terms)
     ? body.terms.filter((t): t is string => typeof t === "string").map(text).slice(0, MAX_TERMS) : [];
+  if (!allowed(request, "names")) return Response.json({ error: "model" }, { status: 502 }); // the Korean stays
   const r = await callService("/names", {
     name: text(body.name), maker: text(body.maker), category: text(body.category), terms,
   }, 30_000);

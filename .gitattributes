@@ -3,3 +3,4 @@
 *.md text eol=lf
 *.csv text eol=lf
 *.db binary
+*.sh text eol=lf

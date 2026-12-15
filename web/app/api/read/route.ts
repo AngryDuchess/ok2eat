@@ -3,6 +3,7 @@ import { canonicalBarcode, validBarcode } from "@/lib/barcode";
 import { identify, keepForReview, type Identity } from "@/lib/identity";
 import { lookupBarcode, lookupReport } from "@/lib/server/db";
 import { callService, reportsFor } from "@/lib/server/label";
+import { allowed } from "@/lib/server/limit";
 import { openFoodFacts } from "@/lib/server/openfoodfacts";
 import { checkScan } from "@/lib/server/review";
 import { saveScan } from "@/lib/server/scans";
@@ -40,6 +41,8 @@ export async function POST(request: Request) {
     return Response.json({ error: "photos are too large" }, { status: 413 });
   }
 
+  // over the allowance (lib/server/limit.ts): the shopper sees the same "try again later"
+  if (!allowed(request, "read")) return Response.json({ error: "busy" }, { status: 502 });
   const r = await callService("/read", { images }, maxDuration * 1000);
   if (r === "timeout") return Response.json({ error: "busy" }, { status: 502 });
   if (!r) return Response.json({ error: "service" }, { status: 503 });

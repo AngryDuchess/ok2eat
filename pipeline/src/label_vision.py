@@ -13,6 +13,7 @@ import argparse
 import base64
 import io
 import json
+import os
 import re
 import sys
 import time
@@ -71,9 +72,12 @@ class ReadError(Exception):
 
 
 def api_key():
+    """GEMINI_API_KEY from the environment (a hosted server), else from pipeline/.env."""
+    if os.environ.get("GEMINI_API_KEY", "").strip():
+        return os.environ["GEMINI_API_KEY"].strip()
     m = re.search(r"^GEMINI_API_KEY=(.*)$", ENV.read_text(encoding="utf-8"), re.M) if ENV.exists() else None
     if not m or not m.group(1).strip():
-        raise ReadError(f"GEMINI_API_KEY missing in {ENV}")
+        raise ReadError(f"GEMINI_API_KEY is not set (environment or {ENV})")
     return m.group(1).strip().strip('"\'')
 
 
