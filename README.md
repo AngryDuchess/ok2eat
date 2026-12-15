@@ -67,12 +67,8 @@ label photo ──► transcription ──► same parser and rules ────
   describes ingredients the ontology does not know. It never gives a verdict.
 
 
-https://github.com/user-attachments/assets/18932084-b671-4144-8016-65d1d8154c66
 
 <img width="2880" height="2160" alt="ok2eat-duo" src="https://github.com/user-attachments/assets/fc26b843-35a3-43be-8dad-392d34de322d" />
-
-
-https://github.com/user-attachments/assets/3be17878-3d92-42b5-a454-f70684c1fb9c
 
 
 ## Label reading benchmark
