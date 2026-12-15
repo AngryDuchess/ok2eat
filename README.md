@@ -1,5 +1,4 @@
 
-https://github.com/user-attachments/assets/d2dee3ff-1359-40d9-af53-c32d3bbb3b90
 # OK2Eat
 
 A phone web app that tells international students in Korea whether a packaged
@@ -71,12 +70,6 @@ label photo ──► transcription ──► same parser and rules ────
   parser in JavaScript.
 - **Models read; rules decide.** A vision model transcribes label photos and
   describes ingredients the ontology does not know. It never gives a verdict.
-
-
-
-
-https://github.com/user-attachments/assets/d63c694f-8374-46fa-8e92-9b823bb287f9
-
 
 
 ## Label reading benchmark
