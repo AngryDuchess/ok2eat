@@ -68,7 +68,9 @@ label photo ──► transcription ──► same parser and rules ────
 
 
 
-<img width="2880" height="2160" alt="ok2eat-duo" src="https://github.com/user-attachments/assets/fc26b843-35a3-43be-8dad-392d34de322d" />
+
+https://github.com/user-attachments/assets/d63c694f-8374-46fa-8e92-9b823bb287f9
+
 
 
 ## Label reading benchmark
