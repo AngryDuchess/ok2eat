@@ -1,3 +1,5 @@
+
+https://github.com/user-attachments/assets/d2dee3ff-1359-40d9-af53-c32d3bbb3b90
 # OK2Eat
 
 A phone web app that tells international students in Korea whether a packaged
@@ -5,7 +7,11 @@ food fits their diet. Set a profile (halal, no pork, no alcohol, vegetarian,
 vegan, allergens), scan a barcode or photograph the Korean ingredient label,
 and get a verdict with the ingredients behind it.
 
-![OK2Eat home screen and an Avoid result](docs/ok2eat.jpg)
+
+
+https://github.com/user-attachments/assets/f4ae600f-62a0-4a41-8645-fa6b1f08acee
+
+
 
 Korean labels are hard to read even with a translator app: ingredient lists are
 long, nested and full of category names (혼합제제, 향료, 유화제) that hide what
